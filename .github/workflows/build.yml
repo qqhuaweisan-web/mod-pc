@@ -1,85 +1,31 @@
-name: Build Minecraft mod
+name: Build Windows EXE
 
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
   workflow_dispatch:
+  push:
+    branches: [ main ]
 
 permissions:
-  contents: write
-
-concurrency:
-  group: pc-builder-${{ github.ref }}
-  cancel-in-progress: true
+  contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
-      - name: Check out repository
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.8'
-
-      - name: Validate resource JSON
-        run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-
-          files = sorted(Path("src/main/resources").rglob("*.json"))
-          for path in files:
-              json.loads(path.read_text(encoding="utf-8"))
-          catalog = json.loads(Path("src/main/resources/data/modpc/pc_catalog.json").read_text(encoding="utf-8"))
-          if catalog.get("schemaVersion") != 1 or not catalog.get("categories"):
-              raise SystemExit("PC Builder catalog is missing its schema or categories")
-          print(f"Validated {len(files)} JSON resource files and the PC catalog.")
-          PY
-
-      - name: Build mod
-        run: gradle --no-daemon build
-
-      - name: Set up .NET 8
+      - name: Install .NET 8
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: 8.0.x
 
-      - name: Build Windows VM companion
-        run: dotnet publish companion/PCBuilder.Companion/PCBuilder.Companion.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o companion/publish
+      - name: Publish self-contained Windows x64 app
+        run: dotnet publish GPTDesktopRussia.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 
-      - name: Upload companion
+      - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PC-Builder-Windows-Companion
-          path: companion/publish/**
+          name: GPT-Desktop-Russia-Windows-x64
+          path: publish/GPT-Desktop-Russia.exe
           if-no-files-found: error
-          retention-days: 14
-
-
-      - name: Publish direct JAR download
-        if: github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: pc-builder-${{ github.run_number }}
-          name: PC Builder NeoForge 1.21.1 - Build ${{ github.run_number }}
-          generate_release_notes: true
-          files: build/libs/*.jar
-
-      - name: Upload mod JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: PC-Builder-NeoForge-1.21.1
-          path: build/libs/*.jar
-          if-no-files-found: error
-          retention-days: 14
