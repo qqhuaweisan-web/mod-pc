@@ -32,5 +32,13 @@
   "item.modpc.keyboard": "Клавиатура",
   "item.modpc.mouse": "Мышь",
   "block.modpc.pc_case_compact": "Корпус ПК — Compact",
-  "block.modpc.pc_case_showcase": "Корпус ПК — Showcase RGB"
+  "block.modpc.pc_case_showcase": "Корпус ПК — Showcase RGB",
+  "item.modpc.motherboard_intel_lga1851": "Материнская плата Intel LGA1851 (DDR5)",
+  "item.modpc.motherboard_amd_am5": "Материнская плата AMD AM5 (DDR5)",
+  "item.modpc.motherboard_amd_am4": "Материнская плата AMD AM4 (DDR4)",
+  "item.modpc.cpu_intel_lga1851": "Процессор Intel LGA1851",
+  "item.modpc.cpu_amd_am5": "Процессор AMD AM5",
+  "item.modpc.cpu_amd_am4": "Процессор AMD AM4",
+  "item.modpc.ram_ddr4": "Оперативная память DDR4",
+  "item.modpc.ram_ddr5": "Оперативная память DDR5"
 }
