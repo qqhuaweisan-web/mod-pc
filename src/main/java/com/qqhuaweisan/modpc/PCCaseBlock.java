@@ -60,6 +60,9 @@ public final class PCCaseBlock extends BaseEntityBlock {
         if ("fan".equals(part)) {
             part = fanSlot(hit.getDirection(), x, y);
         }
+        if ("ram".equals(part)) {
+            part = ramSlot(hit.getDirection(), x, z);
+        }
 
         if (!level.isClientSide) {
             if (pc.isPoweredOn()) {
@@ -150,6 +153,16 @@ public final class PCCaseBlock extends BaseEntityBlock {
             if ("hdd".equals(part) && in(y, .52, .82) && in(z, .25, .70)) return "hdd_drive_bay";
             return null;
         }
+        if (part.startsWith("ram_")) {
+            if (face != Direction.UP || !in(x, .04, .24)) return null;
+            return switch (part) {
+                case "ram_1" -> in(z, .25, .36) ? "dimm_1" : null;
+                case "ram_2" -> in(z, .38, .49) ? "dimm_2" : null;
+                case "ram_3" -> in(z, .51, .62) ? "dimm_3" : null;
+                case "ram_4" -> in(z, .64, .75) ? "dimm_4" : null;
+                default -> null;
+            };
+        }
         if (part.startsWith("fan_")) {
             if (face != Direction.NORTH) return null;
             return switch (part) {
@@ -163,7 +176,6 @@ public final class PCCaseBlock extends BaseEntityBlock {
         return switch (part) {
             case "motherboard" -> in(x, .25, .75) && in(z, .25, .75) ? "motherboard_tray" : null;
             case "cpu" -> in(x, .72, .96) && in(z, .72, .96) ? "cpu_socket" : null;
-            case "ram" -> in(x, .04, .24) && in(z, .25, .75) ? "ram_slots" : null;
             case "gpu" -> in(x, .30, .70) && in(z, .04, .20) ? "pcie_slot" : null;
             case "nvme" -> in(x, .76, .96) && in(z, .30, .65) ? "m2_socket" : null;
             case "power_supply" -> in(x, .04, .24) && in(z, .04, .24) ? "psu_bay" : null;
@@ -218,6 +230,16 @@ public final class PCCaseBlock extends BaseEntityBlock {
                 if (in(x, .75, .90) && in(z, .05, .25)) return "argb_2";
             }
         }
+        return null;
+    }
+
+    @Nullable
+    private static String ramSlot(Direction face, double x, double z) {
+        if (face != Direction.UP || !in(x, .04, .24)) return null;
+        if (in(z, .25, .36)) return "ram_1";
+        if (in(z, .38, .49)) return "ram_2";
+        if (in(z, .51, .62)) return "ram_3";
+        if (in(z, .64, .75)) return "ram_4";
         return null;
     }
 
