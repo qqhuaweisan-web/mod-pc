@@ -155,8 +155,8 @@ public final class PCCaseBlock extends BaseEntityBlock {
             case "coolant_tube" -> in(x, .79, .90) && in(z, .76, .96) ? "tube_mount" : null;
             case "coolant_fitting" -> in(x, .91, .99) && in(z, .76, .96) ? "fitting_mount" : null;
             case "thermal_paste" -> in(x, .72, .96) && in(z, .66, .70) ? "thermal_paste_slot" : null;
-            case "cpu_water_block" -> in(x, .76, .96) && in(z, .50, .65) ? "cpu_water_block_mount" : null;
-            case "gpu_water_block" -> in(x, .50, .70) && in(z, .76, .96) ? "gpu_water_block_mount" : null;
+            case "cpu_water_block" -> in(x, .72, .96) && in(z, .72, .96) ? "cpu_socket" : null;
+            case "gpu_water_block" -> in(x, .30, .70) && in(z, .04, .20) ? "pcie_slot" : null;
             default -> null;
         };
     }
