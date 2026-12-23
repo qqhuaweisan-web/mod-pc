@@ -100,12 +100,85 @@
     ],
     "cooling": [
       {
-        "id": "air_cooler",
-        "label": "Air cooler"
+        "id": "air_tower_cooler",
+        "label": "Dual-tower air cooler",
+        "type": "air"
+      },
+      {
+        "id": "aio_240",
+        "label": "240 mm AIO liquid cooler",
+        "type": "aio",
+        "radiatorMm": 240
       },
       {
         "id": "aio_360",
-        "label": "360 mm liquid cooler"
+        "label": "360 mm AIO liquid cooler",
+        "type": "aio",
+        "radiatorMm": 360
+      },
+      {
+        "id": "custom_loop_pump",
+        "label": "Custom-loop pump",
+        "type": "custom_loop"
+      },
+      {
+        "id": "radiator_240",
+        "label": "240 mm radiator",
+        "type": "radiator",
+        "sizeMm": 240
+      },
+      {
+        "id": "radiator_360",
+        "label": "360 mm radiator",
+        "type": "radiator",
+        "sizeMm": 360
+      },
+      {
+        "id": "cpu_water_block",
+        "label": "CPU water block",
+        "type": "water_block"
+      },
+      {
+        "id": "gpu_water_block",
+        "label": "GPU water block",
+        "type": "water_block"
+      },
+      {
+        "id": "coolant_reservoir",
+        "label": "Coolant reservoir",
+        "type": "reservoir"
+      },
+      {
+        "id": "soft_tubing",
+        "label": "Soft coolant tubing",
+        "type": "tubing"
+      },
+      {
+        "id": "hard_tubing",
+        "label": "Hard coolant tubing",
+        "type": "tubing"
+      },
+      {
+        "id": "fitting_set",
+        "label": "Coolant fitting set",
+        "type": "fitting"
+      },
+      {
+        "id": "thermal_paste",
+        "label": "Thermal paste",
+        "type": "thermal_interface"
+      },
+      {
+        "id": "case_fan_120",
+        "label": "120 mm case fan",
+        "type": "fan",
+        "sizeMm": 120
+      },
+      {
+        "id": "case_fan_140",
+        "label": "140 mm case fan",
+        "type": "fan",
+        "sizeMm": 140
       }
     ],
     "monitors": [
@@ -144,6 +217,63 @@
       {
         "id": "mouse_gaming",
         "label": "Gaming mouse"
+      }
+    ],
+    "cables": [
+      {
+        "id": "atx_24_pin",
+        "label": "24-pin ATX motherboard power cable",
+        "connector": "ATX-24"
+      },
+      {
+        "id": "eps_8_pin",
+        "label": "8-pin EPS CPU power cable",
+        "connector": "EPS-8"
+      },
+      {
+        "id": "pcie_8_pin",
+        "label": "8-pin PCIe GPU power cable",
+        "connector": "PCIe-8"
+      },
+      {
+        "id": "gpu_12v_2x6",
+        "label": "12V-2x6 GPU power cable",
+        "connector": "12V-2x6"
+      },
+      {
+        "id": "sata_power",
+        "label": "SATA power cable",
+        "connector": "SATA-power"
+      },
+      {
+        "id": "sata_data",
+        "label": "SATA data cable",
+        "connector": "SATA-data"
+      },
+      {
+        "id": "fan_pwm",
+        "label": "4-pin PWM fan cable",
+        "connector": "PWM-4"
+      },
+      {
+        "id": "argb_3_pin",
+        "label": "3-pin 5V ARGB cable",
+        "connector": "ARGB-5V"
+      },
+      {
+        "id": "front_panel",
+        "label": "Case front-panel cable set",
+        "connector": "F_PANEL"
+      },
+      {
+        "id": "usb_3_front",
+        "label": "Front USB 3 cable",
+        "connector": "USB-3"
+      },
+      {
+        "id": "hd_audio_front",
+        "label": "Front HD Audio cable",
+        "connector": "HD-AUDIO"
       }
     ]
   }
