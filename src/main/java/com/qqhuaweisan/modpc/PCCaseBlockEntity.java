@@ -34,7 +34,13 @@ public final class PCCaseBlockEntity extends BlockEntity {
             case "motherboard", "power_supply" -> null;
             case "cpu", "ram", "gpu", "ssd" ->
                     hasPart("motherboard") ? null : "Сначала установи материнскую плату.";
-            case "cpu_cooler", "cpu_water_block", "thermal_paste" ->
+            case "cpu_cooler" ->
+                    hasPart("cpu_water_block") ? "Водоблок уже установлен на процессор."
+                            : hasPart("cpu") ? null : "Сначала установи процессор.";
+            case "cpu_water_block" ->
+                    hasPart("cpu_cooler") ? "Сначала освободи крепление от воздушного кулера."
+                            : hasPart("cpu") ? null : "Сначала установи процессор.";
+            case "thermal_paste" ->
                     hasPart("cpu") ? null : "Сначала установи процессор.";
             case "gpu_water_block" ->
                     hasPart("gpu") ? null : "Сначала установи видеокарту.";
