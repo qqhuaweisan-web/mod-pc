@@ -8,5 +8,8 @@
   "item.modpc.ssd": "SSD",
   "item.modpc.power_supply": "Power Supply",
   "item.modpc.cpu_cooler": "CPU Cooler",
-  "item.modpc.fan": "Case Fan"
+  "item.modpc.fan": "Case Fan",
+  "item.modpc.monitor": "Monitor",
+  "item.modpc.keyboard": "Keyboard",
+  "item.modpc.mouse": "Mouse"
 }
