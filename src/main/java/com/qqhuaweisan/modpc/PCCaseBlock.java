@@ -277,8 +277,15 @@ public final class PCCaseBlock extends BaseEntityBlock {
         if (stack.is(ModPCContent.RAM_DDR5.get())) return "ram_ddr5";
         if (stack.is(ModPCContent.SSD_NVME_M2.get())) return "ssd_nvme_m2";
         if (stack.is(ModPCContent.HDD_3_5.get())) return "hdd_3_5";
+        if (stack.is(ModPCContent.GPU_RTX_4060.get())) return "gpu_rtx_4060";
+        if (stack.is(ModPCContent.GPU_RTX_4070_SUPER.get())) return "gpu_rtx_4070_super";
+        if (stack.is(ModPCContent.GPU_RTX_4080_SUPER.get())) return "gpu_rtx_4080_super";
         if (stack.is(ModPCContent.GPU_RTX_5090.get())) return "gpu_rtx_5090";
+        if (stack.is(ModPCContent.GPU_RX_7800_XT.get())) return "gpu_rx_7800_xt";
+        if (stack.is(ModPCContent.GPU_RX_7900_XTX.get())) return "gpu_rx_7900_xtx";
         if (stack.is(ModPCContent.GPU_RADEON_HIGH_END.get())) return "gpu_radeon_high_end";
+        if (stack.is(ModPCContent.POWER_SUPPLY_550W.get())) return "power_supply_550w";
+        if (stack.is(ModPCContent.POWER_SUPPLY_650W.get())) return "power_supply_650w";
         if (stack.is(ModPCContent.POWER_SUPPLY_750W.get())) return "power_supply_750w";
         if (stack.is(ModPCContent.POWER_SUPPLY_850W.get())) return "power_supply_850w";
         if (stack.is(ModPCContent.POWER_SUPPLY_1000W.get())) return "power_supply_1000w";
@@ -302,7 +309,12 @@ public final class PCCaseBlock extends BaseEntityBlock {
                 || stack.is(ModPCContent.CPU_AMD_AM5.get())
                 || stack.is(ModPCContent.CPU_AMD_AM4.get())) return "cpu";
         if (stack.is(ModPCContent.GPU.get())
+                || stack.is(ModPCContent.GPU_RTX_4060.get())
+                || stack.is(ModPCContent.GPU_RTX_4070_SUPER.get())
+                || stack.is(ModPCContent.GPU_RTX_4080_SUPER.get())
                 || stack.is(ModPCContent.GPU_RTX_5090.get())
+                || stack.is(ModPCContent.GPU_RX_7800_XT.get())
+                || stack.is(ModPCContent.GPU_RX_7900_XTX.get())
                 || stack.is(ModPCContent.GPU_RADEON_HIGH_END.get())) return "gpu";
         if (stack.is(ModPCContent.RAM.get())
                 || stack.is(ModPCContent.RAM_DDR4.get())
@@ -311,6 +323,8 @@ public final class PCCaseBlock extends BaseEntityBlock {
         if (stack.is(ModPCContent.SSD_NVME_M2.get())) return "nvme";
         if (stack.is(ModPCContent.HDD_3_5.get())) return "hdd";
         if (stack.is(ModPCContent.POWER_SUPPLY.get())
+                || stack.is(ModPCContent.POWER_SUPPLY_550W.get())
+                || stack.is(ModPCContent.POWER_SUPPLY_650W.get())
                 || stack.is(ModPCContent.POWER_SUPPLY_750W.get())
                 || stack.is(ModPCContent.POWER_SUPPLY_850W.get())
                 || stack.is(ModPCContent.POWER_SUPPLY_1000W.get())
