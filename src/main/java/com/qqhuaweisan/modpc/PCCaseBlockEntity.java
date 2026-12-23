@@ -308,10 +308,46 @@ public final class PCCaseBlockEntity extends BlockEntity {
         return count;
     }
 
+    private int performanceScore() {
+        int score = switch (getPart("cpu") == null ? "" : getPart("cpu")) {
+            case "cpu_intel_lga1851" -> 95;
+            case "cpu_amd_am5" -> 92;
+            case "cpu_amd_am4" -> 72;
+            case "cpu" -> 50;
+            default -> 0;
+        };
+        score += switch (getPart("gpu") == null ? "" : getPart("gpu")) {
+            case "gpu_rtx_5090" -> 100;
+            case "gpu_radeon_high_end" -> 86;
+            case "gpu" -> 55;
+            default -> 0;
+        };
+        score += switch (getPart("ram") == null ? "" : getPart("ram")) {
+            case "ram_ddr5" -> 20;
+            case "ram_ddr4" -> 15;
+            case "ram" -> 10;
+            default -> 0;
+        };
+        score += hasPart("nvme") ? 20 : hasPart("ssd") ? 12 : hasPart("hdd") ? 5 : 0;
+        return score;
+    }
+
+    private String performanceTier(int score) {
+        if (score >= 190) return "Энтузиаст";
+        if (score >= 145) return "Игровой";
+        if (score >= 90) return "Средний";
+        return "Начальный";
+    }
+
     public String getAssemblySummary() {
-        return "Комплектующие: " + installedParts.size()
-                + ", кабели подключены: " + connectedPorts.size()
-                + ", вентиляторы: " + countFans();
+        int score = performanceScore();
+        return "CPU: " + installedParts.getOrDefault("cpu", "—")
+                + ", GPU: " + installedParts.getOrDefault("gpu", "—")
+                + ", RAM: " + installedParts.getOrDefault("ram", "—")
+                + ", накопители: " + (hasPart("ssd") || hasPart("nvme") || hasPart("hdd") ? "установлены" : "нет")
+                + ", вентиляторы: " + countFans()
+                + ", кабели: " + connectedPorts.size()
+                + ", рейтинг сборки: " + score + " (" + performanceTier(score) + ")";
     }
 
     @Override
