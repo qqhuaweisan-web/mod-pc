@@ -74,6 +74,15 @@ from any face:
   block requires the same complete loop. The pump/cooler/fan circuit also
   needs the PWM lead.
 
+- Storage now includes SATA SSD, NVMe M.2 SSD and 3.5-inch HDD. NVMe uses
+  the M.2 mounting zone and does not need SATA cables. Each SATA drive needs
+  its own power and data cable connection.
+- Up to three case fans can be installed in separate front, rear and top bays.
+  PWM leads use three independent headers, and ARGB uses two independent
+  headers. The boot check counts cooling devices and requires enough PWM leads.
+- Older saved cases migrate their previously connected cables to the new
+  connector-port layout when loaded.
+
 The current hit zones are functional interaction regions on the chassis block;
 they are not yet a rendered 3D motherboard or visible flexible cable model.
 Dynamic interior rendering, a full inventory screen, hardware-specific model
