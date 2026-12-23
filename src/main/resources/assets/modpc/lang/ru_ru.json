@@ -1,0 +1,12 @@
+{
+  "itemGroup.modpc": "Сборка ПК",
+  "block.modpc.pc_case": "Корпус компьютера",
+  "item.modpc.motherboard": "Материнская плата",
+  "item.modpc.cpu": "Процессор",
+  "item.modpc.gpu": "Видеокарта",
+  "item.modpc.ram": "Оперативная память",
+  "item.modpc.ssd": "SSD-накопитель",
+  "item.modpc.power_supply": "Блок питания",
+  "item.modpc.cpu_cooler": "Кулер процессора",
+  "item.modpc.fan": "Корпусной вентилятор"
+}
