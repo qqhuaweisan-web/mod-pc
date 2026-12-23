@@ -1,6 +1,6 @@
 {
   "itemGroup.modpc": "PC Builder",
-  "block.modpc.pc_case": "Computer Case",
+  "block.modpc.pc_case": "PC Case — Mid Tower",
   "item.modpc.motherboard": "Motherboard",
   "item.modpc.cpu": "Processor (CPU)",
   "item.modpc.gpu": "Graphics Card (GPU)",
@@ -30,5 +30,7 @@
   "item.modpc.cable_hd_audio": "Front HD Audio Cable",
   "item.modpc.monitor": "Monitor",
   "item.modpc.keyboard": "Keyboard",
-  "item.modpc.mouse": "Mouse"
+  "item.modpc.mouse": "Mouse",
+  "block.modpc.pc_case_compact": "PC Case — Compact",
+  "block.modpc.pc_case_showcase": "PC Case — Showcase RGB"
 }
