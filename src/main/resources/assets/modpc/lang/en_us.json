@@ -1,0 +1,12 @@
+{
+  "itemGroup.modpc": "PC Builder",
+  "block.modpc.pc_case": "Computer Case",
+  "item.modpc.motherboard": "Motherboard",
+  "item.modpc.cpu": "Processor (CPU)",
+  "item.modpc.gpu": "Graphics Card (GPU)",
+  "item.modpc.ram": "RAM Module",
+  "item.modpc.ssd": "SSD",
+  "item.modpc.power_supply": "Power Supply",
+  "item.modpc.cpu_cooler": "CPU Cooler",
+  "item.modpc.fan": "Case Fan"
+}
