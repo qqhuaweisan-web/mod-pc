@@ -88,7 +88,8 @@ public final class PCCaseBlockEntity extends BlockEntity {
 
         if (isRamSlot(slot) && hasPart("motherboard")) {
             String board = getPart("motherboard");
-            if ("ram_ddr4".equals(itemId) && !"motherboard_amd_am4".equals(board)) {
+            if ("ram_ddr4".equals(itemId)
+                    && ("motherboard_intel_lga1851".equals(board) || "motherboard_amd_am5".equals(board))) {
                 return "Память DDR4 не подходит к этой материнской плате. Нужна DDR5.";
             }
             if ("ram_ddr5".equals(itemId) && "motherboard_amd_am4".equals(board)) {
