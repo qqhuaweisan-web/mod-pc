@@ -32,5 +32,13 @@
   "item.modpc.keyboard": "Keyboard",
   "item.modpc.mouse": "Mouse",
   "block.modpc.pc_case_compact": "PC Case — Compact",
-  "block.modpc.pc_case_showcase": "PC Case — Showcase RGB"
+  "block.modpc.pc_case_showcase": "PC Case — Showcase RGB",
+  "item.modpc.motherboard_intel_lga1851": "Intel LGA1851 Motherboard (DDR5)",
+  "item.modpc.motherboard_amd_am5": "AMD AM5 Motherboard (DDR5)",
+  "item.modpc.motherboard_amd_am4": "AMD AM4 Motherboard (DDR4)",
+  "item.modpc.cpu_intel_lga1851": "Intel LGA1851 CPU",
+  "item.modpc.cpu_amd_am5": "AMD AM5 CPU",
+  "item.modpc.cpu_amd_am4": "AMD AM4 CPU",
+  "item.modpc.ram_ddr4": "DDR4 RAM",
+  "item.modpc.ram_ddr5": "DDR5 RAM"
 }
