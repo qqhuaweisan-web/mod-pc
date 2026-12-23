@@ -8,36 +8,37 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 public final class ModPCContent {
     private ModPCContent() {}
 
-    public static final DeferredRegister.Items ITEMS =
-            DeferredRegister.createItems(ModPC.MOD_ID);
-    public static final DeferredRegister.Blocks BLOCKS =
-            DeferredRegister.createBlocks(ModPC.MOD_ID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ModPC.MOD_ID);
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ModPC.MOD_ID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
             DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ModPC.MOD_ID);
 
-    public static final DeferredHolder<Block, Block> PC_CASE = BLOCKS.register(
-            "pc_case",
-            PCCaseBlock::new
-    );
+    // Three selectable chassis. All share the same assembly and cable logic.
+    public static final DeferredHolder<Block, Block> PC_CASE = BLOCKS.register("pc_case", PCCaseBlock::new);
+    public static final DeferredHolder<Block, Block> PC_CASE_COMPACT =
+            BLOCKS.register("pc_case_compact", PCCaseBlock::new);
+    public static final DeferredHolder<Block, Block> PC_CASE_SHOWCASE =
+            BLOCKS.register("pc_case_showcase", PCCaseBlock::new);
 
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ModPC.MOD_ID);
-
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PCCaseBlockEntity>> PC_CASE_ENTITY =
-            BLOCK_ENTITIES.register("pc_case", () -> BlockEntityType.Builder.of(PCCaseBlockEntity::new, PC_CASE.get()).build(null));
+            BLOCK_ENTITIES.register("pc_case", () -> BlockEntityType.Builder.of(
+                    PCCaseBlockEntity::new, PC_CASE.get(), PC_CASE_COMPACT.get(), PC_CASE_SHOWCASE.get()).build(null));
 
-    public static final DeferredHolder<Item, BlockItem> PC_CASE_ITEM = ITEMS.register(
-            "pc_case",
-            () -> new BlockItem(PC_CASE.get(), new Item.Properties())
-    );
+    public static final DeferredHolder<Item, BlockItem> PC_CASE_ITEM = caseItem("pc_case", PC_CASE);
+    public static final DeferredHolder<Item, BlockItem> PC_CASE_COMPACT_ITEM = caseItem("pc_case_compact", PC_CASE_COMPACT);
+    public static final DeferredHolder<Item, BlockItem> PC_CASE_SHOWCASE_ITEM = caseItem("pc_case_showcase", PC_CASE_SHOWCASE);
+
+    private static DeferredHolder<Item, BlockItem> caseItem(String name, DeferredHolder<Block, Block> block) {
+        return ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+    }
 
     public static final DeferredHolder<Item, Item> MOTHERBOARD = part("motherboard");
     public static final DeferredHolder<Item, Item> CPU = part("cpu");
@@ -45,8 +46,6 @@ public final class ModPCContent {
     public static final DeferredHolder<Item, Item> RAM = part("ram");
     public static final DeferredHolder<Item, Item> SSD = part("ssd");
     public static final DeferredHolder<Item, Item> POWER_SUPPLY = part("power_supply");
-
-    // Cooling components: air, AIO and custom-loop parts.
     public static final DeferredHolder<Item, Item> CPU_COOLER = part("cpu_cooler");
     public static final DeferredHolder<Item, Item> FAN = part("fan");
     public static final DeferredHolder<Item, Item> RADIATOR = part("radiator");
@@ -58,7 +57,6 @@ public final class ModPCContent {
     public static final DeferredHolder<Item, Item> COOLANT_FITTING = part("coolant_fitting");
     public static final DeferredHolder<Item, Item> THERMAL_PASTE = part("thermal_paste");
 
-    // Modular cables and front-panel connections.
     public static final DeferredHolder<Item, Item> CABLE_ATX_24_PIN = part("cable_atx_24_pin");
     public static final DeferredHolder<Item, Item> CABLE_EPS_8_PIN = part("cable_eps_8_pin");
     public static final DeferredHolder<Item, Item> CABLE_PCIE_8_PIN = part("cable_pcie_8_pin");
@@ -82,9 +80,11 @@ public final class ModPCContent {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> PC_TAB =
             CREATIVE_TABS.register("pc_parts", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.modpc"))
-                    .icon(() -> new ItemStack(PC_CASE_ITEM.get()))
+                    .icon(() -> new ItemStack(PC_CASE_SHOWCASE_ITEM.get()))
                     .displayItems((parameters, output) -> {
                         output.accept(PC_CASE_ITEM.get());
+                        output.accept(PC_CASE_COMPACT_ITEM.get());
+                        output.accept(PC_CASE_SHOWCASE_ITEM.get());
                         output.accept(MOTHERBOARD.get());
                         output.accept(CPU.get());
                         output.accept(GPU.get());
@@ -115,6 +115,5 @@ public final class ModPCContent {
                         output.accept(MONITOR.get());
                         output.accept(KEYBOARD.get());
                         output.accept(MOUSE.get());
-                    })
-                    .build());
+                    }).build());
 }
