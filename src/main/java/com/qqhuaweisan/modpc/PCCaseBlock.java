@@ -148,6 +148,7 @@ public final class PCCaseBlock extends BaseEntityBlock {
      */
     @Nullable
     private static String partPort(String part, Direction face, double x, double y, double z) {
+        if (part == null) return null;
         if (("ssd".equals(part) || "hdd".equals(part)) && face == Direction.EAST) {
             if ("ssd".equals(part) && in(y, .20, .48) && in(z, .25, .70)) return "sata_drive_bay";
             if ("hdd".equals(part) && in(y, .52, .82) && in(z, .25, .70)) return "hdd_drive_bay";
