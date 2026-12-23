@@ -13,12 +13,19 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 public final class PCCaseBlock extends BaseEntityBlock {
+    public static final MapCodec<PCCaseBlock> CODEC = MapCodec.unit(PCCaseBlock::new);
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
+    }
     public PCCaseBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
                 .strength(3.0F).requiresCorrectToolForDrops());
