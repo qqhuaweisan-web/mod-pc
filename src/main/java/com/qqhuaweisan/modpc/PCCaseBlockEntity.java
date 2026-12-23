@@ -285,15 +285,24 @@ public final class PCCaseBlockEntity extends BlockEntity {
         return null;
     }
 
+    private void syncPoweredBlockState() {
+        if (level != null && getBlockState().hasProperty(PCCaseBlock.POWERED)) {
+            level.setBlock(worldPosition,
+                    getBlockState().setValue(PCCaseBlock.POWERED, poweredOn), 3);
+        }
+    }
+
     public boolean togglePower() {
         if (poweredOn) {
             poweredOn = false;
             setChanged();
+            syncPoweredBlockState();
             return true;
         }
         if (missingRequirement() != null) return false;
         poweredOn = true;
         setChanged();
+        syncPoweredBlockState();
         return true;
     }
 
