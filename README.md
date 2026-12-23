@@ -49,6 +49,9 @@ The creative tab includes matched platform variants:
 The assembly rejects a CPU whose socket does not match the installed board and
 rejects DDR4/DDR5 memory that does not match the board's memory generation.
 Generic legacy parts remain available as a compatibility fallback.
+- The case has separate powered/unpowered visual model states; its front
+  accent changes to a bright indicator when the PC starts and returns when
+  it shuts down.
 - GPU power checks use PSU wattage: RTX 5090 requires at least 1000 W,
   high-end Radeon requires 850 W, and the generic GPU requires 750 W.
 
