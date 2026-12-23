@@ -37,3 +37,25 @@ real device.
 ## Build
 
 Use Java 21 and run `./gradlew build`. GitHub Actions builds the mod JAR.
+
+## Current assembly controls
+
+The PC case now uses hit-targeted mounting zones rather than accepting every part
+from any face:
+
+- Sneak + right-click the empty case to show the in-game placement guide.
+- Install components by right-clicking the matching zone on the top face.
+- Connect power/storage cables on the rear face, front-panel headers on the
+  front face, and fan/RGB cables on the top face.
+- A cable can only occupy its matching connector zone. A used connector,
+  incompatible cable, missing prerequisite part, or powered-on case rejects
+  the operation without consuming the held item.
+- Right-click the case with an empty hand to toggle power. The boot check
+  requires the motherboard, CPU, RAM, PSU, CPU cooler, ATX power, EPS power,
+  and front-panel power-button lead. GPU and SATA leads are required only
+  when those parts are installed.
+
+The current hit zones are functional interaction regions on the chassis block;
+they are not yet a rendered 3D motherboard or visible flexible cable model.
+Dynamic interior rendering, a full inventory screen, hardware-specific model
+variants, and the virtual desktop remain future milestones.
