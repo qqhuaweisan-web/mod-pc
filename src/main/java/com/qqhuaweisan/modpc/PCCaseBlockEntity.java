@@ -48,12 +48,11 @@ public final class PCCaseBlockEntity extends BlockEntity {
                     && !"cpu_amd_am4".equals(getPart("cpu")) && !"cpu".equals(getPart("cpu"))) {
                 return "Материнская плата AM4 несовместима с установленным процессором.";
             }
-            if ("motherboard_amd_am4".equals(itemId) && hasPart("ram")
-                    && "ram_ddr5".equals(getPart("ram"))) {
+            if ("motherboard_amd_am4".equals(itemId) && hasRamGeneration("ram_ddr5")) {
                 return "Материнская плата AM4 поддерживает DDR4, а не DDR5.";
             }
             if (("motherboard_intel_lga1851".equals(itemId) || "motherboard_amd_am5".equals(itemId))
-                    && hasPart("ram") && "ram_ddr4".equals(getPart("ram"))) {
+                    && hasRamGeneration("ram_ddr4")) {
                 return "Эта материнская плата поддерживает DDR5, а не DDR4.";
             }
         }
@@ -81,7 +80,7 @@ public final class PCCaseBlockEntity extends BlockEntity {
                     + " Вт для установленной видеокарты.";
         }
 
-        if ("ram".equals(slot) && hasPart("motherboard")) {
+        if (isRamSlot(slot) && hasPart("motherboard")) {
             String board = getPart("motherboard");
             if ("ram_ddr4".equals(itemId) && !"motherboard_amd_am4".equals(board)) {
                 return "Память DDR4 не подходит к этой материнской плате. Нужна DDR5.";
@@ -93,7 +92,8 @@ public final class PCCaseBlockEntity extends BlockEntity {
 
         return switch (slot) {
             case "motherboard", "power_supply" -> null;
-            case "cpu", "ram", "gpu", "ssd", "nvme", "hdd" ->
+            case "cpu", "ram", "ram_1", "ram_2", "ram_3", "ram_4",
+                    "gpu", "ssd", "nvme", "hdd" ->
                     hasPart("motherboard") ? null : "Сначала установи материнскую плату.";
             case "cpu_cooler" ->
                     hasPart("cpu_water_block") ? "Водоблок уже установлен на процессор."
@@ -224,7 +224,7 @@ public final class PCCaseBlockEntity extends BlockEntity {
 
     /** Returns the first missing component or cable needed for a safe boot. */
     public String missingRequirement() {
-        String[] requiredParts = {"motherboard", "cpu", "ram", "power_supply"};
+        String[] requiredParts = {"motherboard", "cpu", "power_supply"};
         for (String part : requiredParts) {
             if (!hasPart(part)) {
                 return switch (part) {
@@ -237,6 +237,8 @@ public final class PCCaseBlockEntity extends BlockEntity {
                 };
             }
         }
+
+        if (!hasAnyRam()) return "оперативная память";
 
         if (!hasPart("cpu_cooler") && !hasPart("cpu_water_block")) {
             return "охлаждение процессора";
@@ -288,6 +290,37 @@ public final class PCCaseBlockEntity extends BlockEntity {
         return true;
     }
 
+    private boolean isRamSlot(String slot) {
+        return "ram".equals(slot) || slot.startsWith("ram_");
+    }
+
+    private boolean hasAnyRam() {
+        return hasPart("ram") || hasPart("ram_1") || hasPart("ram_2")
+                || hasPart("ram_3") || hasPart("ram_4");
+    }
+
+    private boolean hasRamGeneration(String generation) {
+        for (String slot : new String[] {"ram", "ram_1", "ram_2", "ram_3", "ram_4"}) {
+            if (generation.equals(getPart(slot))) return true;
+        }
+        return false;
+    }
+
+    private String firstRamId() {
+        for (String slot : new String[] {"ram_1", "ram_2", "ram_3", "ram_4", "ram"}) {
+            if (hasPart(slot)) return getPart(slot);
+        }
+        return null;
+    }
+
+    private int countRamSticks() {
+        int count = 0;
+        for (String slot : new String[] {"ram", "ram_1", "ram_2", "ram_3", "ram_4"}) {
+            if (hasPart(slot)) count++;
+        }
+        return count;
+    }
+
     private boolean hasAnyFan() {
         return hasPart("fan_front") || hasPart("fan_rear") || hasPart("fan_top");
     }
@@ -322,7 +355,8 @@ public final class PCCaseBlockEntity extends BlockEntity {
             case "gpu" -> 55;
             default -> 0;
         };
-        score += switch (getPart("ram") == null ? "" : getPart("ram")) {
+        String ramId = firstRamId();
+        score += switch (ramId == null ? "" : ramId) {
             case "ram_ddr5" -> 20;
             case "ram_ddr4" -> 15;
             case "ram" -> 10;
@@ -343,7 +377,7 @@ public final class PCCaseBlockEntity extends BlockEntity {
         int score = performanceScore();
         return "CPU: " + installedParts.getOrDefault("cpu", "—")
                 + ", GPU: " + installedParts.getOrDefault("gpu", "—")
-                + ", RAM: " + installedParts.getOrDefault("ram", "—")
+                + ", RAM sticks: " + countRamSticks() + " (" + (firstRamId() == null ? "—" : firstRamId()) + ")"
                 + ", накопители: " + (hasPart("ssd") || hasPart("nvme") || hasPart("hdd") ? "установлены" : "нет")
                 + ", вентиляторы: " + countFans()
                 + ", кабели: " + connectedPorts.size()
