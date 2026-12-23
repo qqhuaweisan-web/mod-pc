@@ -31,6 +31,33 @@ public final class PCCaseBlockEntity extends BlockEntity {
         if (poweredOn) return "Сначала выключи компьютер.";
         if (installedParts.containsKey(slot)) return "Это место уже занято.";
 
+        if ("motherboard".equals(slot)) {
+            if ("motherboard_intel_lga1851".equals(itemId) && hasPart("cpu")
+                    && "cpu_amd_am5".equals(getPart("cpu"))) {
+                return "Материнская плата LGA1851 несовместима с процессором AMD AM5.";
+            }
+            if ("motherboard_intel_lga1851".equals(itemId) && hasPart("cpu")
+                    && "cpu_amd_am4".equals(getPart("cpu"))) {
+                return "Материнская плата LGA1851 несовместима с процессором AMD AM4.";
+            }
+            if ("motherboard_amd_am5".equals(itemId) && hasPart("cpu")
+                    && !"cpu_amd_am5".equals(getPart("cpu")) && !"cpu".equals(getPart("cpu"))) {
+                return "Материнская плата AM5 несовместима с установленным процессором.";
+            }
+            if ("motherboard_amd_am4".equals(itemId) && hasPart("cpu")
+                    && !"cpu_amd_am4".equals(getPart("cpu")) && !"cpu".equals(getPart("cpu"))) {
+                return "Материнская плата AM4 несовместима с установленным процессором.";
+            }
+            if ("motherboard_amd_am4".equals(itemId) && hasPart("ram")
+                    && "ram_ddr5".equals(getPart("ram"))) {
+                return "Материнская плата AM4 поддерживает DDR4, а не DDR5.";
+            }
+            if (("motherboard_intel_lga1851".equals(itemId) || "motherboard_amd_am5".equals(itemId))
+                    && hasPart("ram") && "ram_ddr4".equals(getPart("ram"))) {
+                return "Эта материнская плата поддерживает DDR5, а не DDR4.";
+            }
+        }
+
         if ("cpu".equals(slot) && hasPart("motherboard")) {
             String board = getPart("motherboard");
             if ("cpu_intel_lga1851".equals(itemId) && !"motherboard_intel_lga1851".equals(board)) {
