@@ -286,6 +286,8 @@ public final class PCCaseBlock extends BaseEntityBlock {
         if (stack.is(ModPCContent.GPU_RADEON_HIGH_END.get())) return "gpu_radeon_high_end";
         if (stack.is(ModPCContent.POWER_SUPPLY_550W.get())) return "power_supply_550w";
         if (stack.is(ModPCContent.POWER_SUPPLY_650W.get())) return "power_supply_650w";
+        if (stack.is(ModPCContent.POWER_SUPPLY_550W.get())) return "power_supply_550w";
+        if (stack.is(ModPCContent.POWER_SUPPLY_650W.get())) return "power_supply_650w";
         if (stack.is(ModPCContent.POWER_SUPPLY_750W.get())) return "power_supply_750w";
         if (stack.is(ModPCContent.POWER_SUPPLY_850W.get())) return "power_supply_850w";
         if (stack.is(ModPCContent.POWER_SUPPLY_1000W.get())) return "power_supply_1000w";
