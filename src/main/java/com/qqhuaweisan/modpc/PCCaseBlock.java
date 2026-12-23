@@ -204,9 +204,11 @@ public final class PCCaseBlock extends BaseEntityBlock {
         }
         if (face == Direction.UP) {
             if (cable.equals("cable_fan_pwm")) {
-                if (in(x, .05, .18) && in(z, .05, .25)) return "fan_pwm_1";
-                if (in(x, .20, .33) && in(z, .05, .25)) return "fan_pwm_2";
-                if (in(x, .35, .48) && in(z, .05, .25)) return "fan_pwm_3";
+                if (in(x, .05, .13) && in(z, .05, .25)) return "fan_pwm_1";
+                if (in(x, .14, .22) && in(z, .05, .25)) return "fan_pwm_2";
+                if (in(x, .23, .31) && in(z, .05, .25)) return "fan_pwm_3";
+                if (in(x, .32, .40) && in(z, .05, .25)) return "fan_pwm_4";
+                if (in(x, .41, .49) && in(z, .05, .25)) return "fan_pwm_5";
             }
             if (cable.equals("cable_argb")) {
                 if (in(x, .55, .70) && in(z, .05, .25)) return "argb_1";
