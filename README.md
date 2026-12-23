@@ -73,6 +73,9 @@ from any face:
   block requires the same complete loop. The pump/cooler/fan circuit also
   needs the PWM lead.
 
+- Four separate DIMM slots accept up to four RAM sticks. The board checks
+  DDR4/DDR5 compatibility in every slot, and additional sticks contribute to
+  the in-game build score.
 - Storage now includes SATA SSD, NVMe M.2 SSD and 3.5-inch HDD. NVMe uses
   the top-side M.2 mounting zone and does not need SATA cables; SATA SSD and
   HDD use separate side-panel bays. Each SATA drive needs its own power and
