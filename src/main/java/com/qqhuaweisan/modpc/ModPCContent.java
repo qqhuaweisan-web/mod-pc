@@ -41,10 +41,32 @@ public final class ModPCContent {
     public static final DeferredHolder<Item, Item> RAM = part("ram");
     public static final DeferredHolder<Item, Item> SSD = part("ssd");
     public static final DeferredHolder<Item, Item> POWER_SUPPLY = part("power_supply");
+
+    // Cooling components: air, AIO and custom-loop parts.
     public static final DeferredHolder<Item, Item> CPU_COOLER = part("cpu_cooler");
     public static final DeferredHolder<Item, Item> FAN = part("fan");
+    public static final DeferredHolder<Item, Item> RADIATOR = part("radiator");
+    public static final DeferredHolder<Item, Item> WATER_PUMP = part("water_pump");
+    public static final DeferredHolder<Item, Item> CPU_WATER_BLOCK = part("cpu_water_block");
+    public static final DeferredHolder<Item, Item> GPU_WATER_BLOCK = part("gpu_water_block");
+    public static final DeferredHolder<Item, Item> COOLANT_RESERVOIR = part("coolant_reservoir");
+    public static final DeferredHolder<Item, Item> COOLANT_TUBE = part("coolant_tube");
+    public static final DeferredHolder<Item, Item> COOLANT_FITTING = part("coolant_fitting");
+    public static final DeferredHolder<Item, Item> THERMAL_PASTE = part("thermal_paste");
 
-    // PC peripherals: these are separate inventory items, not decorative labels.
+    // Modular cables and front-panel connections.
+    public static final DeferredHolder<Item, Item> CABLE_ATX_24_PIN = part("cable_atx_24_pin");
+    public static final DeferredHolder<Item, Item> CABLE_EPS_8_PIN = part("cable_eps_8_pin");
+    public static final DeferredHolder<Item, Item> CABLE_PCIE_8_PIN = part("cable_pcie_8_pin");
+    public static final DeferredHolder<Item, Item> CABLE_12V_2X6 = part("cable_12v_2x6");
+    public static final DeferredHolder<Item, Item> CABLE_SATA_POWER = part("cable_sata_power");
+    public static final DeferredHolder<Item, Item> CABLE_SATA_DATA = part("cable_sata_data");
+    public static final DeferredHolder<Item, Item> CABLE_FAN_PWM = part("cable_fan_pwm");
+    public static final DeferredHolder<Item, Item> CABLE_ARGB = part("cable_argb");
+    public static final DeferredHolder<Item, Item> CABLE_FRONT_PANEL = part("cable_front_panel");
+    public static final DeferredHolder<Item, Item> CABLE_USB_3 = part("cable_usb_3");
+    public static final DeferredHolder<Item, Item> CABLE_HD_AUDIO = part("cable_hd_audio");
+
     public static final DeferredHolder<Item, Item> MONITOR = part("monitor");
     public static final DeferredHolder<Item, Item> KEYBOARD = part("keyboard");
     public static final DeferredHolder<Item, Item> MOUSE = part("mouse");
@@ -67,6 +89,25 @@ public final class ModPCContent {
                         output.accept(POWER_SUPPLY.get());
                         output.accept(CPU_COOLER.get());
                         output.accept(FAN.get());
+                        output.accept(RADIATOR.get());
+                        output.accept(WATER_PUMP.get());
+                        output.accept(CPU_WATER_BLOCK.get());
+                        output.accept(GPU_WATER_BLOCK.get());
+                        output.accept(COOLANT_RESERVOIR.get());
+                        output.accept(COOLANT_TUBE.get());
+                        output.accept(COOLANT_FITTING.get());
+                        output.accept(THERMAL_PASTE.get());
+                        output.accept(CABLE_ATX_24_PIN.get());
+                        output.accept(CABLE_EPS_8_PIN.get());
+                        output.accept(CABLE_PCIE_8_PIN.get());
+                        output.accept(CABLE_12V_2X6.get());
+                        output.accept(CABLE_SATA_POWER.get());
+                        output.accept(CABLE_SATA_DATA.get());
+                        output.accept(CABLE_FAN_PWM.get());
+                        output.accept(CABLE_ARGB.get());
+                        output.accept(CABLE_FRONT_PANEL.get());
+                        output.accept(CABLE_USB_3.get());
+                        output.accept(CABLE_HD_AUDIO.get());
                         output.accept(MONITOR.get());
                         output.accept(KEYBOARD.get());
                         output.accept(MOUSE.get());
