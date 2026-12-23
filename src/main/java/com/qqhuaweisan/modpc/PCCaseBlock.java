@@ -86,6 +86,11 @@ public final class PCCaseBlock extends BaseEntityBlock {
                             "Наведись на подходящий разъём на корпусе и подключи кабель туда."), true);
                     return ItemInteractionResult.SUCCESS;
                 }
+                if (pc.disconnect(cable, port)) {
+                    player.displayClientMessage(Component.literal(
+                            "Кабель отсоединён от разъёма " + port + ". Предмет остался у тебя."), true);
+                    return ItemInteractionResult.SUCCESS;
+                }
                 String error = pc.cableConnectError(cable, port);
                 if (error != null) {
                     player.displayClientMessage(Component.literal(error), true);
