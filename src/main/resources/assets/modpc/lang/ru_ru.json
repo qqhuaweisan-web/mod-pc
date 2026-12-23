@@ -8,5 +8,8 @@
   "item.modpc.ssd": "SSD-накопитель",
   "item.modpc.power_supply": "Блок питания",
   "item.modpc.cpu_cooler": "Кулер процессора",
-  "item.modpc.fan": "Корпусной вентилятор"
+  "item.modpc.fan": "Корпусной вентилятор",
+  "item.modpc.monitor": "Монитор",
+  "item.modpc.keyboard": "Клавиатура",
+  "item.modpc.mouse": "Мышь"
 }
