@@ -141,7 +141,6 @@ public final class PCCaseBlockEntity extends BlockEntity {
             case "cable_sata_data" -> port.equals("sata_data");
             case "cable_fan_pwm" -> port.startsWith("fan_pwm");
             case "cable_argb" -> port.startsWith("argb");
-            case "cable_argb" -> port.equals("argb");
             case "cable_front_panel" -> port.equals("front_panel");
             case "cable_usb_3" -> port.equals("usb_3");
             case "cable_hd_audio" -> port.equals("hd_audio");
