@@ -271,8 +271,13 @@ public final class PCCaseBlock extends BaseEntityBlock {
         if (stack.is(ModPCContent.GPU_RTX_5090.get())) return "gpu_rtx_5090";
         if (stack.is(ModPCContent.GPU_RADEON_HIGH_END.get())) return "gpu_radeon_high_end";
         if (stack.is(ModPCContent.POWER_SUPPLY_750W.get())) return "power_supply_750w";
+        if (stack.is(ModPCContent.POWER_SUPPLY_850W.get())) return "power_supply_850w";
         if (stack.is(ModPCContent.POWER_SUPPLY_1000W.get())) return "power_supply_1000w";
         if (stack.is(ModPCContent.POWER_SUPPLY_1600W.get())) return "power_supply_1600w";
+        if (stack.is(ModPCContent.CPU_AIO_240.get())) return "cpu_aio_240";
+        if (stack.is(ModPCContent.CPU_AIO_360.get())) return "cpu_aio_360";
+        if (stack.is(ModPCContent.FAN_120.get())) return "fan_120";
+        if (stack.is(ModPCContent.FAN_140.get())) return "fan_140";
         String slot = partSlot(stack);
         return slot == null ? "unknown" : slot;
     }
@@ -298,10 +303,15 @@ public final class PCCaseBlock extends BaseEntityBlock {
         if (stack.is(ModPCContent.HDD_3_5.get())) return "hdd";
         if (stack.is(ModPCContent.POWER_SUPPLY.get())
                 || stack.is(ModPCContent.POWER_SUPPLY_750W.get())
+                || stack.is(ModPCContent.POWER_SUPPLY_850W.get())
                 || stack.is(ModPCContent.POWER_SUPPLY_1000W.get())
                 || stack.is(ModPCContent.POWER_SUPPLY_1600W.get())) return "power_supply";
-        if (stack.is(ModPCContent.CPU_COOLER.get())) return "cpu_cooler";
-        if (stack.is(ModPCContent.FAN.get())) return "fan";
+        if (stack.is(ModPCContent.CPU_COOLER.get())
+                || stack.is(ModPCContent.CPU_AIO_240.get())
+                || stack.is(ModPCContent.CPU_AIO_360.get())) return "cpu_cooler";
+        if (stack.is(ModPCContent.FAN.get())
+                || stack.is(ModPCContent.FAN_120.get())
+                || stack.is(ModPCContent.FAN_140.get())) return "fan";
         if (stack.is(ModPCContent.RADIATOR.get())) return "radiator";
         if (stack.is(ModPCContent.WATER_PUMP.get())) return "water_pump";
         if (stack.is(ModPCContent.CPU_WATER_BLOCK.get())) return "cpu_water_block";
