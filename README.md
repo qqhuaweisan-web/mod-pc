@@ -38,6 +38,18 @@ real device.
 
 Use Java 21 and run `./gradlew build`. GitHub Actions builds the mod JAR.
 
+## Hardware compatibility
+
+The creative tab includes matched platform variants:
+
+- Intel LGA1851 motherboard + Intel LGA1851 CPU + DDR5 RAM.
+- AMD AM5 motherboard + AMD AM5 CPU + DDR5 RAM.
+- AMD AM4 motherboard + AMD AM4 CPU + DDR4 RAM.
+
+The assembly rejects a CPU whose socket does not match the installed board and
+rejects DDR4/DDR5 memory that does not match the board's memory generation.
+Generic legacy parts remain available as a compatibility fallback.
+
 ## Current assembly controls
 
 The PC case now uses hit-targeted mounting zones rather than accepting every part
