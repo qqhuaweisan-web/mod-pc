@@ -122,6 +122,7 @@ public final class PCCaseBlockEntity extends BlockEntity {
         if (itemId == null) return 0;
         return switch (itemId) {
             case "power_supply_750w" -> 750;
+            case "power_supply_850w" -> 850;
             case "power_supply_1000w" -> 1000;
             case "power_supply_1600w" -> 1600;
             case "power_supply" -> 750;
