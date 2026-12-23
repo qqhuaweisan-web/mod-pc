@@ -221,6 +221,16 @@ public final class PCCaseBlockEntity extends BlockEntity {
         return true;
     }
 
+    /** Unplugs a cable only when the player is holding the same cable type. */
+    public boolean disconnect(String cableId, String portId) {
+        if (poweredOn || cableId == null || portId == null) return false;
+        if (!cableId.equals(connectedPorts.get(portId))) return false;
+        connectedPorts.remove(portId);
+        if (!connectedPorts.containsValue(cableId)) connectedCables.remove(cableId);
+        setChanged();
+        return true;
+    }
+
     public boolean isConnected(String cableId) {
         return connectedCables.contains(cableId);
     }
