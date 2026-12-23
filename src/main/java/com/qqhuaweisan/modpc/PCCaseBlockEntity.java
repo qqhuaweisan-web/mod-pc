@@ -136,7 +136,7 @@ public final class PCCaseBlockEntity extends BlockEntity {
 
     /** Returns the first missing component or cable needed for a safe boot. */
     public String missingRequirement() {
-        String[] requiredParts = {"motherboard", "cpu", "ram", "power_supply", "cpu_cooler"};
+        String[] requiredParts = {"motherboard", "cpu", "ram", "power_supply"};
         for (String part : requiredParts) {
             if (!hasPart(part)) {
                 return switch (part) {
@@ -150,6 +150,21 @@ public final class PCCaseBlockEntity extends BlockEntity {
             }
         }
 
+        if (!hasPart("cpu_cooler") && !hasPart("cpu_water_block")) {
+            return "охлаждение процессора";
+        }
+        if ((hasPart("cpu_cooler") || hasPart("cpu_water_block"))
+                && !hasPart("thermal_paste")) {
+            return "термопаста";
+        }
+        if (hasPart("cpu_water_block") || hasPart("gpu_water_block")) {
+            if (!hasPart("radiator")) return "радиатор жидкостного охлаждения";
+            if (!hasPart("water_pump")) return "помпа водяного охлаждения";
+            if (!hasPart("coolant_reservoir")) return "резервуар охлаждающей жидкости";
+            if (!hasPart("coolant_tube")) return "трубка жидкостного охлаждения";
+            if (!hasPart("coolant_fitting")) return "фитинги жидкостного охлаждения";
+        }
+
         if (!isConnected("cable_atx_24_pin")) return "кабель ATX 24-pin";
         if (!isConnected("cable_eps_8_pin")) return "кабель EPS 8-pin";
         if (!isConnected("cable_front_panel")) return "кабель передней панели (кнопка питания)";
@@ -161,7 +176,8 @@ public final class PCCaseBlockEntity extends BlockEntity {
             if (!isConnected("cable_sata_power")) return "питание SATA накопителя";
             if (!isConnected("cable_sata_data")) return "кабель данных SATA";
         }
-        if ((hasPart("cpu_cooler") || hasPart("fan")) && !isConnected("cable_fan_pwm")) {
+        if ((hasPart("cpu_cooler") || hasPart("fan") || hasPart("water_pump"))
+                && !isConnected("cable_fan_pwm")) {
             return "кабель вентилятора PWM";
         }
         return null;
