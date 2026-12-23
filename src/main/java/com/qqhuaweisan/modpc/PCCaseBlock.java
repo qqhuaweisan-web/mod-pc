@@ -109,6 +109,14 @@ public final class PCCaseBlock extends BaseEntityBlock {
                     return ItemInteractionResult.SUCCESS;
                 }
                 String itemId = partId(stack);
+                if (pc.removePart(part, itemId)) {
+                    if (!player.getAbilities().instabuild) {
+                        player.getInventory().placeItemBackInInventory(new ItemStack(stack.getItem()));
+                    }
+                    player.displayClientMessage(Component.literal(
+                            "Компонент снят с места " + port + ". Предмет возвращён в инвентарь."), true);
+                    return ItemInteractionResult.SUCCESS;
+                }
                 String error = pc.partInstallError(part, itemId);
                 if (error != null) {
                     player.displayClientMessage(Component.literal(error), true);
