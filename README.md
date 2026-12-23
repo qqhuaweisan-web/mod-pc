@@ -68,6 +68,9 @@ from any face:
   incompatible cable, missing prerequisite part, or powered-on case rejects
   the operation without consuming the held item. To unplug a cable, click its
   port again while holding that same cable; it is returned to the player's hand.
+- To remove an installed component, click its mounting zone while holding
+  the exact same component variant. The installed part is returned to the
+  inventory; the held item is not consumed.
 - Right-click the case with an empty hand to toggle power. The boot check
   requires the motherboard, CPU, RAM, PSU, a CPU cooling solution, thermal
   paste, ATX power, EPS power, and the front-panel power-button lead. GPU and
