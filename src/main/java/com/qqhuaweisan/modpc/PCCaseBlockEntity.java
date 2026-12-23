@@ -321,6 +321,25 @@ public final class PCCaseBlockEntity extends BlockEntity {
         for (String key : ports.getAllKeys()) {
             connectedPorts.put(key, ports.getString(key));
         }
+        // Migrate cable-only saves from early builds to their first physical port.
+        if (connectedPorts.isEmpty()) {
+            for (String cable : connectedCables) {
+                String legacyPort = switch (cable) {
+                    case "cable_atx_24_pin" -> "atx_24_pin";
+                    case "cable_eps_8_pin" -> "eps_8_pin";
+                    case "cable_12v_2x6", "cable_pcie_8_pin" -> "gpu_power";
+                    case "cable_sata_power" -> "sata_power_1";
+                    case "cable_sata_data" -> "sata_data_1";
+                    case "cable_fan_pwm" -> "fan_pwm_1";
+                    case "cable_argb" -> "argb_1";
+                    case "cable_front_panel" -> "front_panel";
+                    case "cable_usb_3" -> "usb_3";
+                    case "cable_hd_audio" -> "hd_audio";
+                    default -> null;
+                };
+                if (legacyPort != null) connectedPorts.put(legacyPort, cable);
+            }
+        }
         poweredOn = tag.getBoolean("PoweredOn");
     }
 }
