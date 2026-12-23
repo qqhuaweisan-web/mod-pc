@@ -113,7 +113,9 @@ public final class PCCaseBlock extends BaseEntityBlock {
             if (player.isShiftKeyDown()) {
                 player.displayClientMessage(Component.literal(
                         "Места деталей — верх корпуса: плата в центре; CPU справа-сверху; RAM слева; GPU ближе к переду; SSD справа; PSU слева-спереди; кулер справа-спереди. "
-                        + "Кабели: задняя сторона — ATX слева, EPS сверху-слева, GPU по центру, SATA справа; передняя сторона — Audio слева, USB по центру, F_PANEL справа; верх — PWM слева и ARGB рядом."), false);
+                        + "Кабели: задняя сторона — ATX слева, EPS сверху-слева, GPU по центру, SATA справа; передняя сторона — Audio слева, USB по центру, F_PANEL справа; верх — PWM слева и ARGB рядом. "
+                        + "Совместимость: LGA1851 только с Intel; AM5 с AMD AM5 и DDR5; AM4 с AMD AM4 и DDR4. RTX 5090 требует БП от 1000 Вт. "
+                        + pc.getAssemblySummary()), false);
                 return InteractionResult.SUCCESS;
             }
             if (pc.isPoweredOn()) {
