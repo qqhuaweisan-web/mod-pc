@@ -59,5 +59,9 @@
   "item.modpc.gpu_rx_7800_xt": "AMD Radeon RX 7800 XT Graphics Card",
   "item.modpc.gpu_rx_7900_xtx": "AMD Radeon RX 7900 XTX Graphics Card",
   "item.modpc.power_supply_550w": "550 W Power Supply",
-  "item.modpc.power_supply_650w": "650 W Power Supply"
+  "item.modpc.power_supply_650w": "650 W Power Supply",
+  "block.modpc.odyssey_monitor": "Odyssey 9 Curved OLED Monitor — 150″",
+  "block.modpc.gaming_chair": "Gaming Chair",
+  "block.modpc.desk_keyboard": "Desktop Keyboard",
+  "block.modpc.desk_mouse": "Desktop Mouse"
 }
