@@ -14,5 +14,6 @@ public final class ModPCClientEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModPCContent.PC_CASE_ENTITY.get(), PCCaseRenderer::new);
+        event.registerBlockEntityRenderer(ModPCContent.PC_FURNITURE_ENTITY.get(), PCMonitorRenderer::new);
     }
 }
