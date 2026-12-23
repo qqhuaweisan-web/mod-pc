@@ -122,184 +122,223 @@
         "label": "1600 W PSU",
         "watts": 1600,
         "itemId": "power_supply_1600w"
+      },
+      {
+        "id": "psu_850w",
+        "label": "850 W PSU",
+        "watts": 850,
+        "itemId": "power_supply_850w"
       }
     ],
     "cooling": [
       {
         "id": "air_tower_cooler",
         "label": "Dual-tower air cooler",
-        "type": "air"
+        "type": "air",
+        "itemId": "cpu_cooler"
       },
       {
         "id": "aio_240",
         "label": "240 mm AIO liquid cooler",
         "type": "aio",
-        "radiatorMm": 240
+        "radiatorMm": 240,
+        "itemId": "cpu_aio_240"
       },
       {
         "id": "aio_360",
         "label": "360 mm AIO liquid cooler",
         "type": "aio",
-        "radiatorMm": 360
+        "radiatorMm": 360,
+        "itemId": "cpu_aio_360"
       },
       {
         "id": "custom_loop_pump",
         "label": "Custom-loop pump",
-        "type": "custom_loop"
+        "type": "custom_loop",
+        "itemId": "water_pump"
       },
       {
         "id": "radiator_240",
         "label": "240 mm radiator",
         "type": "radiator",
-        "sizeMm": 240
+        "sizeMm": 240,
+        "itemId": "radiator"
       },
       {
         "id": "radiator_360",
         "label": "360 mm radiator",
         "type": "radiator",
-        "sizeMm": 360
+        "sizeMm": 360,
+        "itemId": "radiator"
       },
       {
         "id": "cpu_water_block",
         "label": "CPU water block",
-        "type": "water_block"
+        "type": "water_block",
+        "itemId": "cpu_water_block"
       },
       {
         "id": "gpu_water_block",
         "label": "GPU water block",
-        "type": "water_block"
+        "type": "water_block",
+        "itemId": "gpu_water_block"
       },
       {
         "id": "coolant_reservoir",
         "label": "Coolant reservoir",
-        "type": "reservoir"
+        "type": "reservoir",
+        "itemId": "coolant_reservoir"
       },
       {
         "id": "soft_tubing",
         "label": "Soft coolant tubing",
-        "type": "tubing"
+        "type": "tubing",
+        "itemId": "coolant_tube"
       },
       {
         "id": "hard_tubing",
         "label": "Hard coolant tubing",
-        "type": "tubing"
+        "type": "tubing",
+        "itemId": "coolant_tube"
       },
       {
         "id": "fitting_set",
         "label": "Coolant fitting set",
-        "type": "fitting"
+        "type": "fitting",
+        "itemId": "coolant_fitting"
       },
       {
         "id": "thermal_paste",
         "label": "Thermal paste",
-        "type": "thermal_interface"
+        "type": "thermal_interface",
+        "itemId": "thermal_paste"
       },
       {
         "id": "case_fan_120",
         "label": "120 mm case fan",
         "type": "fan",
-        "sizeMm": 120
+        "sizeMm": 120,
+        "itemId": "fan_120"
       },
       {
         "id": "case_fan_140",
         "label": "140 mm case fan",
         "type": "fan",
-        "sizeMm": 140
+        "sizeMm": 140,
+        "itemId": "fan_140"
       }
     ],
     "monitors": [
       {
         "id": "monitor_1080p",
         "label": "1080p monitor",
-        "resolution": "1920x1080"
+        "resolution": "1920x1080",
+        "itemId": "monitor"
       },
       {
         "id": "monitor_4k",
         "label": "4K monitor",
-        "resolution": "3840x2160"
+        "resolution": "3840x2160",
+        "itemId": "monitor"
       },
       {
         "id": "monitor_4k_240hz",
         "label": "4K 240 Hz gaming monitor",
         "resolution": "3840x2160",
-        "refreshRateHz": 240
+        "refreshRateHz": 240,
+        "itemId": "monitor"
       }
     ],
     "keyboards": [
       {
         "id": "keyboard_membrane",
-        "label": "Membrane keyboard"
+        "label": "Membrane keyboard",
+        "itemId": "keyboard"
       },
       {
         "id": "keyboard_mechanical",
-        "label": "Mechanical keyboard"
+        "label": "Mechanical keyboard",
+        "itemId": "keyboard"
       }
     ],
     "mice": [
       {
         "id": "mouse_basic",
-        "label": "Basic mouse"
+        "label": "Basic mouse",
+        "itemId": "mouse"
       },
       {
         "id": "mouse_gaming",
-        "label": "Gaming mouse"
+        "label": "Gaming mouse",
+        "itemId": "mouse"
       }
     ],
     "cables": [
       {
         "id": "atx_24_pin",
         "label": "24-pin ATX motherboard power cable",
-        "connector": "ATX-24"
+        "connector": "ATX-24",
+        "itemId": "cable_atx_24_pin"
       },
       {
         "id": "eps_8_pin",
         "label": "8-pin EPS CPU power cable",
-        "connector": "EPS-8"
+        "connector": "EPS-8",
+        "itemId": "cable_eps_8_pin"
       },
       {
         "id": "pcie_8_pin",
         "label": "8-pin PCIe GPU power cable",
-        "connector": "PCIe-8"
+        "connector": "PCIe-8",
+        "itemId": "cable_pcie_8_pin"
       },
       {
         "id": "gpu_12v_2x6",
         "label": "12V-2x6 GPU power cable",
-        "connector": "12V-2x6"
+        "connector": "12V-2x6",
+        "itemId": "cable_12v_2x6"
       },
       {
         "id": "sata_power",
         "label": "SATA power cable",
-        "connector": "SATA-power"
+        "connector": "SATA-power",
+        "itemId": "cable_sata_power"
       },
       {
         "id": "sata_data",
         "label": "SATA data cable",
-        "connector": "SATA-data"
+        "connector": "SATA-data",
+        "itemId": "cable_sata_data"
       },
       {
         "id": "fan_pwm",
         "label": "4-pin PWM fan cable",
-        "connector": "PWM-4"
+        "connector": "PWM-4",
+        "itemId": "cable_fan_pwm"
       },
       {
         "id": "argb_3_pin",
         "label": "3-pin 5V ARGB cable",
-        "connector": "ARGB-5V"
+        "connector": "ARGB-5V",
+        "itemId": "cable_argb"
       },
       {
         "id": "front_panel",
         "label": "Case front-panel cable set",
-        "connector": "F_PANEL"
+        "connector": "F_PANEL",
+        "itemId": "cable_front_panel"
       },
       {
         "id": "usb_3_front",
         "label": "Front USB 3 cable",
-        "connector": "USB-3"
+        "connector": "USB-3",
+        "itemId": "cable_usb_3"
       },
       {
         "id": "hd_audio_front",
         "label": "Front HD Audio cable",
-        "connector": "HD-AUDIO"
+        "connector": "HD-AUDIO",
+        "itemId": "cable_hd_audio"
       }
     ]
   }
