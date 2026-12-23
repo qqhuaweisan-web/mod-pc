@@ -58,7 +58,7 @@ public final class PCCaseBlock extends BaseEntityBlock {
         double y = hit.getLocation().y - pos.getY();
         double z = hit.getLocation().z - pos.getZ();
         if ("fan".equals(part)) {
-            part = fanSlot(hit.getDirection(), x, z);
+            part = fanSlot(hit.getDirection(), x, y);
         }
 
         if (!level.isClientSide) {
@@ -85,7 +85,7 @@ public final class PCCaseBlock extends BaseEntityBlock {
                             "Кабель подключён к разъёму " + port + "."), true);
                 }
             } else {
-                String port = partPort(part, hit.getDirection(), x, z);
+                String port = partPort(part, hit.getDirection(), x, y, z);
                 if (port == null) {
                     player.displayClientMessage(Component.literal(
                             "Комплектующие устанавливаются в отмеченные монтажные зоны на верхней стороне корпуса."), true);
@@ -144,7 +144,16 @@ public final class PCCaseBlock extends BaseEntityBlock {
      * Coordinates are normalized to the 0..1 block-space range.
      */
     @Nullable
-    private static String partPort(String part, Direction face, double x, double z) {
+    private static String partPort(String part, Direction face, double x, double y, double z) {
+        if (part.startsWith("fan_")) {
+            if (face != Direction.NORTH) return null;
+            return switch (part) {
+                case "fan_front" -> in(x, .05, .28) && in(y, .55, .90) ? "front_fan_mount" : null;
+                case "fan_rear" -> in(x, .35, .58) && in(y, .55, .90) ? "rear_fan_mount" : null;
+                case "fan_top" -> in(x, .65, .88) && in(y, .55, .90) ? "top_fan_mount" : null;
+                default -> null;
+            };
+        }
         if (face != Direction.UP) return null;
         return switch (part) {
             case "motherboard" -> in(x, .25, .75) && in(z, .25, .75) ? "motherboard_tray" : null;
@@ -156,9 +165,6 @@ public final class PCCaseBlock extends BaseEntityBlock {
             case "hdd" -> in(x, .04, .24) && in(z, .30, .65) ? "hdd_bay" : null;
             case "power_supply" -> in(x, .04, .24) && in(z, .04, .24) ? "psu_bay" : null;
             case "cpu_cooler" -> in(x, .72, .96) && in(z, .04, .24) ? "cpu_cooler_mount" : null;
-            case "fan_front" -> in(x, .04, .24) && in(z, .76, .96) ? "front_fan_mount" : null;
-            case "fan_rear" -> in(x, .04, .24) && in(z, .04, .24) ? "rear_fan_mount" : null;
-            case "fan_top" -> in(x, .04, .24) && in(z, .35, .65) ? "top_fan_mount" : null;
             case "radiator" -> in(x, .25, .42) && in(z, .76, .96) ? "radiator_mount" : null;
             case "water_pump" -> in(x, .43, .60) && in(z, .76, .96) ? "pump_mount" : null;
             case "coolant_reservoir" -> in(x, .61, .78) && in(z, .76, .96) ? "reservoir_mount" : null;
@@ -211,11 +217,11 @@ public final class PCCaseBlock extends BaseEntityBlock {
     }
 
     @Nullable
-    private static String fanSlot(Direction face, double x, double z) {
-        if (face != Direction.UP) return null;
-        if (in(x, .04, .24) && in(z, .76, .96)) return "fan_front";
-        if (in(x, .04, .24) && in(z, .04, .24)) return "fan_rear";
-        if (in(x, .04, .24) && in(z, .35, .65)) return "fan_top";
+    private static String fanSlot(Direction face, double x, double y) {
+        if (face != Direction.NORTH || !in(y, .55, .90)) return null;
+        if (in(x, .05, .28)) return "fan_front";
+        if (in(x, .35, .58)) return "fan_rear";
+        if (in(x, .65, .88)) return "fan_top";
         return null;
     }
 
