@@ -55,6 +55,8 @@ public final class ModPCContent {
     public static final DeferredHolder<Item, Item> RAM_DDR4 = part("ram_ddr4");
     public static final DeferredHolder<Item, Item> RAM_DDR5 = part("ram_ddr5");
     public static final DeferredHolder<Item, Item> SSD = part("ssd");
+    public static final DeferredHolder<Item, Item> SSD_NVME_M2 = part("ssd_nvme_m2");
+    public static final DeferredHolder<Item, Item> HDD_3_5 = part("hdd_3_5");
     public static final DeferredHolder<Item, Item> POWER_SUPPLY = part("power_supply");
     public static final DeferredHolder<Item, Item> POWER_SUPPLY_750W = part("power_supply_750w");
     public static final DeferredHolder<Item, Item> POWER_SUPPLY_1000W = part("power_supply_1000w");
@@ -113,6 +115,8 @@ public final class ModPCContent {
                         output.accept(RAM_DDR4.get());
                         output.accept(RAM_DDR5.get());
                         output.accept(SSD.get());
+                        output.accept(SSD_NVME_M2.get());
+                        output.accept(HDD_3_5.get());
                         output.accept(POWER_SUPPLY.get());
                         output.accept(POWER_SUPPLY_750W.get());
                         output.accept(POWER_SUPPLY_1000W.get());
