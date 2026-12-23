@@ -22,3 +22,10 @@ type="required"
 versionRange="[1.21.1,1.22)"
 ordering="NONE"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="mcef"
+type="required"
+versionRange="[2.1.6,)"
+ordering="AFTER"
+side="CLIENT"
