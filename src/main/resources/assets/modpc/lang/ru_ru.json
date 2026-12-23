@@ -52,5 +52,12 @@
   "item.modpc.cpu_aio_240": "СЖО процессора AIO 240 мм",
   "item.modpc.cpu_aio_360": "СЖО процессора AIO 360 мм",
   "item.modpc.fan_120": "Корпусной вентилятор 120 мм",
-  "item.modpc.fan_140": "Корпусной вентилятор 140 мм"
+  "item.modpc.fan_140": "Корпусной вентилятор 140 мм",
+  "item.modpc.gpu_rtx_4060": "Видеокарта NVIDIA GeForce RTX 4060",
+  "item.modpc.gpu_rtx_4070_super": "Видеокарта NVIDIA GeForce RTX 4070 SUPER",
+  "item.modpc.gpu_rtx_4080_super": "Видеокарта NVIDIA GeForce RTX 4080 SUPER",
+  "item.modpc.gpu_rx_7800_xt": "Видеокарта AMD Radeon RX 7800 XT",
+  "item.modpc.gpu_rx_7900_xtx": "Видеокарта AMD Radeon RX 7900 XTX",
+  "item.modpc.power_supply_550w": "Блок питания 550 Вт",
+  "item.modpc.power_supply_650w": "Блок питания 650 Вт"
 }
