@@ -362,6 +362,7 @@ public final class PCCaseBlockEntity extends BlockEntity {
             case "ram" -> 10;
             default -> 0;
         };
+        score += Math.max(0, countRamSticks() - 1) * 5;
         score += hasPart("nvme") ? 20 : hasPart("ssd") ? 12 : hasPart("hdd") ? 5 : 0;
         return score;
     }
@@ -377,7 +378,7 @@ public final class PCCaseBlockEntity extends BlockEntity {
         int score = performanceScore();
         return "CPU: " + installedParts.getOrDefault("cpu", "—")
                 + ", GPU: " + installedParts.getOrDefault("gpu", "—")
-                + ", RAM sticks: " + countRamSticks() + " (" + (firstRamId() == null ? "—" : firstRamId()) + ")"
+                + ", планки RAM: " + countRamSticks() + " (" + (firstRamId() == null ? "—" : firstRamId()) + ")"
                 + ", накопители: " + (hasPart("ssd") || hasPart("nvme") || hasPart("hdd") ? "установлены" : "нет")
                 + ", вентиляторы: " + countFans()
                 + ", кабели: " + connectedPorts.size()
