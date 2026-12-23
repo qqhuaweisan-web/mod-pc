@@ -52,5 +52,12 @@
   "item.modpc.cpu_aio_240": "240 mm CPU AIO Liquid Cooler",
   "item.modpc.cpu_aio_360": "360 mm CPU AIO Liquid Cooler",
   "item.modpc.fan_120": "120 mm Case Fan",
-  "item.modpc.fan_140": "140 mm Case Fan"
+  "item.modpc.fan_140": "140 mm Case Fan",
+  "item.modpc.gpu_rtx_4060": "NVIDIA GeForce RTX 4060 Graphics Card",
+  "item.modpc.gpu_rtx_4070_super": "NVIDIA GeForce RTX 4070 SUPER Graphics Card",
+  "item.modpc.gpu_rtx_4080_super": "NVIDIA GeForce RTX 4080 SUPER Graphics Card",
+  "item.modpc.gpu_rx_7800_xt": "AMD Radeon RX 7800 XT Graphics Card",
+  "item.modpc.gpu_rx_7900_xtx": "AMD Radeon RX 7900 XTX Graphics Card",
+  "item.modpc.power_supply_550w": "550 W Power Supply",
+  "item.modpc.power_supply_650w": "650 W Power Supply"
 }
