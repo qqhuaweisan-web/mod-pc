@@ -88,12 +88,13 @@ public final class PCCaseBlock extends BaseEntityBlock {
                             "Комплектующие устанавливаются в отмеченные монтажные зоны на верхней стороне корпуса."), true);
                     return ItemInteractionResult.SUCCESS;
                 }
-                String error = pc.partInstallError(part);
+                String itemId = partId(stack);
+                String error = pc.partInstallError(part, itemId);
                 if (error != null) {
                     player.displayClientMessage(Component.literal(error), true);
                     return ItemInteractionResult.SUCCESS;
                 }
-                if (pc.installPart(part, part)) {
+                if (pc.installPart(part, itemId)) {
                     if (!player.getAbilities().instabuild) stack.shrink(1);
                     player.displayClientMessage(Component.literal(
                             "Установлено: " + part + " (место " + port + ")."), true);
@@ -191,12 +192,33 @@ public final class PCCaseBlock extends BaseEntityBlock {
         return value >= min && value <= max;
     }
 
+    private static String partId(ItemStack stack) {
+        if (stack.is(ModPCContent.MOTHERBOARD_INTEL_LGA1851.get())) return "motherboard_intel_lga1851";
+        if (stack.is(ModPCContent.MOTHERBOARD_AMD_AM5.get())) return "motherboard_amd_am5";
+        if (stack.is(ModPCContent.MOTHERBOARD_AMD_AM4.get())) return "motherboard_amd_am4";
+        if (stack.is(ModPCContent.CPU_INTEL_LGA1851.get())) return "cpu_intel_lga1851";
+        if (stack.is(ModPCContent.CPU_AMD_AM5.get())) return "cpu_amd_am5";
+        if (stack.is(ModPCContent.CPU_AMD_AM4.get())) return "cpu_amd_am4";
+        if (stack.is(ModPCContent.RAM_DDR4.get())) return "ram_ddr4";
+        if (stack.is(ModPCContent.RAM_DDR5.get())) return "ram_ddr5";
+        String slot = partSlot(stack);
+        return slot == null ? "unknown" : slot;
+    }
+
     @Nullable
     private static String partSlot(ItemStack stack) {
-        if (stack.is(ModPCContent.MOTHERBOARD.get())) return "motherboard";
-        if (stack.is(ModPCContent.CPU.get())) return "cpu";
+        if (stack.is(ModPCContent.MOTHERBOARD.get())
+                || stack.is(ModPCContent.MOTHERBOARD_INTEL_LGA1851.get())
+                || stack.is(ModPCContent.MOTHERBOARD_AMD_AM5.get())
+                || stack.is(ModPCContent.MOTHERBOARD_AMD_AM4.get())) return "motherboard";
+        if (stack.is(ModPCContent.CPU.get())
+                || stack.is(ModPCContent.CPU_INTEL_LGA1851.get())
+                || stack.is(ModPCContent.CPU_AMD_AM5.get())
+                || stack.is(ModPCContent.CPU_AMD_AM4.get())) return "cpu";
         if (stack.is(ModPCContent.GPU.get())) return "gpu";
-        if (stack.is(ModPCContent.RAM.get())) return "ram";
+        if (stack.is(ModPCContent.RAM.get())
+                || stack.is(ModPCContent.RAM_DDR4.get())
+                || stack.is(ModPCContent.RAM_DDR5.get())) return "ram";
         if (stack.is(ModPCContent.SSD.get())) return "ssd";
         if (stack.is(ModPCContent.POWER_SUPPLY.get())) return "power_supply";
         if (stack.is(ModPCContent.CPU_COOLER.get())) return "cpu_cooler";
