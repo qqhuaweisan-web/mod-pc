@@ -70,13 +70,15 @@ public final class PCCaseBlockEntity extends BlockEntity {
                 return "Этот процессор AMD AM4 несовместим с установленной материнской платой.";
             }
         }
-        if ("gpu".equals(slot) && "gpu_rtx_5090".equals(itemId)
-                && "power_supply_750w".equals(getPart("power_supply"))) {
-            return "Для RTX 5090 нужен блок питания минимум на 1000 Вт.";
+        if ("gpu".equals(slot) && hasPart("power_supply")
+                && psuWatts(getPart("power_supply")) < requiredPsuWatts(itemId)) {
+            return "Для этой видеокарты нужен блок питания минимум на "
+                    + requiredPsuWatts(itemId) + " Вт.";
         }
-        if ("power_supply".equals(slot) && "power_supply_750w".equals(itemId)
-                && "gpu_rtx_5090".equals(getPart("gpu"))) {
-            return "Блока питания 750 Вт недостаточно для RTX 5090. Установи БП на 1000 Вт или мощнее.";
+        if ("power_supply".equals(slot) && hasPart("gpu")
+                && psuWatts(itemId) < requiredPsuWatts(getPart("gpu"))) {
+            return "Этот блок питания слабее требуемых " + requiredPsuWatts(getPart("gpu"))
+                    + " Вт для установленной видеокарты.";
         }
 
         if ("ram".equals(slot) && hasPart("motherboard")) {
@@ -107,6 +109,27 @@ public final class PCCaseBlockEntity extends BlockEntity {
                     "coolant_tube", "coolant_fitting" ->
                     hasPart("motherboard") ? null : "Сначала установи материнскую плату.";
             default -> "Для этой детали нет монтажного места.";
+        };
+    }
+
+    private static int psuWatts(String itemId) {
+        if (itemId == null) return 0;
+        return switch (itemId) {
+            case "power_supply_750w" -> 750;
+            case "power_supply_1000w" -> 1000;
+            case "power_supply_1600w" -> 1600;
+            case "power_supply" -> 750;
+            default -> 0;
+        };
+    }
+
+    private static int requiredPsuWatts(String gpuId) {
+        if (gpuId == null) return 0;
+        return switch (gpuId) {
+            case "gpu_rtx_5090" -> 1000;
+            case "gpu_radeon_high_end" -> 850;
+            case "gpu" -> 750;
+            default -> 0;
         };
     }
 
@@ -230,6 +253,10 @@ public final class PCCaseBlockEntity extends BlockEntity {
             if (!hasPart("coolant_fitting")) return "фитинги жидкостного охлаждения";
         }
 
+        if (hasPart("gpu") && hasPart("power_supply")
+                && psuWatts(getPart("power_supply")) < requiredPsuWatts(getPart("gpu"))) {
+            return "блок питания не соответствует мощности видеокарты";
+        }
         if (!isConnected("cable_atx_24_pin")) return "кабель ATX 24-pin";
         if (!isConnected("cable_eps_8_pin")) return "кабель EPS 8-pin";
         if (!isConnected("cable_front_panel")) return "кабель передней панели (кнопка питания)";
