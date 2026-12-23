@@ -10,6 +10,7 @@ public final class ModPC {
     public ModPC(IEventBus modEventBus) {
         ModPCContent.ITEMS.register(modEventBus);
         ModPCContent.BLOCKS.register(modEventBus);
+        ModPCContent.BLOCK_ENTITIES.register(modEventBus);
         ModPCContent.CREATIVE_TABS.register(modEventBus);
     }
 }
