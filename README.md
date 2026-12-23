@@ -51,9 +51,13 @@ from any face:
   incompatible cable, missing prerequisite part, or powered-on case rejects
   the operation without consuming the held item.
 - Right-click the case with an empty hand to toggle power. The boot check
-  requires the motherboard, CPU, RAM, PSU, CPU cooler, ATX power, EPS power,
-  and front-panel power-button lead. GPU and SATA leads are required only
-  when those parts are installed.
+  requires the motherboard, CPU, RAM, PSU, a CPU cooling solution, thermal
+  paste, ATX power, EPS power, and the front-panel power-button lead. GPU and
+  SATA leads are required only when those parts are installed.
+- A CPU water block can replace the air cooler, but then the custom loop must
+  also contain a radiator, pump, reservoir, tubing and fittings. A GPU water
+  block requires the same complete loop. The pump/cooler/fan circuit also
+  needs the PWM lead.
 
 The current hit zones are functional interaction regions on the chassis block;
 they are not yet a rendered 3D motherboard or visible flexible cable model.
