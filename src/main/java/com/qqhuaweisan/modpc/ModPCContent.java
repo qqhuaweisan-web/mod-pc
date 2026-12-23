@@ -36,6 +36,9 @@ public final class ModPCContent {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PCCaseBlockEntity>> PC_CASE_ENTITY =
             BLOCK_ENTITIES.register("pc_case", () -> BlockEntityType.Builder.of(
                     PCCaseBlockEntity::new, PC_CASE.get(), PC_CASE_COMPACT.get(), PC_CASE_SHOWCASE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PCFurnitureBlockEntity>> PC_FURNITURE_ENTITY =
+            BLOCK_ENTITIES.register("pc_furniture", () -> BlockEntityType.Builder.of(
+                    PCFurnitureBlockEntity::new, ODYSSEY_MONITOR.get()).build(null));
 
     public static final DeferredHolder<Item, BlockItem> PC_CASE_ITEM = caseItem("pc_case", PC_CASE);
     public static final DeferredHolder<Item, BlockItem> PC_CASE_COMPACT_ITEM = caseItem("pc_case_compact", PC_CASE_COMPACT);
