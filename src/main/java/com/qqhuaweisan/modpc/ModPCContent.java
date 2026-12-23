@@ -49,7 +49,12 @@ public final class ModPCContent {
     public static final DeferredHolder<Item, Item> CPU_AMD_AM5 = part("cpu_amd_am5");
     public static final DeferredHolder<Item, Item> CPU_AMD_AM4 = part("cpu_amd_am4");
     public static final DeferredHolder<Item, Item> GPU = part("gpu");
+    public static final DeferredHolder<Item, Item> GPU_RTX_4060 = part("gpu_rtx_4060");
+    public static final DeferredHolder<Item, Item> GPU_RTX_4070_SUPER = part("gpu_rtx_4070_super");
+    public static final DeferredHolder<Item, Item> GPU_RTX_4080_SUPER = part("gpu_rtx_4080_super");
     public static final DeferredHolder<Item, Item> GPU_RTX_5090 = part("gpu_rtx_5090");
+    public static final DeferredHolder<Item, Item> GPU_RX_7800_XT = part("gpu_rx_7800_xt");
+    public static final DeferredHolder<Item, Item> GPU_RX_7900_XTX = part("gpu_rx_7900_xtx");
     public static final DeferredHolder<Item, Item> GPU_RADEON_HIGH_END = part("gpu_radeon_high_end");
     public static final DeferredHolder<Item, Item> RAM = part("ram");
     public static final DeferredHolder<Item, Item> RAM_DDR4 = part("ram_ddr4");
@@ -58,6 +63,8 @@ public final class ModPCContent {
     public static final DeferredHolder<Item, Item> SSD_NVME_M2 = part("ssd_nvme_m2");
     public static final DeferredHolder<Item, Item> HDD_3_5 = part("hdd_3_5");
     public static final DeferredHolder<Item, Item> POWER_SUPPLY = part("power_supply");
+    public static final DeferredHolder<Item, Item> POWER_SUPPLY_550W = part("power_supply_550w");
+    public static final DeferredHolder<Item, Item> POWER_SUPPLY_650W = part("power_supply_650w");
     public static final DeferredHolder<Item, Item> POWER_SUPPLY_750W = part("power_supply_750w");
     public static final DeferredHolder<Item, Item> POWER_SUPPLY_850W = part("power_supply_850w");
     public static final DeferredHolder<Item, Item> POWER_SUPPLY_1000W = part("power_supply_1000w");
@@ -114,7 +121,12 @@ public final class ModPCContent {
                         output.accept(CPU_AMD_AM5.get());
                         output.accept(CPU_AMD_AM4.get());
                         output.accept(GPU.get());
+                        output.accept(GPU_RTX_4060.get());
+                        output.accept(GPU_RTX_4070_SUPER.get());
+                        output.accept(GPU_RTX_4080_SUPER.get());
                         output.accept(GPU_RTX_5090.get());
+                        output.accept(GPU_RX_7800_XT.get());
+                        output.accept(GPU_RX_7900_XTX.get());
                         output.accept(GPU_RADEON_HIGH_END.get());
                         output.accept(RAM.get());
                         output.accept(RAM_DDR4.get());
@@ -123,6 +135,8 @@ public final class ModPCContent {
                         output.accept(SSD_NVME_M2.get());
                         output.accept(HDD_3_5.get());
                         output.accept(POWER_SUPPLY.get());
+                        output.accept(POWER_SUPPLY_550W.get());
+                        output.accept(POWER_SUPPLY_650W.get());
                         output.accept(POWER_SUPPLY_750W.get());
                         output.accept(POWER_SUPPLY_850W.get());
                         output.accept(POWER_SUPPLY_1000W.get());
