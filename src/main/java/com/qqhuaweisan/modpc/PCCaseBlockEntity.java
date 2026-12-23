@@ -152,6 +152,15 @@ public final class PCCaseBlockEntity extends BlockEntity {
         return true;
     }
 
+    /** Removes a component only when the player is holding its exact installed variant. */
+    public boolean removePart(String slot, String itemId) {
+        if (poweredOn || slot == null || itemId == null) return false;
+        if (!itemId.equals(installedParts.get(slot))) return false;
+        installedParts.remove(slot);
+        setChanged();
+        return true;
+    }
+
     public boolean hasPart(String slot) {
         return installedParts.containsKey(slot);
     }
