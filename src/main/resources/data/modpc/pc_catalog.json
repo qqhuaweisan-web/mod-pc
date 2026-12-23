@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "note": "Starter data catalogue for Minecraft gameplay. Not an exhaustive real-world hardware database.",
+  "categories": {
+    "cpu": [
+      {
+        "id": "intel_core_i9",
+        "label": "Intel Core i9",
+        "socket": "LGA1851"
+      },
+      {
+        "id": "amd_ryzen_9",
+        "label": "AMD Ryzen 9",
+        "socket": "AM5"
+      }
+    ],
+    "gpu": [
+      {
+        "id": "nvidia_rtx_5090",
+        "label": "NVIDIA GeForce RTX 5090",
+        "powerWatts": 575
+      },
+      {
+        "id": "amd_radeon_high_end",
+        "label": "AMD Radeon RX series"
+      }
+    ],
+    "motherboard": [
+      {
+        "id": "intel_lga1851_board",
+        "label": "Intel motherboard",
+        "socket": "LGA1851",
+        "memory": "DDR5"
+      },
+      {
+        "id": "amd_am5_board",
+        "label": "AMD motherboard",
+        "socket": "AM5",
+        "memory": "DDR5"
+      }
+    ],
+    "ram": [
+      {
+        "id": "ddr4_16gb",
+        "label": "DDR4 16 GB",
+        "generation": "DDR4",
+        "capacityGB": 16
+      },
+      {
+        "id": "ddr5_32gb",
+        "label": "DDR5 32 GB",
+        "generation": "DDR5",
+        "capacityGB": 32
+      },
+      {
+        "id": "ddr5_128gb",
+        "label": "DDR5 128 GB",
+        "generation": "DDR5",
+        "capacityGB": 128
+      }
+    ],
+    "storage": [
+      {
+        "id": "ssd_1mb",
+        "label": "SSD 1 MB",
+        "capacityMB": 1
+      },
+      {
+        "id": "ssd_1tb",
+        "label": "SSD 1 TB",
+        "capacityGB": 1024
+      },
+      {
+        "id": "ssd_4tb",
+        "label": "SSD 4 TB",
+        "capacityGB": 4096
+      },
+      {
+        "id": "ssd_8tb",
+        "label": "SSD 8 TB",
+        "capacityGB": 8192
+      }
+    ],
+    "power_supply": [
+      {
+        "id": "psu_750w",
+        "label": "750 W PSU",
+        "watts": 750
+      },
+      {
+        "id": "psu_1000w",
+        "label": "1000 W PSU",
+        "watts": 1000
+      },
+      {
+        "id": "psu_1600w",
+        "label": "1600 W PSU",
+        "watts": 1600
+      }
+    ],
+    "cooling": [
+      {
+        "id": "air_cooler",
+        "label": "Air cooler"
+      },
+      {
+        "id": "aio_360",
+        "label": "360 mm liquid cooler"
+      }
+    ],
+    "monitors": [
+      {
+        "id": "monitor_1080p",
+        "label": "1080p monitor",
+        "resolution": "1920x1080"
+      },
+      {
+        "id": "monitor_4k",
+        "label": "4K monitor",
+        "resolution": "3840x2160"
+      },
+      {
+        "id": "monitor_4k_240hz",
+        "label": "4K 240 Hz gaming monitor",
+        "resolution": "3840x2160",
+        "refreshRateHz": 240
+      }
+    ],
+    "keyboards": [
+      {
+        "id": "keyboard_membrane",
+        "label": "Membrane keyboard"
+      },
+      {
+        "id": "keyboard_mechanical",
+        "label": "Mechanical keyboard"
+      }
+    ],
+    "mice": [
+      {
+        "id": "mouse_basic",
+        "label": "Basic mouse"
+      },
+      {
+        "id": "mouse_gaming",
+        "label": "Gaming mouse"
+      }
+    ]
+  }
+}
