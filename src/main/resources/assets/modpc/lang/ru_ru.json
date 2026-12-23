@@ -1,6 +1,6 @@
 {
   "itemGroup.modpc": "Сборка ПК",
-  "block.modpc.pc_case": "Корпус компьютера",
+  "block.modpc.pc_case": "Корпус ПК — Mid Tower",
   "item.modpc.motherboard": "Материнская плата",
   "item.modpc.cpu": "Процессор",
   "item.modpc.gpu": "Видеокарта",
@@ -30,5 +30,7 @@
   "item.modpc.cable_hd_audio": "Кабель переднего HD Audio",
   "item.modpc.monitor": "Монитор",
   "item.modpc.keyboard": "Клавиатура",
-  "item.modpc.mouse": "Мышь"
+  "item.modpc.mouse": "Мышь",
+  "block.modpc.pc_case_compact": "Корпус ПК — Compact",
+  "block.modpc.pc_case_showcase": "Корпус ПК — Showcase RGB"
 }
