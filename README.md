@@ -49,9 +49,8 @@ The creative tab includes matched platform variants:
 The assembly rejects a CPU whose socket does not match the installed board and
 rejects DDR4/DDR5 memory that does not match the board's memory generation.
 Generic legacy parts remain available as a compatibility fallback.
-- The RTX 5090 variant requires a 1000 W or 1600 W power supply; a 750 W
-  unit is rejected. The Radeon high-end and generic GPU items remain separate
-  catalog choices.
+- GPU power checks use PSU wattage: RTX 5090 requires at least 1000 W,
+  high-end Radeon requires 850 W, and the generic GPU requires 750 W.
 
 ## Current assembly controls
 
@@ -77,9 +76,10 @@ from any face:
 - Storage now includes SATA SSD, NVMe M.2 SSD and 3.5-inch HDD. NVMe uses
   the M.2 mounting zone and does not need SATA cables. Each SATA drive needs
   its own power and data cable connection.
-- Up to three case fans can be installed in separate front, rear and top bays.
-  PWM leads use three independent headers, and ARGB uses two independent
-  headers. The boot check counts cooling devices and requires enough PWM leads.
+- Up to three case fans can be installed in separate front-panel zones (left,
+  centre and right). PWM leads use three independent headers, and ARGB uses two
+  independent headers. The boot check counts cooling devices and requires
+  enough PWM leads.
 - Older saved cases migrate their previously connected cables to the new
   connector-port layout when loaded.
 
