@@ -1,1 +1,10 @@
-{"variants":{"":{"model":"modpc:block/pc_case_showcase"}}}
+{
+  "variants": {
+    "powered=false": {
+      "model": "modpc:block/pc_case_showcase"
+    },
+    "powered=true": {
+      "model": "modpc:block/pc_case_showcase_on"
+    }
+  }
+}
