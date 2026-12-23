@@ -14,12 +14,15 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 public final class PCCaseBlock extends BaseEntityBlock {
     public static final MapCodec<PCCaseBlock> CODEC = MapCodec.unit(PCCaseBlock::new);
+    public static final BooleanProperty POWERED = BooleanProperty.create("powered");
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
@@ -29,6 +32,12 @@ public final class PCCaseBlock extends BaseEntityBlock {
     public PCCaseBlock() {
         super(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
                 .strength(3.0F).requiresCorrectToolForDrops());
+        registerDefaultState(stateDefinition.any().setValue(POWERED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+        builder.add(POWERED);
     }
 
     @Override
