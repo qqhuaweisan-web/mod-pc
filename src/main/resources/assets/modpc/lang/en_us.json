@@ -45,5 +45,7 @@
   "item.modpc.gpu_radeon_high_end": "AMD Radeon RX High-End Graphics Card",
   "item.modpc.power_supply_750w": "750 W Power Supply",
   "item.modpc.power_supply_1000w": "1000 W Power Supply",
-  "item.modpc.power_supply_1600w": "1600 W Power Supply"
+  "item.modpc.power_supply_1600w": "1600 W Power Supply",
+  "item.modpc.ssd_nvme_m2": "NVMe M.2 SSD",
+  "item.modpc.hdd_3_5": "3.5-inch Hard Disk Drive"
 }
