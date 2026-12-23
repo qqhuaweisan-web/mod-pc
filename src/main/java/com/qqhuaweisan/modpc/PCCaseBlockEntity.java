@@ -12,22 +12,41 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Persistent assembly state for one PC chassis.
- * Parts and cables are stored independently so the case survives chunk reloads.
+ * Persistent, server-authoritative assembly state for one PC chassis.
+ * Each installed component occupies a named physical bay; each cable occupies
+ * one compatible connector port. The state survives chunk reloads.
  */
 public final class PCCaseBlockEntity extends BlockEntity {
     private final Map<String, String> installedParts = new LinkedHashMap<>();
     private final Set<String> connectedCables = new LinkedHashSet<>();
+    private final Map<String, String> connectedPorts = new LinkedHashMap<>();
     private boolean poweredOn;
 
     public PCCaseBlockEntity(BlockPos pos, BlockState state) {
         super(ModPCContent.PC_CASE_ENTITY.get(), pos, state);
     }
 
+    public String partInstallError(String slot) {
+        if (slot == null) return "Неизвестная деталь.";
+        if (poweredOn) return "Сначала выключи компьютер.";
+        if (installedParts.containsKey(slot)) return "Это место уже занято.";
+        return switch (slot) {
+            case "motherboard", "power_supply" -> null;
+            case "cpu", "ram", "gpu", "ssd" ->
+                    hasPart("motherboard") ? null : "Сначала установи материнскую плату.";
+            case "cpu_cooler", "cpu_water_block", "thermal_paste" ->
+                    hasPart("cpu") ? null : "Сначала установи процессор.";
+            case "gpu_water_block" ->
+                    hasPart("gpu") ? null : "Сначала установи видеокарту.";
+            case "fan", "radiator", "water_pump", "coolant_reservoir",
+                    "coolant_tube", "coolant_fitting" ->
+                    hasPart("motherboard") ? null : "Сначала установи материнскую плату.";
+            default -> "Для этой детали нет монтажного места.";
+        };
+    }
+
     public boolean installPart(String slot, String itemId) {
-        if (slot == null || itemId == null || installedParts.containsKey(slot) || poweredOn) {
-            return false;
-        }
+        if (partInstallError(slot) != null || itemId == null) return false;
         installedParts.put(slot, itemId);
         setChanged();
         return true;
@@ -45,10 +64,56 @@ public final class PCCaseBlockEntity extends BlockEntity {
         return Map.copyOf(installedParts);
     }
 
-    public boolean connect(String cableId) {
-        if (cableId == null || poweredOn || !connectedCables.add(cableId)) {
-            return false;
-        }
+    public String cableConnectError(String cableId, String portId) {
+        if (cableId == null || portId == null) return "Не удалось определить кабель или разъём.";
+        if (poweredOn) return "Сначала выключи компьютер.";
+        if (connectedCables.contains(cableId)) return "Этот кабель уже подключён.";
+        if (connectedPorts.containsKey(portId)) return "Этот разъём уже занят.";
+        if (!cableFitsPort(cableId, portId)) return "Неподходящий разъём для этого кабеля.";
+        return switch (cableId) {
+            case "cable_atx_24_pin" ->
+                    hasPart("motherboard") && hasPart("power_supply") ? null
+                            : "Для ATX 24-pin нужны материнская плата и блок питания.";
+            case "cable_eps_8_pin" ->
+                    hasPart("cpu") && hasPart("power_supply") ? null
+                            : "Для EPS 8-pin нужны процессор и блок питания.";
+            case "cable_12v_2x6", "cable_pcie_8_pin" ->
+                    hasPart("gpu") && hasPart("power_supply") ? null
+                            : "Для питания видеокарты установи GPU и блок питания.";
+            case "cable_sata_power", "cable_sata_data" ->
+                    hasPart("ssd") ? null : "Сначала установи SSD.";
+            case "cable_fan_pwm" ->
+                    hasPart("cpu_cooler") || hasPart("fan") ? null
+                            : "Сначала установи кулер или корпусной вентилятор.";
+            case "cable_argb" ->
+                    hasPart("fan") || hasPart("cpu_cooler") ? null
+                            : "Сначала установи компонент с ARGB-подсветкой.";
+            case "cable_front_panel", "cable_usb_3", "cable_hd_audio" ->
+                    hasPart("motherboard") ? null : "Сначала установи материнскую плату.";
+            default -> "Неизвестный тип кабеля.";
+        };
+    }
+
+    private static boolean cableFitsPort(String cable, String port) {
+        return switch (cable) {
+            case "cable_atx_24_pin" -> port.equals("atx_24_pin");
+            case "cable_eps_8_pin" -> port.equals("eps_8_pin");
+            case "cable_12v_2x6", "cable_pcie_8_pin" -> port.equals("gpu_power");
+            case "cable_sata_power" -> port.equals("sata_power");
+            case "cable_sata_data" -> port.equals("sata_data");
+            case "cable_fan_pwm" -> port.equals("fan_pwm");
+            case "cable_argb" -> port.equals("argb");
+            case "cable_front_panel" -> port.equals("front_panel");
+            case "cable_usb_3" -> port.equals("usb_3");
+            case "cable_hd_audio" -> port.equals("hd_audio");
+            default -> false;
+        };
+    }
+
+    public boolean connect(String cableId, String portId) {
+        if (cableConnectError(cableId, portId) != null) return false;
+        connectedCables.add(cableId);
+        connectedPorts.put(portId, cableId);
         setChanged();
         return true;
     }
@@ -61,15 +126,15 @@ public final class PCCaseBlockEntity extends BlockEntity {
         return Set.copyOf(connectedCables);
     }
 
+    public Map<String, String> getConnectedPorts() {
+        return Map.copyOf(connectedPorts);
+    }
+
     public boolean isPoweredOn() {
         return poweredOn;
     }
 
-    /**
-     * Checks only the cables required by the parts actually installed.
-     * A GPU power cable and SATA cables are not demanded when those devices
-     * are not installed.
-     */
+    /** Returns the first missing component or cable needed for a safe boot. */
     public String missingRequirement() {
         String[] requiredParts = {"motherboard", "cpu", "ram", "power_supply", "cpu_cooler"};
         for (String part : requiredParts) {
@@ -87,22 +152,18 @@ public final class PCCaseBlockEntity extends BlockEntity {
 
         if (!isConnected("cable_atx_24_pin")) return "кабель ATX 24-pin";
         if (!isConnected("cable_eps_8_pin")) return "кабель EPS 8-pin";
-
-        if (hasPart("gpu")
-                && !isConnected("cable_12v_2x6")
+        if (!isConnected("cable_front_panel")) return "кабель передней панели (кнопка питания)";
+        if (hasPart("gpu") && !isConnected("cable_12v_2x6")
                 && !isConnected("cable_pcie_8_pin")) {
             return "питание видеокарты (12V-2x6 или PCIe 8-pin)";
         }
-
         if (hasPart("ssd")) {
             if (!isConnected("cable_sata_power")) return "питание SATA накопителя";
             if (!isConnected("cable_sata_data")) return "кабель данных SATA";
         }
-
         if ((hasPart("cpu_cooler") || hasPart("fan")) && !isConnected("cable_fan_pwm")) {
             return "кабель вентилятора PWM";
         }
-
         return null;
     }
 
@@ -119,7 +180,8 @@ public final class PCCaseBlockEntity extends BlockEntity {
     }
 
     public String getAssemblySummary() {
-        return "Комплектующие: " + installedParts.size() + ", кабели: " + connectedCables.size();
+        return "Комплектующие: " + installedParts.size()
+                + ", кабели: " + connectedCables.size() + "/" + connectedPorts.size();
     }
 
     @Override
@@ -128,7 +190,12 @@ public final class PCCaseBlockEntity extends BlockEntity {
         CompoundTag parts = new CompoundTag();
         installedParts.forEach(parts::putString);
         tag.put("InstalledParts", parts);
+
+        // Keep the old key for worlds created by earlier PC Builder builds.
         tag.putString("ConnectedCables", String.join(",", connectedCables));
+        CompoundTag ports = new CompoundTag();
+        connectedPorts.forEach(ports::putString);
+        tag.put("ConnectedPorts", ports);
         tag.putBoolean("PoweredOn", poweredOn);
     }
 
@@ -140,10 +207,16 @@ public final class PCCaseBlockEntity extends BlockEntity {
         for (String key : parts.getAllKeys()) {
             installedParts.put(key, parts.getString(key));
         }
+
         connectedCables.clear();
         String cables = tag.getString("ConnectedCables");
         if (!cables.isBlank()) {
             for (String cable : cables.split(",")) connectedCables.add(cable);
+        }
+        connectedPorts.clear();
+        CompoundTag ports = tag.getCompound("ConnectedPorts");
+        for (String key : ports.getAllKeys()) {
+            connectedPorts.put(key, ports.getString(key));
         }
         poweredOn = tag.getBoolean("PoweredOn");
     }
