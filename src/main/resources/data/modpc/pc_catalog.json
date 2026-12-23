@@ -4,20 +4,50 @@
   "categories": {
     "cpu": [
       {
-        "id": "intel_core_i9",
-        "label": "Intel Core i9",
+        "id": "intel_core_ultra_5",
+        "label": "Intel Core Ultra 5 (LGA1851)",
         "socket": "LGA1851",
         "itemId": "cpu_intel_lga1851"
       },
       {
-        "id": "amd_ryzen_9",
-        "label": "AMD Ryzen 9",
+        "id": "intel_core_ultra_7",
+        "label": "Intel Core Ultra 7 (LGA1851)",
+        "socket": "LGA1851",
+        "itemId": "cpu_intel_lga1851"
+      },
+      {
+        "id": "intel_core_ultra_9",
+        "label": "Intel Core Ultra 9 (LGA1851)",
+        "socket": "LGA1851",
+        "itemId": "cpu_intel_lga1851"
+      },
+      {
+        "id": "amd_ryzen_5_7000",
+        "label": "AMD Ryzen 5 (AM5)",
         "socket": "AM5",
         "itemId": "cpu_amd_am5"
       },
       {
-        "id": "amd_ryzen_5000",
-        "label": "AMD Ryzen 5000 series",
+        "id": "amd_ryzen_7_7000",
+        "label": "AMD Ryzen 7 (AM5)",
+        "socket": "AM5",
+        "itemId": "cpu_amd_am5"
+      },
+      {
+        "id": "amd_ryzen_9_9000",
+        "label": "AMD Ryzen 9 (AM5)",
+        "socket": "AM5",
+        "itemId": "cpu_amd_am5"
+      },
+      {
+        "id": "amd_ryzen_5_5000",
+        "label": "AMD Ryzen 5 (AM4)",
+        "socket": "AM4",
+        "itemId": "cpu_amd_am4"
+      },
+      {
+        "id": "amd_ryzen_7_5000",
+        "label": "AMD Ryzen 7 (AM4)",
         "socket": "AM4",
         "itemId": "cpu_amd_am4"
       }
@@ -91,6 +121,13 @@
     ],
     "ram": [
       {
+        "id": "ddr4_8gb",
+        "label": "DDR4 8 GB",
+        "generation": "DDR4",
+        "capacityGB": 8,
+        "itemId": "ram_ddr4"
+      },
+      {
         "id": "ddr4_16gb",
         "label": "DDR4 16 GB",
         "generation": "DDR4",
@@ -98,10 +135,31 @@
         "itemId": "ram_ddr4"
       },
       {
+        "id": "ddr4_32gb",
+        "label": "DDR4 32 GB",
+        "generation": "DDR4",
+        "capacityGB": 32,
+        "itemId": "ram_ddr4"
+      },
+      {
+        "id": "ddr5_16gb",
+        "label": "DDR5 16 GB",
+        "generation": "DDR5",
+        "capacityGB": 16,
+        "itemId": "ram_ddr5"
+      },
+      {
         "id": "ddr5_32gb",
         "label": "DDR5 32 GB",
         "generation": "DDR5",
         "capacityGB": 32,
+        "itemId": "ram_ddr5"
+      },
+      {
+        "id": "ddr5_64gb",
+        "label": "DDR5 64 GB",
+        "generation": "DDR5",
+        "capacityGB": 64,
         "itemId": "ram_ddr5"
       },
       {
@@ -121,6 +179,20 @@
         "itemId": "ssd"
       },
       {
+        "id": "sata_ssd_2tb",
+        "label": "SATA SSD 2 TB",
+        "capacityGB": 2048,
+        "interface": "SATA",
+        "itemId": "ssd"
+      },
+      {
+        "id": "sata_ssd_4tb",
+        "label": "SATA SSD 4 TB",
+        "capacityGB": 4096,
+        "interface": "SATA",
+        "itemId": "ssd"
+      },
+      {
         "id": "nvme_ssd_1tb",
         "label": "NVMe M.2 SSD 1 TB",
         "capacityGB": 1024,
@@ -128,9 +200,37 @@
         "itemId": "ssd_nvme_m2"
       },
       {
+        "id": "nvme_ssd_2tb",
+        "label": "NVMe M.2 SSD 2 TB",
+        "capacityGB": 2048,
+        "interface": "NVMe M.2",
+        "itemId": "ssd_nvme_m2"
+      },
+      {
+        "id": "nvme_ssd_4tb",
+        "label": "NVMe M.2 SSD 4 TB",
+        "capacityGB": 4096,
+        "interface": "NVMe M.2",
+        "itemId": "ssd_nvme_m2"
+      },
+      {
         "id": "hdd_2tb",
         "label": "3.5-inch HDD 2 TB",
         "capacityGB": 2048,
+        "interface": "SATA",
+        "itemId": "hdd_3_5"
+      },
+      {
+        "id": "hdd_4tb",
+        "label": "3.5-inch HDD 4 TB",
+        "capacityGB": 4096,
+        "interface": "SATA",
+        "itemId": "hdd_3_5"
+      },
+      {
+        "id": "hdd_8tb",
+        "label": "3.5-inch HDD 8 TB",
+        "capacityGB": 8192,
         "interface": "SATA",
         "itemId": "hdd_3_5"
       }
@@ -273,20 +373,29 @@
     ],
     "monitors": [
       {
-        "id": "monitor_1080p",
-        "label": "1080p monitor",
+        "id": "monitor_1080p_60",
+        "label": "1080p 60 Hz Monitor",
         "resolution": "1920x1080",
+        "refreshRateHz": 60,
         "itemId": "monitor"
       },
       {
-        "id": "monitor_4k",
-        "label": "4K monitor",
-        "resolution": "3840x2160",
+        "id": "monitor_1080p_144",
+        "label": "1080p 144 Hz Monitor",
+        "resolution": "1920x1080",
+        "refreshRateHz": 144,
+        "itemId": "monitor"
+      },
+      {
+        "id": "monitor_1440p_165",
+        "label": "1440p 165 Hz Monitor",
+        "resolution": "2560x1440",
+        "refreshRateHz": 165,
         "itemId": "monitor"
       },
       {
         "id": "monitor_4k_240hz",
-        "label": "4K 240 Hz gaming monitor",
+        "label": "4K 240 Hz Gaming Monitor",
         "resolution": "3840x2160",
         "refreshRateHz": 240,
         "itemId": "monitor"
