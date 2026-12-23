@@ -6,12 +6,20 @@
       {
         "id": "intel_core_i9",
         "label": "Intel Core i9",
-        "socket": "LGA1851"
+        "socket": "LGA1851",
+        "itemId": "cpu_intel_lga1851"
       },
       {
         "id": "amd_ryzen_9",
         "label": "AMD Ryzen 9",
-        "socket": "AM5"
+        "socket": "AM5",
+        "itemId": "cpu_amd_am5"
+      },
+      {
+        "id": "amd_ryzen_5000",
+        "label": "AMD Ryzen 5000 series",
+        "socket": "AM4",
+        "itemId": "cpu_amd_am4"
       }
     ],
     "gpu": [
@@ -30,13 +38,22 @@
         "id": "intel_lga1851_board",
         "label": "Intel motherboard",
         "socket": "LGA1851",
-        "memory": "DDR5"
+        "memory": "DDR5",
+        "itemId": "motherboard_intel_lga1851"
       },
       {
         "id": "amd_am5_board",
         "label": "AMD motherboard",
         "socket": "AM5",
-        "memory": "DDR5"
+        "memory": "DDR5",
+        "itemId": "motherboard_amd_am5"
+      },
+      {
+        "id": "amd_am4_board",
+        "label": "AMD AM4 motherboard",
+        "socket": "AM4",
+        "memory": "DDR4",
+        "itemId": "motherboard_amd_am4"
       }
     ],
     "ram": [
@@ -44,19 +61,22 @@
         "id": "ddr4_16gb",
         "label": "DDR4 16 GB",
         "generation": "DDR4",
-        "capacityGB": 16
+        "capacityGB": 16,
+        "itemId": "ram_ddr4"
       },
       {
         "id": "ddr5_32gb",
         "label": "DDR5 32 GB",
         "generation": "DDR5",
-        "capacityGB": 32
+        "capacityGB": 32,
+        "itemId": "ram_ddr5"
       },
       {
         "id": "ddr5_128gb",
         "label": "DDR5 128 GB",
         "generation": "DDR5",
-        "capacityGB": 128
+        "capacityGB": 128,
+        "itemId": "ram_ddr5"
       }
     ],
     "storage": [
