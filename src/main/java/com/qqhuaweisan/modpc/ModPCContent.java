@@ -44,6 +44,11 @@ public final class ModPCContent {
     public static final DeferredHolder<Item, Item> CPU_COOLER = part("cpu_cooler");
     public static final DeferredHolder<Item, Item> FAN = part("fan");
 
+    // PC peripherals: these are separate inventory items, not decorative labels.
+    public static final DeferredHolder<Item, Item> MONITOR = part("monitor");
+    public static final DeferredHolder<Item, Item> KEYBOARD = part("keyboard");
+    public static final DeferredHolder<Item, Item> MOUSE = part("mouse");
+
     private static DeferredHolder<Item, Item> part(String name) {
         return ITEMS.registerSimpleItem(name);
     }
@@ -62,6 +67,9 @@ public final class ModPCContent {
                         output.accept(POWER_SUPPLY.get());
                         output.accept(CPU_COOLER.get());
                         output.accept(FAN.get());
+                        output.accept(MONITOR.get());
+                        output.accept(KEYBOARD.get());
+                        output.accept(MOUSE.get());
                     })
                     .build());
 }
