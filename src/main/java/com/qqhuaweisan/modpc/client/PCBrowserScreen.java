@@ -82,8 +82,8 @@ public final class PCBrowserScreen extends Screen {
     public void resize(Minecraft minecraft, int width, int height) {
         super.resize(minecraft, width, height);
         if (browser != null) {
-            browser.resize(Math.max(320, (width - PAD * 2) * minecraft.getWindow().getGuiScale()),
-                    Math.max(180, (height - browserTop - PAD) * minecraft.getWindow().getGuiScale()));
+            browser.resize(Math.max(320, (int) Math.round((width - PAD * 2) * minecraft.getWindow().getGuiScale())),
+                    Math.max(180, (int) Math.round((height - browserTop - PAD) * minecraft.getWindow().getGuiScale())));
         }
     }
 
