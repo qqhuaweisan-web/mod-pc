@@ -115,8 +115,8 @@ public final class PCCaseBlock extends BaseEntityBlock {
         if (!level.isClientSide) {
             if (player.isShiftKeyDown()) {
                 player.displayClientMessage(Component.literal(
-                        "Места деталей — верх корпуса: плата в центре; CPU справа-сверху; RAM слева; GPU ближе к переду; SSD справа; PSU слева-спереди; кулер справа-спереди. "
-                        + "Кабели: задняя сторона — ATX слева, EPS сверху-слева, GPU по центру, SATA справа; передняя сторона — Audio слева, USB по центру, F_PANEL справа; верх — PWM слева и ARGB рядом. "
+                        "Места деталей — верх корпуса: плата в центре; CPU справа-сверху; RAM слева; GPU ближе к переду; SATA SSD справа; NVMe M.2 в M.2 зоне; HDD слева; PSU слева-спереди; три вентилятора в передней, задней и верхней зонах. "
+                        + "Кабели: задняя сторона — ATX слева, EPS сверху-слева, GPU по центру, два набора SATA справа; передняя сторона — Audio слева, USB по центру, F_PANEL справа; верх — три PWM и два ARGB разъёма. "
                         + "Совместимость: LGA1851 только с Intel; AM5 с AMD AM5 и DDR5; AM4 с AMD AM4 и DDR4. RTX 5090 требует БП от 1000 Вт. "
                         + pc.getAssemblySummary()), false);
                 return InteractionResult.SUCCESS;
@@ -182,8 +182,14 @@ public final class PCCaseBlock extends BaseEntityBlock {
             if (cable.equals("cable_eps_8_pin") && in(x, .30, .48) && in(y, .70, .96)) return "eps_8_pin";
             if ((cable.equals("cable_12v_2x6") || cable.equals("cable_pcie_8_pin"))
                     && in(x, .50, .70) && in(y, .35, .70)) return "gpu_power";
-            if (cable.equals("cable_sata_power") && in(x, .72, .84) && in(y, .20, .50)) return "sata_power";
-            if (cable.equals("cable_sata_data") && in(x, .85, .97) && in(y, .20, .50)) return "sata_data";
+            if (cable.equals("cable_sata_power")) {
+                if (in(x, .72, .84) && in(y, .20, .50)) return "sata_power_1";
+                if (in(x, .72, .84) && in(y, .55, .82)) return "sata_power_2";
+            }
+            if (cable.equals("cable_sata_data")) {
+                if (in(x, .85, .97) && in(y, .20, .50)) return "sata_data_1";
+                if (in(x, .85, .97) && in(y, .55, .82)) return "sata_data_2";
+            }
         }
         if (face == Direction.NORTH) {
             if (cable.equals("cable_front_panel") && in(x, .05, .28) && in(y, .15, .42)) return "front_panel";
