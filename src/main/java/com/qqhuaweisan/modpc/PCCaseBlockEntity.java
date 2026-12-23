@@ -169,6 +169,9 @@ public final class PCCaseBlockEntity extends BlockEntity {
         if (poweredOn) return "Сначала выключи компьютер.";
         if (connectedPorts.containsKey(portId)) return "Этот разъём уже занят.";
         if (!cableFitsPort(cableId, portId)) return "Неподходящий разъём для этого кабеля.";
+        if ("cable_pcie_8_pin".equals(cableId) && "gpu_rtx_5090".equals(getPart("gpu"))) {
+            return "RTX 5090 требует кабель питания 12V-2x6, а не PCIe 8-pin.";
+        }
         return switch (cableId) {
             case "cable_atx_24_pin" ->
                     hasPart("motherboard") && hasPart("power_supply") ? null
@@ -274,7 +277,9 @@ public final class PCCaseBlockEntity extends BlockEntity {
         if (!isConnected("cable_atx_24_pin")) return "кабель ATX 24-pin";
         if (!isConnected("cable_eps_8_pin")) return "кабель EPS 8-pin";
         if (!isConnected("cable_front_panel")) return "кабель передней панели (кнопка питания)";
-        if (hasPart("gpu") && !isConnected("cable_12v_2x6")
+        if ("gpu_rtx_5090".equals(getPart("gpu"))) {
+            if (!isConnected("cable_12v_2x6")) return "кабель 12V-2x6 для RTX 5090";
+        } else if (hasPart("gpu") && !isConnected("cable_12v_2x6")
                 && !isConnected("cable_pcie_8_pin")) {
             return "питание видеокарты (12V-2x6 или PCIe 8-pin)";
         }
