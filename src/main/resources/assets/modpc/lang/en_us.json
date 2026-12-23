@@ -40,5 +40,10 @@
   "item.modpc.cpu_amd_am5": "AMD AM5 CPU",
   "item.modpc.cpu_amd_am4": "AMD AM4 CPU",
   "item.modpc.ram_ddr4": "DDR4 RAM",
-  "item.modpc.ram_ddr5": "DDR5 RAM"
+  "item.modpc.ram_ddr5": "DDR5 RAM",
+  "item.modpc.gpu_rtx_5090": "NVIDIA GeForce RTX 5090 Graphics Card",
+  "item.modpc.gpu_radeon_high_end": "AMD Radeon RX High-End Graphics Card",
+  "item.modpc.power_supply_750w": "750 W Power Supply",
+  "item.modpc.power_supply_1000w": "1000 W Power Supply",
+  "item.modpc.power_supply_1600w": "1600 W Power Supply"
 }
