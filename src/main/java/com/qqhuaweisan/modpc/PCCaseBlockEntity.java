@@ -43,6 +43,15 @@ public final class PCCaseBlockEntity extends BlockEntity {
                 return "Этот процессор AMD AM4 несовместим с установленной материнской платой.";
             }
         }
+        if ("gpu".equals(slot) && "gpu_rtx_5090".equals(itemId)
+                && "power_supply_750w".equals(getPart("power_supply"))) {
+            return "Для RTX 5090 нужен блок питания минимум на 1000 Вт.";
+        }
+        if ("power_supply".equals(slot) && "power_supply_750w".equals(itemId)
+                && "gpu_rtx_5090".equals(getPart("gpu"))) {
+            return "Блока питания 750 Вт недостаточно для RTX 5090. Установи БП на 1000 Вт или мощнее.";
+        }
+
         if ("ram".equals(slot) && hasPart("motherboard")) {
             String board = getPart("motherboard");
             if ("ram_ddr4".equals(itemId) && !"motherboard_amd_am4".equals(board)) {
