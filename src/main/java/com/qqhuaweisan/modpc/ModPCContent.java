@@ -7,6 +7,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -24,11 +25,14 @@ public final class ModPCContent {
 
     public static final DeferredHolder<Block, Block> PC_CASE = BLOCKS.register(
             "pc_case",
-            () -> new Block(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_GRAY)
-                    .strength(3.0F)
-                    .requiresCorrectToolForDrops())
+            PCCaseBlock::new
     );
+
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ModPC.MOD_ID);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PCCaseBlockEntity>> PC_CASE_ENTITY =
+            BLOCK_ENTITIES.register("pc_case", () -> BlockEntityType.Builder.of(PCCaseBlockEntity::new, PC_CASE.get()).build(null));
 
     public static final DeferredHolder<Item, BlockItem> PC_CASE_ITEM = ITEMS.register(
             "pc_case",
