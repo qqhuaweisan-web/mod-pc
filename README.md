@@ -78,8 +78,10 @@ from any face:
 
 - Cooling inventory includes tower air coolers, 240 mm and 360 mm AIO
   liquid coolers, plus 120 mm and 140 mm case fans.
-- PSU choices now include 750 W, 850 W, 1000 W and 1600 W models. The
-  compatibility checker uses each model's wattage before accepting a GPU.
+- GPU choices include RTX 4060, 4070 SUPER, 4080 SUPER, 5090, Radeon RX
+  7800 XT and RX 7900 XTX. PSU choices include 550 W, 650 W, 750 W, 850 W,
+  1000 W and 1600 W. The compatibility checker validates the required PSU
+  wattage before accepting a GPU.
 - Four separate DIMM slots accept up to four RAM sticks. The board checks
   DDR4/DDR5 compatibility in every slot, and additional sticks contribute to
   the in-game build score.
