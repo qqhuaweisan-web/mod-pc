@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -46,6 +46,16 @@ jobs:
           path: companion/publish/**
           if-no-files-found: error
           retention-days: 14
+
+
+      - name: Publish direct JAR download
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pc-builder-${{ github.run_number }}
+          name: PC Builder NeoForge 1.21.1 - Build ${{ github.run_number }}
+          generate_release_notes: true
+          files: build/libs/*.jar
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
