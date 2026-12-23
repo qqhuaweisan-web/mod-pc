@@ -74,8 +74,9 @@ from any face:
   needs the PWM lead.
 
 - Storage now includes SATA SSD, NVMe M.2 SSD and 3.5-inch HDD. NVMe uses
-  the M.2 mounting zone and does not need SATA cables. Each SATA drive needs
-  its own power and data cable connection.
+  the top-side M.2 mounting zone and does not need SATA cables; SATA SSD and
+  HDD use separate side-panel bays. Each SATA drive needs its own power and
+  data cable connection.
 - Up to three case fans can be installed in separate front-panel zones (left,
   centre and right). PWM leads use three independent headers, and ARGB uses two
   independent headers. The boot check counts cooling devices and requires
