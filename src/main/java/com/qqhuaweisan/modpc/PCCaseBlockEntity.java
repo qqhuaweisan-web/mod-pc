@@ -80,6 +80,12 @@ public final class PCCaseBlockEntity extends BlockEntity {
                     + " Вт для установленной видеокарты.";
         }
 
+        if (isRamSlot(slot) && hasAnyRam() && firstRamId() != null
+                && (("ram_ddr4".equals(itemId) && !"ram_ddr4".equals(firstRamId()))
+                    || ("ram_ddr5".equals(itemId) && !"ram_ddr5".equals(firstRamId())))) {
+            return "Нельзя смешивать DDR4 и DDR5 в одной сборке.";
+        }
+
         if (isRamSlot(slot) && hasPart("motherboard")) {
             String board = getPart("motherboard");
             if ("ram_ddr4".equals(itemId) && !"motherboard_amd_am4".equals(board)) {
