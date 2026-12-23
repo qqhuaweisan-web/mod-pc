@@ -26,10 +26,33 @@ public final class PCCaseBlockEntity extends BlockEntity {
         super(ModPCContent.PC_CASE_ENTITY.get(), pos, state);
     }
 
-    public String partInstallError(String slot) {
+    public String partInstallError(String slot, String itemId) {
         if (slot == null) return "Неизвестная деталь.";
         if (poweredOn) return "Сначала выключи компьютер.";
         if (installedParts.containsKey(slot)) return "Это место уже занято.";
+
+        if ("cpu".equals(slot) && hasPart("motherboard")) {
+            String board = getPart("motherboard");
+            if ("cpu_intel_lga1851".equals(itemId) && !"motherboard_intel_lga1851".equals(board)) {
+                return "Этот процессор Intel LGA1851 несовместим с установленной материнской платой.";
+            }
+            if ("cpu_amd_am5".equals(itemId) && !"motherboard_amd_am5".equals(board)) {
+                return "Этот процессор AMD AM5 несовместим с установленной материнской платой.";
+            }
+            if ("cpu_amd_am4".equals(itemId) && !"motherboard_amd_am4".equals(board)) {
+                return "Этот процессор AMD AM4 несовместим с установленной материнской платой.";
+            }
+        }
+        if ("ram".equals(slot) && hasPart("motherboard")) {
+            String board = getPart("motherboard");
+            if ("ram_ddr4".equals(itemId) && !"motherboard_amd_am4".equals(board)) {
+                return "Память DDR4 не подходит к этой материнской плате. Нужна DDR5.";
+            }
+            if ("ram_ddr5".equals(itemId) && "motherboard_amd_am4".equals(board)) {
+                return "Память DDR5 не подходит к этой материнской плате. Нужна DDR4.";
+            }
+        }
+
         return switch (slot) {
             case "motherboard", "power_supply" -> null;
             case "cpu", "ram", "gpu", "ssd" ->
@@ -52,7 +75,7 @@ public final class PCCaseBlockEntity extends BlockEntity {
     }
 
     public boolean installPart(String slot, String itemId) {
-        if (partInstallError(slot) != null || itemId == null) return false;
+        if (itemId == null || partInstallError(slot, itemId) != null) return false;
         installedParts.put(slot, itemId);
         setChanged();
         return true;
