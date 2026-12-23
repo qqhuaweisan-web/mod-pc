@@ -83,24 +83,25 @@
     ],
     "storage": [
       {
-        "id": "ssd_1mb",
-        "label": "SSD 1 MB",
-        "capacityMB": 1
+        "id": "sata_ssd_1tb",
+        "label": "SATA SSD 1 TB",
+        "capacityGB": 1024,
+        "interface": "SATA",
+        "itemId": "ssd"
       },
       {
-        "id": "ssd_1tb",
-        "label": "SSD 1 TB",
-        "capacityGB": 1024
+        "id": "nvme_ssd_1tb",
+        "label": "NVMe M.2 SSD 1 TB",
+        "capacityGB": 1024,
+        "interface": "NVMe M.2",
+        "itemId": "ssd_nvme_m2"
       },
       {
-        "id": "ssd_4tb",
-        "label": "SSD 4 TB",
-        "capacityGB": 4096
-      },
-      {
-        "id": "ssd_8tb",
-        "label": "SSD 8 TB",
-        "capacityGB": 8192
+        "id": "hdd_2tb",
+        "label": "3.5-inch HDD 2 TB",
+        "capacityGB": 2048,
+        "interface": "SATA",
+        "itemId": "hdd_3_5"
       }
     ],
     "power_supply": [
