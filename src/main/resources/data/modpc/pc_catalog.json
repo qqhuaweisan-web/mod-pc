@@ -24,15 +24,46 @@
     ],
     "gpu": [
       {
+        "id": "nvidia_rtx_4060",
+        "label": "NVIDIA GeForce RTX 4060",
+        "powerWatts": 115,
+        "minimumPsuWatts": 550,
+        "itemId": "gpu_rtx_4060"
+      },
+      {
+        "id": "nvidia_rtx_4070_super",
+        "label": "NVIDIA GeForce RTX 4070 SUPER",
+        "powerWatts": 220,
+        "minimumPsuWatts": 650,
+        "itemId": "gpu_rtx_4070_super"
+      },
+      {
+        "id": "nvidia_rtx_4080_super",
+        "label": "NVIDIA GeForce RTX 4080 SUPER",
+        "powerWatts": 320,
+        "minimumPsuWatts": 750,
+        "itemId": "gpu_rtx_4080_super"
+      },
+      {
         "id": "nvidia_rtx_5090",
         "label": "NVIDIA GeForce RTX 5090",
         "powerWatts": 575,
+        "minimumPsuWatts": 1000,
         "itemId": "gpu_rtx_5090"
       },
       {
-        "id": "amd_radeon_high_end",
-        "label": "AMD Radeon RX series",
-        "itemId": "gpu_radeon_high_end"
+        "id": "amd_rx_7800_xt",
+        "label": "AMD Radeon RX 7800 XT",
+        "powerWatts": 263,
+        "minimumPsuWatts": 650,
+        "itemId": "gpu_rx_7800_xt"
+      },
+      {
+        "id": "amd_rx_7900_xtx",
+        "label": "AMD Radeon RX 7900 XTX",
+        "powerWatts": 355,
+        "minimumPsuWatts": 850,
+        "itemId": "gpu_rx_7900_xtx"
       }
     ],
     "motherboard": [
@@ -106,10 +137,28 @@
     ],
     "power_supply": [
       {
+        "id": "psu_550w",
+        "label": "550 W PSU",
+        "watts": 550,
+        "itemId": "power_supply_550w"
+      },
+      {
+        "id": "psu_650w",
+        "label": "650 W PSU",
+        "watts": 650,
+        "itemId": "power_supply_650w"
+      },
+      {
         "id": "psu_750w",
         "label": "750 W PSU",
         "watts": 750,
         "itemId": "power_supply_750w"
+      },
+      {
+        "id": "psu_850w",
+        "label": "850 W PSU",
+        "watts": 850,
+        "itemId": "power_supply_850w"
       },
       {
         "id": "psu_1000w",
@@ -122,12 +171,6 @@
         "label": "1600 W PSU",
         "watts": 1600,
         "itemId": "power_supply_1600w"
-      },
-      {
-        "id": "psu_850w",
-        "label": "850 W PSU",
-        "watts": 850,
-        "itemId": "power_supply_850w"
       }
     ],
     "cooling": [
