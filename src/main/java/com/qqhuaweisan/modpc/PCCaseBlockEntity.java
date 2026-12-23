@@ -64,7 +64,7 @@ public final class PCCaseBlockEntity extends BlockEntity {
 
         return switch (slot) {
             case "motherboard", "power_supply" -> null;
-            case "cpu", "ram", "gpu", "ssd" ->
+            case "cpu", "ram", "gpu", "ssd", "nvme", "hdd" ->
                     hasPart("motherboard") ? null : "Сначала установи материнскую плату.";
             case "cpu_cooler" ->
                     hasPart("cpu_water_block") ? "Водоблок уже установлен на процессор."
@@ -76,7 +76,7 @@ public final class PCCaseBlockEntity extends BlockEntity {
                     hasPart("cpu") ? null : "Сначала установи процессор.";
             case "gpu_water_block" ->
                     hasPart("gpu") ? null : "Сначала установи видеокарту.";
-            case "fan", "radiator", "water_pump", "coolant_reservoir",
+            case "fan_front", "fan_rear", "fan_top", "radiator", "water_pump", "coolant_reservoir",
                     "coolant_tube", "coolant_fitting" ->
                     hasPart("motherboard") ? null : "Сначала установи материнскую плату.";
             default -> "Для этой детали нет монтажного места.";
@@ -105,7 +105,6 @@ public final class PCCaseBlockEntity extends BlockEntity {
     public String cableConnectError(String cableId, String portId) {
         if (cableId == null || portId == null) return "Не удалось определить кабель или разъём.";
         if (poweredOn) return "Сначала выключи компьютер.";
-        if (connectedCables.contains(cableId)) return "Этот кабель уже подключён.";
         if (connectedPorts.containsKey(portId)) return "Этот разъём уже занят.";
         if (!cableFitsPort(cableId, portId)) return "Неподходящий разъём для этого кабеля.";
         return switch (cableId) {
@@ -119,12 +118,13 @@ public final class PCCaseBlockEntity extends BlockEntity {
                     hasPart("gpu") && hasPart("power_supply") ? null
                             : "Для питания видеокарты установи GPU и блок питания.";
             case "cable_sata_power", "cable_sata_data" ->
-                    hasPart("ssd") ? null : "Сначала установи SSD.";
+                    (hasPart("ssd") && !"ssd_nvme_m2".equals(getPart("ssd"))) || hasPart("hdd")
+                            ? null : "Для SATA-кабеля нужен SATA SSD или HDD. NVMe M.2 подключается без SATA-кабеля.";
             case "cable_fan_pwm" ->
-                    hasPart("cpu_cooler") || hasPart("fan") ? null
-                            : "Сначала установи кулер или корпусной вентилятор.";
+                    hasPart("cpu_cooler") || hasAnyFan() || hasPart("water_pump") ? null
+                            : "Сначала установи кулер, помпу или корпусной вентилятор.";
             case "cable_argb" ->
-                    hasPart("fan") || hasPart("cpu_cooler") ? null
+                    hasAnyFan() || hasPart("cpu_cooler") ? null
                             : "Сначала установи компонент с ARGB-подсветкой.";
             case "cable_front_panel", "cable_usb_3", "cable_hd_audio" ->
                     hasPart("motherboard") ? null : "Сначала установи материнскую плату.";
@@ -139,7 +139,8 @@ public final class PCCaseBlockEntity extends BlockEntity {
             case "cable_12v_2x6", "cable_pcie_8_pin" -> port.equals("gpu_power");
             case "cable_sata_power" -> port.equals("sata_power");
             case "cable_sata_data" -> port.equals("sata_data");
-            case "cable_fan_pwm" -> port.equals("fan_pwm");
+            case "cable_fan_pwm" -> port.startsWith("fan_pwm");
+            case "cable_argb" -> port.startsWith("argb");
             case "cable_argb" -> port.equals("argb");
             case "cable_front_panel" -> port.equals("front_panel");
             case "cable_usb_3" -> port.equals("usb_3");
@@ -210,13 +211,15 @@ public final class PCCaseBlockEntity extends BlockEntity {
                 && !isConnected("cable_pcie_8_pin")) {
             return "питание видеокарты (12V-2x6 или PCIe 8-pin)";
         }
-        if (hasPart("ssd")) {
+        boolean needsSata = (hasPart("ssd") && !"ssd_nvme_m2".equals(getPart("ssd"))) || hasPart("hdd");
+        if (needsSata) {
             if (!isConnected("cable_sata_power")) return "питание SATA накопителя";
             if (!isConnected("cable_sata_data")) return "кабель данных SATA";
         }
-        if ((hasPart("cpu_cooler") || hasPart("fan") || hasPart("water_pump"))
-                && !isConnected("cable_fan_pwm")) {
-            return "кабель вентилятора PWM";
+        int coolingDevices = countFans() + (hasPart("cpu_cooler") ? 1 : 0)
+                + (hasPart("water_pump") ? 1 : 0);
+        if (coolingDevices > 0 && countConnected("cable_fan_pwm") < coolingDevices) {
+            return "кабель PWM для каждого кулера, вентилятора и помпы";
         }
         return null;
     }
@@ -233,9 +236,30 @@ public final class PCCaseBlockEntity extends BlockEntity {
         return true;
     }
 
+    private boolean hasAnyFan() {
+        return hasPart("fan_front") || hasPart("fan_rear") || hasPart("fan_top");
+    }
+
+    private int countFans() {
+        int count = 0;
+        if (hasPart("fan_front")) count++;
+        if (hasPart("fan_rear")) count++;
+        if (hasPart("fan_top")) count++;
+        return count;
+    }
+
+    private int countConnected(String cableId) {
+        int count = 0;
+        for (String value : connectedPorts.values()) {
+            if (cableId.equals(value)) count++;
+        }
+        return count;
+    }
+
     public String getAssemblySummary() {
         return "Комплектующие: " + installedParts.size()
-                + ", кабели: " + connectedCables.size() + "/" + connectedPorts.size();
+                + ", кабели подключены: " + connectedPorts.size()
+                + ", вентиляторы: " + countFans();
     }
 
     @Override
