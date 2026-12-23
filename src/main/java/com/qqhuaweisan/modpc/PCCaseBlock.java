@@ -112,7 +112,7 @@ public final class PCCaseBlock extends BaseEntityBlock {
             if (player.isShiftKeyDown()) {
                 player.displayClientMessage(Component.literal(
                         "Места деталей — верх корпуса: плата в центре; CPU справа-сверху; RAM слева; GPU ближе к переду; SSD справа; PSU слева-спереди; кулер справа-спереди. "
-                        + "Кабели: задняя сторона — ATX слева, EPS сверху-слева, GPU по центру, SATA справа; передняя сторона — F_PANEL слева, USB по центру, Audio справа; верх — PWM слева и ARGB рядом."), false);
+                        + "Кабели: задняя сторона — ATX слева, EPS сверху-слева, GPU по центру, SATA справа; передняя сторона — Audio слева, USB по центру, F_PANEL справа; верх — PWM слева и ARGB рядом."), false);
                 return InteractionResult.SUCCESS;
             }
             if (pc.isPoweredOn()) {
