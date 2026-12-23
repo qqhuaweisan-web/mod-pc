@@ -26,11 +26,13 @@
       {
         "id": "nvidia_rtx_5090",
         "label": "NVIDIA GeForce RTX 5090",
-        "powerWatts": 575
+        "powerWatts": 575,
+        "itemId": "gpu_rtx_5090"
       },
       {
         "id": "amd_radeon_high_end",
-        "label": "AMD Radeon RX series"
+        "label": "AMD Radeon RX series",
+        "itemId": "gpu_radeon_high_end"
       }
     ],
     "motherboard": [
@@ -105,17 +107,20 @@
       {
         "id": "psu_750w",
         "label": "750 W PSU",
-        "watts": 750
+        "watts": 750,
+        "itemId": "power_supply_750w"
       },
       {
         "id": "psu_1000w",
         "label": "1000 W PSU",
-        "watts": 1000
+        "watts": 1000,
+        "itemId": "power_supply_1000w"
       },
       {
         "id": "psu_1600w",
         "label": "1600 W PSU",
-        "watts": 1600
+        "watts": 1600,
+        "itemId": "power_supply_1600w"
       }
     ],
     "cooling": [
