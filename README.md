@@ -49,6 +49,9 @@ The creative tab includes matched platform variants:
 The assembly rejects a CPU whose socket does not match the installed board and
 rejects DDR4/DDR5 memory that does not match the board's memory generation.
 Generic legacy parts remain available as a compatibility fallback.
+- The RTX 5090 variant requires a 1000 W or 1600 W power supply; a 750 W
+  unit is rejected. The Radeon high-end and generic GPU items remain separate
+  catalog choices.
 
 ## Current assembly controls
 
