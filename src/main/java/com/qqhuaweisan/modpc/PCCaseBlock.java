@@ -57,6 +57,9 @@ public final class PCCaseBlock extends BaseEntityBlock {
         double x = hit.getLocation().x - pos.getX();
         double y = hit.getLocation().y - pos.getY();
         double z = hit.getLocation().z - pos.getZ();
+        if ("fan".equals(part)) {
+            part = fanSlot(hit.getDirection(), x, z);
+        }
 
         if (!level.isClientSide) {
             if (pc.isPoweredOn()) {
@@ -148,10 +151,14 @@ public final class PCCaseBlock extends BaseEntityBlock {
             case "cpu" -> in(x, .72, .96) && in(z, .72, .96) ? "cpu_socket" : null;
             case "ram" -> in(x, .04, .24) && in(z, .25, .75) ? "ram_slots" : null;
             case "gpu" -> in(x, .30, .70) && in(z, .04, .20) ? "pcie_slot" : null;
-            case "ssd" -> in(x, .76, .96) && in(z, .30, .65) ? "storage_bay" : null;
+            case "ssd" -> in(x, .76, .96) && in(z, .30, .65) ? "sata_storage_bay" : null;
+            case "nvme" -> in(x, .76, .96) && in(z, .30, .65) ? "m2_socket" : null;
+            case "hdd" -> in(x, .04, .24) && in(z, .30, .65) ? "hdd_bay" : null;
             case "power_supply" -> in(x, .04, .24) && in(z, .04, .24) ? "psu_bay" : null;
             case "cpu_cooler" -> in(x, .72, .96) && in(z, .04, .24) ? "cpu_cooler_mount" : null;
-            case "fan" -> in(x, .04, .24) && in(z, .76, .96) ? "fan_mount" : null;
+            case "fan_front" -> in(x, .04, .24) && in(z, .76, .96) ? "front_fan_mount" : null;
+            case "fan_rear" -> in(x, .04, .24) && in(z, .04, .24) ? "rear_fan_mount" : null;
+            case "fan_top" -> in(x, .04, .24) && in(z, .35, .65) ? "top_fan_mount" : null;
             case "radiator" -> in(x, .25, .42) && in(z, .76, .96) ? "radiator_mount" : null;
             case "water_pump" -> in(x, .43, .60) && in(z, .76, .96) ? "pump_mount" : null;
             case "coolant_reservoir" -> in(x, .61, .78) && in(z, .76, .96) ? "reservoir_mount" : null;
@@ -184,9 +191,25 @@ public final class PCCaseBlock extends BaseEntityBlock {
             if (cable.equals("cable_hd_audio") && in(x, .65, .90) && in(y, .15, .42)) return "hd_audio";
         }
         if (face == Direction.UP) {
-            if (cable.equals("cable_fan_pwm") && in(x, .05, .25) && in(z, .05, .25)) return "fan_pwm";
-            if (cable.equals("cable_argb") && in(x, .27, .47) && in(z, .05, .25)) return "argb";
+            if (cable.equals("cable_fan_pwm")) {
+                if (in(x, .05, .18) && in(z, .05, .25)) return "fan_pwm_1";
+                if (in(x, .20, .33) && in(z, .05, .25)) return "fan_pwm_2";
+                if (in(x, .35, .48) && in(z, .05, .25)) return "fan_pwm_3";
+            }
+            if (cable.equals("cable_argb")) {
+                if (in(x, .55, .70) && in(z, .05, .25)) return "argb_1";
+                if (in(x, .75, .90) && in(z, .05, .25)) return "argb_2";
+            }
         }
+        return null;
+    }
+
+    @Nullable
+    private static String fanSlot(Direction face, double x, double z) {
+        if (face != Direction.UP) return null;
+        if (in(x, .04, .24) && in(z, .76, .96)) return "fan_front";
+        if (in(x, .04, .24) && in(z, .04, .24)) return "fan_rear";
+        if (in(x, .04, .24) && in(z, .35, .65)) return "fan_top";
         return null;
     }
 
@@ -203,6 +226,8 @@ public final class PCCaseBlock extends BaseEntityBlock {
         if (stack.is(ModPCContent.CPU_AMD_AM4.get())) return "cpu_amd_am4";
         if (stack.is(ModPCContent.RAM_DDR4.get())) return "ram_ddr4";
         if (stack.is(ModPCContent.RAM_DDR5.get())) return "ram_ddr5";
+        if (stack.is(ModPCContent.SSD_NVME_M2.get())) return "ssd_nvme_m2";
+        if (stack.is(ModPCContent.HDD_3_5.get())) return "hdd_3_5";
         if (stack.is(ModPCContent.GPU_RTX_5090.get())) return "gpu_rtx_5090";
         if (stack.is(ModPCContent.GPU_RADEON_HIGH_END.get())) return "gpu_radeon_high_end";
         if (stack.is(ModPCContent.POWER_SUPPLY_750W.get())) return "power_supply_750w";
@@ -229,6 +254,8 @@ public final class PCCaseBlock extends BaseEntityBlock {
                 || stack.is(ModPCContent.RAM_DDR4.get())
                 || stack.is(ModPCContent.RAM_DDR5.get())) return "ram";
         if (stack.is(ModPCContent.SSD.get())) return "ssd";
+        if (stack.is(ModPCContent.SSD_NVME_M2.get())) return "nvme";
+        if (stack.is(ModPCContent.HDD_3_5.get())) return "hdd";
         if (stack.is(ModPCContent.POWER_SUPPLY.get())
                 || stack.is(ModPCContent.POWER_SUPPLY_750W.get())
                 || stack.is(ModPCContent.POWER_SUPPLY_1000W.get())
