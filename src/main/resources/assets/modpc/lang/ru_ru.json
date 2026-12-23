@@ -40,5 +40,10 @@
   "item.modpc.cpu_amd_am5": "Процессор AMD AM5",
   "item.modpc.cpu_amd_am4": "Процессор AMD AM4",
   "item.modpc.ram_ddr4": "Оперативная память DDR4",
-  "item.modpc.ram_ddr5": "Оперативная память DDR5"
+  "item.modpc.ram_ddr5": "Оперативная память DDR5",
+  "item.modpc.gpu_rtx_5090": "Видеокарта NVIDIA GeForce RTX 5090",
+  "item.modpc.gpu_radeon_high_end": "Видеокарта AMD Radeon RX (High-End)",
+  "item.modpc.power_supply_750w": "Блок питания 750 Вт",
+  "item.modpc.power_supply_1000w": "Блок питания 1000 Вт",
+  "item.modpc.power_supply_1600w": "Блок питания 1600 Вт"
 }
