@@ -78,6 +78,8 @@ from any face:
 
 - Cooling inventory includes tower air coolers, 240 mm and 360 mm AIO
   liquid coolers, plus 120 mm and 140 mm case fans.
+- RTX 5090 specifically requires a 12V-2x6 GPU power cable; PCIe 8-pin is
+  rejected for that card.
 - GPU choices include RTX 4060, 4070 SUPER, 4080 SUPER, 5090, Radeon RX
   7800 XT and RX 7900 XTX. PSU choices include 550 W, 650 W, 750 W, 850 W,
   1000 W and 1600 W. The compatibility checker validates the required PSU
