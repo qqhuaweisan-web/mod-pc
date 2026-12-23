@@ -145,6 +145,11 @@ public final class PCCaseBlock extends BaseEntityBlock {
      */
     @Nullable
     private static String partPort(String part, Direction face, double x, double y, double z) {
+        if (("ssd".equals(part) || "hdd".equals(part)) && face == Direction.EAST) {
+            if ("ssd".equals(part) && in(y, .20, .48) && in(z, .25, .70)) return "sata_drive_bay";
+            if ("hdd".equals(part) && in(y, .52, .82) && in(z, .25, .70)) return "hdd_drive_bay";
+            return null;
+        }
         if (part.startsWith("fan_")) {
             if (face != Direction.NORTH) return null;
             return switch (part) {
@@ -160,9 +165,7 @@ public final class PCCaseBlock extends BaseEntityBlock {
             case "cpu" -> in(x, .72, .96) && in(z, .72, .96) ? "cpu_socket" : null;
             case "ram" -> in(x, .04, .24) && in(z, .25, .75) ? "ram_slots" : null;
             case "gpu" -> in(x, .30, .70) && in(z, .04, .20) ? "pcie_slot" : null;
-            case "ssd" -> in(x, .76, .96) && in(z, .30, .65) ? "sata_storage_bay" : null;
             case "nvme" -> in(x, .76, .96) && in(z, .30, .65) ? "m2_socket" : null;
-            case "hdd" -> in(x, .04, .24) && in(z, .30, .65) ? "hdd_bay" : null;
             case "power_supply" -> in(x, .04, .24) && in(z, .04, .24) ? "psu_bay" : null;
             case "cpu_cooler" -> in(x, .72, .96) && in(z, .04, .24) ? "cpu_cooler_mount" : null;
             case "radiator" -> in(x, .25, .42) && in(z, .76, .96) ? "radiator_mount" : null;
