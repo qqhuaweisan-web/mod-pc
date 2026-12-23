@@ -73,6 +73,10 @@ from any face:
   block requires the same complete loop. The pump/cooler/fan circuit also
   needs the PWM lead.
 
+- Cooling inventory includes tower air coolers, 240 mm and 360 mm AIO
+  liquid coolers, plus 120 mm and 140 mm case fans.
+- PSU choices now include 750 W, 850 W, 1000 W and 1600 W models. The
+  compatibility checker uses each model's wattage before accepting a GPU.
 - Four separate DIMM slots accept up to four RAM sticks. The board checks
   DDR4/DDR5 compatibility in every slot, and additional sticks contribute to
   the in-game build score.
