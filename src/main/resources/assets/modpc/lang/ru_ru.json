@@ -47,5 +47,10 @@
   "item.modpc.power_supply_1000w": "Блок питания 1000 Вт",
   "item.modpc.power_supply_1600w": "Блок питания 1600 Вт",
   "item.modpc.ssd_nvme_m2": "NVMe SSD M.2",
-  "item.modpc.hdd_3_5": "Жёсткий диск HDD 3,5 дюйма"
+  "item.modpc.hdd_3_5": "Жёсткий диск HDD 3,5 дюйма",
+  "item.modpc.power_supply_850w": "Блок питания 850 Вт",
+  "item.modpc.cpu_aio_240": "СЖО процессора AIO 240 мм",
+  "item.modpc.cpu_aio_360": "СЖО процессора AIO 360 мм",
+  "item.modpc.fan_120": "Корпусной вентилятор 120 мм",
+  "item.modpc.fan_140": "Корпусной вентилятор 140 мм"
 }
