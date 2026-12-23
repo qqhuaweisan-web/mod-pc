@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "modpc:block/pc_case" }
+  }
+}
