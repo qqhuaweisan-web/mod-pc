@@ -41,9 +41,17 @@ public final class ModPCContent {
     }
 
     public static final DeferredHolder<Item, Item> MOTHERBOARD = part("motherboard");
+    public static final DeferredHolder<Item, Item> MOTHERBOARD_INTEL_LGA1851 = part("motherboard_intel_lga1851");
+    public static final DeferredHolder<Item, Item> MOTHERBOARD_AMD_AM5 = part("motherboard_amd_am5");
+    public static final DeferredHolder<Item, Item> MOTHERBOARD_AMD_AM4 = part("motherboard_amd_am4");
     public static final DeferredHolder<Item, Item> CPU = part("cpu");
+    public static final DeferredHolder<Item, Item> CPU_INTEL_LGA1851 = part("cpu_intel_lga1851");
+    public static final DeferredHolder<Item, Item> CPU_AMD_AM5 = part("cpu_amd_am5");
+    public static final DeferredHolder<Item, Item> CPU_AMD_AM4 = part("cpu_amd_am4");
     public static final DeferredHolder<Item, Item> GPU = part("gpu");
     public static final DeferredHolder<Item, Item> RAM = part("ram");
+    public static final DeferredHolder<Item, Item> RAM_DDR4 = part("ram_ddr4");
+    public static final DeferredHolder<Item, Item> RAM_DDR5 = part("ram_ddr5");
     public static final DeferredHolder<Item, Item> SSD = part("ssd");
     public static final DeferredHolder<Item, Item> POWER_SUPPLY = part("power_supply");
     public static final DeferredHolder<Item, Item> CPU_COOLER = part("cpu_cooler");
@@ -86,9 +94,17 @@ public final class ModPCContent {
                         output.accept(PC_CASE_COMPACT_ITEM.get());
                         output.accept(PC_CASE_SHOWCASE_ITEM.get());
                         output.accept(MOTHERBOARD.get());
+                        output.accept(MOTHERBOARD_INTEL_LGA1851.get());
+                        output.accept(MOTHERBOARD_AMD_AM5.get());
+                        output.accept(MOTHERBOARD_AMD_AM4.get());
                         output.accept(CPU.get());
+                        output.accept(CPU_INTEL_LGA1851.get());
+                        output.accept(CPU_AMD_AM5.get());
+                        output.accept(CPU_AMD_AM4.get());
                         output.accept(GPU.get());
                         output.accept(RAM.get());
+                        output.accept(RAM_DDR4.get());
+                        output.accept(RAM_DDR5.get());
                         output.accept(SSD.get());
                         output.accept(POWER_SUPPLY.get());
                         output.accept(CPU_COOLER.get());
