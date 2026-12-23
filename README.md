@@ -66,7 +66,8 @@ from any face:
   front face, and fan/RGB cables on the top face.
 - A cable can only occupy its matching connector zone. A used connector,
   incompatible cable, missing prerequisite part, or powered-on case rejects
-  the operation without consuming the held item.
+  the operation without consuming the held item. To unplug a cable, click its
+  port again while holding that same cable; it is returned to the player's hand.
 - Right-click the case with an empty hand to toggle power. The boot check
   requires the motherboard, CPU, RAM, PSU, a CPU cooling solution, thermal
   paste, ATX power, EPS power, and the front-panel power-button lead. GPU and
