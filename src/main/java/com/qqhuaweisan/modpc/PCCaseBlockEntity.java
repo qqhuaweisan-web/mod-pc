@@ -121,6 +121,8 @@ public final class PCCaseBlockEntity extends BlockEntity {
     private static int psuWatts(String itemId) {
         if (itemId == null) return 0;
         return switch (itemId) {
+            case "power_supply_550w" -> 550;
+            case "power_supply_650w" -> 650;
             case "power_supply_750w" -> 750;
             case "power_supply_850w" -> 850;
             case "power_supply_1000w" -> 1000;
@@ -133,9 +135,12 @@ public final class PCCaseBlockEntity extends BlockEntity {
     private static int requiredPsuWatts(String gpuId) {
         if (gpuId == null) return 0;
         return switch (gpuId) {
+            case "gpu_rtx_4060" -> 550;
+            case "gpu_rtx_4070_super" -> 650;
+            case "gpu_rtx_4080_super", "gpu" -> 750;
             case "gpu_rtx_5090" -> 1000;
-            case "gpu_radeon_high_end" -> 850;
-            case "gpu" -> 750;
+            case "gpu_rx_7800_xt" -> 650;
+            case "gpu_rx_7900_xtx", "gpu_radeon_high_end" -> 850;
             default -> 0;
         };
     }
@@ -366,8 +371,12 @@ public final class PCCaseBlockEntity extends BlockEntity {
             default -> 0;
         };
         score += switch (getPart("gpu") == null ? "" : getPart("gpu")) {
+            case "gpu_rtx_4060" -> 62;
+            case "gpu_rtx_4070_super" -> 78;
+            case "gpu_rtx_4080_super" -> 90;
             case "gpu_rtx_5090" -> 100;
-            case "gpu_radeon_high_end" -> 86;
+            case "gpu_rx_7800_xt" -> 78;
+            case "gpu_rx_7900_xtx", "gpu_radeon_high_end" -> 88;
             case "gpu" -> 55;
             default -> 0;
         };
