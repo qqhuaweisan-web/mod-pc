@@ -106,3 +106,20 @@ The current hit zones are functional interaction regions on the chassis block;
 they are not yet a rendered 3D motherboard or visible flexible cable model.
 Dynamic interior rendering, a full inventory screen, hardware-specific model
 variants, and the virtual desktop remain future milestones.
+
+## In-game browser on the Odyssey monitor
+
+The Odyssey monitor opens an embedded Chromium browser rendered by MCEF. It is a real browser engine: websites load from the internet, and the in-game window supports address/search input, mouse clicks, scrolling, keyboard input, back/forward, reload, and quick links for Google and Yandex.
+
+Requirements:
+- Minecraft Java 1.21.1 + NeoForge + Java 21.
+- Install the matching **MCEF NeoForge 2.1.6 for Minecraft 1.21.1** client mod alongside PC Builder. MCEF downloads its Chromium runtime on first launch; allow the download to finish.
+- The browser is client-side. Each player who wants to use the monitor needs MCEF installed on their client.
+
+Use:
+- Place the Odyssey monitor and right-click it.
+- Enter a URL or search phrase in the address field and press Enter or **Перейти**.
+- Use **Google** or **Яндекс** to open those search homepages.
+- Close the browser window to return to the world. The current page remains rendered on the monitor while the world is open.
+
+This embeds the open-source Chromium engine; it does not install or redistribute the proprietary Google Chrome or Yandex Browser desktop applications, and it does not import their local profiles, passwords, or cookies. Browser sign-in, if needed, is performed directly in the in-game Chromium profile.

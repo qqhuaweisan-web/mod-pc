@@ -26,17 +26,33 @@ public final class ModPCContent {
     public static final DeferredHolder<Block, Block> PC_CASE_SHOWCASE =
             BLOCKS.register("pc_case_showcase", PCCaseBlock::new);
 
+    public static final DeferredHolder<Block, Block> ODYSSEY_MONITOR = BLOCKS.register("odyssey_monitor", () -> new PCFurnitureBlock(PCFurnitureBlock.Kind.MONITOR));
+    public static final DeferredHolder<Block, Block> GAMING_CHAIR = BLOCKS.register("gaming_chair", () -> new PCFurnitureBlock(PCFurnitureBlock.Kind.CHAIR));
+    public static final DeferredHolder<Block, Block> DESK_KEYBOARD = BLOCKS.register("desk_keyboard", () -> new PCFurnitureBlock(PCFurnitureBlock.Kind.KEYBOARD));
+    public static final DeferredHolder<Block, Block> DESK_MOUSE = BLOCKS.register("desk_mouse", () -> new PCFurnitureBlock(PCFurnitureBlock.Kind.MOUSE));
+
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ModPC.MOD_ID);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PCCaseBlockEntity>> PC_CASE_ENTITY =
             BLOCK_ENTITIES.register("pc_case", () -> BlockEntityType.Builder.of(
                     PCCaseBlockEntity::new, PC_CASE.get(), PC_CASE_COMPACT.get(), PC_CASE_SHOWCASE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PCFurnitureBlockEntity>> PC_FURNITURE_ENTITY =
+            BLOCK_ENTITIES.register("pc_furniture", () -> BlockEntityType.Builder.of(
+                    PCFurnitureBlockEntity::new, ODYSSEY_MONITOR.get()).build(null));
 
     public static final DeferredHolder<Item, BlockItem> PC_CASE_ITEM = caseItem("pc_case", PC_CASE);
     public static final DeferredHolder<Item, BlockItem> PC_CASE_COMPACT_ITEM = caseItem("pc_case_compact", PC_CASE_COMPACT);
     public static final DeferredHolder<Item, BlockItem> PC_CASE_SHOWCASE_ITEM = caseItem("pc_case_showcase", PC_CASE_SHOWCASE);
+    public static final DeferredHolder<Item, BlockItem> ODYSSEY_MONITOR_ITEM = furnitureItem("odyssey_monitor", ODYSSEY_MONITOR);
+    public static final DeferredHolder<Item, BlockItem> GAMING_CHAIR_ITEM = furnitureItem("gaming_chair", GAMING_CHAIR);
+    public static final DeferredHolder<Item, BlockItem> DESK_KEYBOARD_ITEM = furnitureItem("desk_keyboard", DESK_KEYBOARD);
+    public static final DeferredHolder<Item, BlockItem> DESK_MOUSE_ITEM = furnitureItem("desk_mouse", DESK_MOUSE);
 
     private static DeferredHolder<Item, BlockItem> caseItem(String name, DeferredHolder<Block, Block> block) {
+        return ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+    }
+
+    private static DeferredHolder<Item, BlockItem> furnitureItem(String name, DeferredHolder<Block, Block> block) {
         return ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
     }
 
@@ -112,6 +128,10 @@ public final class ModPCContent {
                         output.accept(PC_CASE_ITEM.get());
                         output.accept(PC_CASE_COMPACT_ITEM.get());
                         output.accept(PC_CASE_SHOWCASE_ITEM.get());
+                        output.accept(ODYSSEY_MONITOR_ITEM.get());
+                        output.accept(GAMING_CHAIR_ITEM.get());
+                        output.accept(DESK_KEYBOARD_ITEM.get());
+                        output.accept(DESK_MOUSE_ITEM.get());
                         output.accept(MOTHERBOARD.get());
                         output.accept(MOTHERBOARD_INTEL_LGA1851.get());
                         output.accept(MOTHERBOARD_AMD_AM5.get());

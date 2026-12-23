@@ -59,5 +59,9 @@
   "item.modpc.gpu_rx_7800_xt": "Видеокарта AMD Radeon RX 7800 XT",
   "item.modpc.gpu_rx_7900_xtx": "Видеокарта AMD Radeon RX 7900 XTX",
   "item.modpc.power_supply_550w": "Блок питания 550 Вт",
-  "item.modpc.power_supply_650w": "Блок питания 650 Вт"
+  "item.modpc.power_supply_650w": "Блок питания 650 Вт",
+  "block.modpc.odyssey_monitor": "Изогнутый OLED-монитор Odyssey 9 — 150″",
+  "block.modpc.gaming_chair": "Игровое кресло",
+  "block.modpc.desk_keyboard": "Клавиатура на стол",
+  "block.modpc.desk_mouse": "Мышь на стол"
 }
