@@ -2,6 +2,7 @@ package com.qqhuaweisan.modpc;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -48,10 +49,14 @@ public final class PCCaseBlock extends BaseEntityBlock {
         }
 
         String cable = cableId(stack);
-        String slot = partSlot(stack);
-        if (cable == null && slot == null) {
+        String part = partSlot(stack);
+        if (cable == null && part == null) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+
+        double x = hit.getLocation().x - pos.getX();
+        double y = hit.getLocation().y - pos.getY();
+        double z = hit.getLocation().z - pos.getZ();
 
         if (!level.isClientSide) {
             if (pc.isPoweredOn()) {
@@ -59,20 +64,41 @@ public final class PCCaseBlock extends BaseEntityBlock {
                 return ItemInteractionResult.SUCCESS;
             }
 
-            boolean accepted;
             if (cable != null) {
-                accepted = pc.connect(cable);
-                player.displayClientMessage(Component.literal(accepted
-                        ? "Подключён кабель: " + cable
-                        : "Этот кабель уже подключён."), true);
+                String port = cablePort(cable, hit.getDirection(), x, y, z);
+                if (port == null) {
+                    player.displayClientMessage(Component.literal(
+                            "Наведись на подходящий разъём на корпусе и подключи кабель туда."), true);
+                    return ItemInteractionResult.SUCCESS;
+                }
+                String error = pc.cableConnectError(cable, port);
+                if (error != null) {
+                    player.displayClientMessage(Component.literal(error), true);
+                    return ItemInteractionResult.SUCCESS;
+                }
+                if (pc.connect(cable, port)) {
+                    if (!player.getAbilities().instabuild) stack.shrink(1);
+                    player.displayClientMessage(Component.literal(
+                            "Кабель подключён к разъёму " + port + "."), true);
+                }
             } else {
-                accepted = pc.installPart(slot, partId(stack));
-                player.displayClientMessage(Component.literal(accepted
-                        ? "Установлен компонент: " + partId(stack)
-                        : "Слот «" + slot + "» уже занят."), true);
+                String port = partPort(part, hit.getDirection(), x, z);
+                if (port == null) {
+                    player.displayClientMessage(Component.literal(
+                            "Комплектующие устанавливаются в отмеченные монтажные зоны на верхней стороне корпуса."), true);
+                    return ItemInteractionResult.SUCCESS;
+                }
+                String error = pc.partInstallError(part);
+                if (error != null) {
+                    player.displayClientMessage(Component.literal(error), true);
+                    return ItemInteractionResult.SUCCESS;
+                }
+                if (pc.installPart(part, part)) {
+                    if (!player.getAbilities().instabuild) stack.shrink(1);
+                    player.displayClientMessage(Component.literal(
+                            "Установлено: " + part + " (место " + port + ")."), true);
+                }
             }
-
-            if (accepted && !player.getAbilities().instabuild) stack.shrink(1);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -101,6 +127,64 @@ public final class PCCaseBlock extends BaseEntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /**
+     * Component bays are separate hit zones on the top face of the case.
+     * Coordinates are normalized to the 0..1 block-space range.
+     */
+    @Nullable
+    private static String partPort(String part, Direction face, double x, double z) {
+        if (face != Direction.UP) return null;
+        return switch (part) {
+            case "motherboard" -> in(x, .25, .75) && in(z, .25, .75) ? "motherboard_tray" : null;
+            case "cpu" -> in(x, .72, .96) && in(z, .72, .96) ? "cpu_socket" : null;
+            case "ram" -> in(x, .04, .24) && in(z, .25, .75) ? "ram_slots" : null;
+            case "gpu" -> in(x, .30, .70) && in(z, .04, .20) ? "pcie_slot" : null;
+            case "ssd" -> in(x, .76, .96) && in(z, .30, .65) ? "storage_bay" : null;
+            case "power_supply" -> in(x, .04, .24) && in(z, .04, .24) ? "psu_bay" : null;
+            case "cpu_cooler" -> in(x, .72, .96) && in(z, .04, .24) ? "cpu_cooler_mount" : null;
+            case "fan" -> in(x, .04, .24) && in(z, .76, .96) ? "fan_mount" : null;
+            case "radiator" -> in(x, .25, .42) && in(z, .76, .96) ? "radiator_mount" : null;
+            case "water_pump" -> in(x, .43, .60) && in(z, .76, .96) ? "pump_mount" : null;
+            case "coolant_reservoir" -> in(x, .61, .78) && in(z, .76, .96) ? "reservoir_mount" : null;
+            case "coolant_tube" -> in(x, .79, .90) && in(z, .76, .96) ? "tube_mount" : null;
+            case "coolant_fitting" -> in(x, .91, .99) && in(z, .76, .96) ? "fitting_mount" : null;
+            case "thermal_paste" -> in(x, .72, .96) && in(z, .66, .70) ? "thermal_paste_slot" : null;
+            case "cpu_water_block" -> in(x, .76, .96) && in(z, .50, .65) ? "cpu_water_block_mount" : null;
+            case "gpu_water_block" -> in(x, .50, .70) && in(z, .76, .96) ? "gpu_water_block_mount" : null;
+            default -> null;
+        };
+    }
+
+    /**
+     * Cable ports are deliberately split by connector family and case face:
+     * rear face = power/storage, front face = front-panel headers, top = fans/RGB.
+     */
+    @Nullable
+    private static String cablePort(String cable, Direction face, double x, double y, double z) {
+        if (face == Direction.SOUTH) {
+            if (cable.equals("cable_atx_24_pin") && in(x, .05, .28) && in(y, .35, .70)) return "atx_24_pin";
+            if (cable.equals("cable_eps_8_pin") && in(x, .30, .48) && in(y, .70, .96)) return "eps_8_pin";
+            if ((cable.equals("cable_12v_2x6") || cable.equals("cable_pcie_8_pin"))
+                    && in(x, .50, .70) && in(y, .35, .70)) return "gpu_power";
+            if (cable.equals("cable_sata_power") && in(x, .72, .84) && in(y, .20, .50)) return "sata_power";
+            if (cable.equals("cable_sata_data") && in(x, .85, .97) && in(y, .20, .50)) return "sata_data";
+        }
+        if (face == Direction.NORTH) {
+            if (cable.equals("cable_front_panel") && in(x, .05, .28) && in(y, .15, .42)) return "front_panel";
+            if (cable.equals("cable_usb_3") && in(x, .35, .60) && in(y, .15, .42)) return "usb_3";
+            if (cable.equals("cable_hd_audio") && in(x, .65, .90) && in(y, .15, .42)) return "hd_audio";
+        }
+        if (face == Direction.UP) {
+            if (cable.equals("cable_fan_pwm") && in(x, .05, .25) && in(z, .05, .25)) return "fan_pwm";
+            if (cable.equals("cable_argb") && in(x, .27, .47) && in(z, .05, .25)) return "argb";
+        }
+        return null;
+    }
+
+    private static boolean in(double value, double min, double max) {
+        return value >= min && value <= max;
+    }
+
     @Nullable
     private static String partSlot(ItemStack stack) {
         if (stack.is(ModPCContent.MOTHERBOARD.get())) return "motherboard";
@@ -120,11 +204,6 @@ public final class PCCaseBlock extends BaseEntityBlock {
         if (stack.is(ModPCContent.COOLANT_FITTING.get())) return "coolant_fitting";
         if (stack.is(ModPCContent.THERMAL_PASTE.get())) return "thermal_paste";
         return null;
-    }
-
-    private static String partId(ItemStack stack) {
-        String slot = partSlot(stack);
-        return slot == null ? "unknown" : slot;
     }
 
     @Nullable
