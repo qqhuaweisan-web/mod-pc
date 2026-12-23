@@ -47,5 +47,10 @@
   "item.modpc.power_supply_1000w": "1000 W Power Supply",
   "item.modpc.power_supply_1600w": "1600 W Power Supply",
   "item.modpc.ssd_nvme_m2": "NVMe M.2 SSD",
-  "item.modpc.hdd_3_5": "3.5-inch Hard Disk Drive"
+  "item.modpc.hdd_3_5": "3.5-inch Hard Disk Drive",
+  "item.modpc.power_supply_850w": "850 W Power Supply",
+  "item.modpc.cpu_aio_240": "240 mm CPU AIO Liquid Cooler",
+  "item.modpc.cpu_aio_360": "360 mm CPU AIO Liquid Cooler",
+  "item.modpc.fan_120": "120 mm Case Fan",
+  "item.modpc.fan_140": "140 mm Case Fan"
 }
