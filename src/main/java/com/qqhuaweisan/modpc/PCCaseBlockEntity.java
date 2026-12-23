@@ -137,8 +137,8 @@ public final class PCCaseBlockEntity extends BlockEntity {
             case "cable_atx_24_pin" -> port.equals("atx_24_pin");
             case "cable_eps_8_pin" -> port.equals("eps_8_pin");
             case "cable_12v_2x6", "cable_pcie_8_pin" -> port.equals("gpu_power");
-            case "cable_sata_power" -> port.equals("sata_power");
-            case "cable_sata_data" -> port.equals("sata_data");
+            case "cable_sata_power" -> port.startsWith("sata_power");
+            case "cable_sata_data" -> port.startsWith("sata_data");
             case "cable_fan_pwm" -> port.startsWith("fan_pwm");
             case "cable_argb" -> port.startsWith("argb");
             case "cable_front_panel" -> port.equals("front_panel");
@@ -210,11 +210,10 @@ public final class PCCaseBlockEntity extends BlockEntity {
                 && !isConnected("cable_pcie_8_pin")) {
             return "питание видеокарты (12V-2x6 или PCIe 8-pin)";
         }
-        boolean needsSata = (hasPart("ssd") && !"ssd_nvme_m2".equals(getPart("ssd"))) || hasPart("hdd");
-        if (needsSata) {
-            if (!isConnected("cable_sata_power")) return "питание SATA накопителя";
-            if (!isConnected("cable_sata_data")) return "кабель данных SATA";
-        }
+        int sataDrives = ((hasPart("ssd") && !"ssd_nvme_m2".equals(getPart("ssd"))) ? 1 : 0)
+                + (hasPart("hdd") ? 1 : 0);
+        if (countConnected("cable_sata_power") < sataDrives) return "кабель питания SATA для каждого накопителя";
+        if (countConnected("cable_sata_data") < sataDrives) return "кабель данных SATA для каждого накопителя";
         int coolingDevices = countFans() + (hasPart("cpu_cooler") ? 1 : 0)
                 + (hasPart("water_pump") ? 1 : 0);
         if (coolingDevices > 0 && countConnected("cable_fan_pwm") < coolingDevices) {
