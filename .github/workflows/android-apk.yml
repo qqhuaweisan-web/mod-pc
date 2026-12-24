@@ -43,7 +43,7 @@ jobs:
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
           if ! gh release view latest >/dev/null 2>&1; then
-            gh release create latest "$APK" \
+            gh release create latest "$APK#AI-Homework.apk" \
               --title "AI Homework — latest APK" \
               --notes "Latest debug APK built from the ai-homework-android branch."
           else
