@@ -2,16 +2,18 @@
 
 Android-приложение для учебных заданий: ввод текста, распознавание текста с фотографии на устройстве (Google ML Kit) и пошаговое объяснение через совместимый с OpenAI Chat Completions HTTPS endpoint.
 
-## Сборка APK
+## Скачать APK напрямую
 
-GitHub Actions автоматически собирает debug APK при push в ветку `ai-homework-android`. Также сборку можно запустить вручную во вкладке Actions → Build Android APK → Run workflow.
+Последняя сборка публикуется отдельным файлом **AI-Homework.apk** в GitHub Releases. ZIP-архив распаковывать не нужно:
 
-После успешной сборки скачай artifact `AI-Homework-debug` и извлеки `app-debug.apk`.
+https://github.com/qqhuaweisan-web/mod-pc/releases/download/latest/AI-Homework.apk
+
+Сборка запускается автоматически при push в ветку `ai-homework-android` или вручную через Actions → Build Android APK → Run workflow. Ссылка на APK обновляется после успешной сборки.
 
 ## Подключение ИИ
 
 Открой Настройки в приложении и укажи:
-- HTTPS endpoint, например endpoint своего доверенного OpenAI-compatible сервиса;
+- HTTPS endpoint своего доверенного OpenAI-compatible сервиса;
 - точное название доступной модели;
 - API-ключ, если он требуется.
 
