@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -37,7 +37,20 @@ jobs:
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
 
-      - name: Upload APK
+      - name: Publish direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest "$APK" \
+              --title "AI Homework — latest APK" \
+              --notes "Latest debug APK built from the ai-homework-android branch."
+          else
+            gh release upload latest "$APK#AI-Homework.apk" --clobber
+          fi
+
+      - name: Upload APK build artifact (backup)
         uses: actions/upload-artifact@v4
         with:
           name: AI-Homework-debug
