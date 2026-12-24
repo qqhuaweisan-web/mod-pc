@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ ai-homework-android ]
+    branches: [ ai-homework-android, offline-homework ]
   workflow_dispatch:
 
 permissions:
@@ -53,11 +53,11 @@ jobs:
             gh release upload latest "$APK#AI-Homework.apk" --clobber
             gh release edit latest \
               --title "AI Homework — latest APK" \
-              --notes "Latest debug APK built from the ai-homework-android branch." \
+              --notes "Latest debug APK built from the offline-homework branch." \
               --latest
           else
             gh release create latest "$APK#AI-Homework.apk" \
               --title "AI Homework — latest APK" \
-              --notes "Latest debug APK built from the ai-homework-android branch." \
+              --notes "Latest debug APK built from the offline-homework branch." \
               --latest
           fi
