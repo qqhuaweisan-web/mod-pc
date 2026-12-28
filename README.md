@@ -28,7 +28,7 @@ The discovery uses IPv4 broadcast. Some routers or managed networks block broadc
 
 - The remote character is currently a visual ped proxy driven by position and heading packets. It is not a fully network-owned player entity.
 - Player animation, actions, combat state, health, inventory, weapons, vehicle occupancy, vehicle physics, world entities, mission logic, and shared mission progression are not synchronized.
-- Native GTA save parsing, saving to a server, and restoring saves through the game's own save/load flow are not implemented. The current save scanner is read-only and only reports possible file candidates.
+- No save files are scanned or modified. Native save parsing, server synchronization, and restoring saves through the game's own save/load flow are not implemented. ViceHook's documented `save_done` event covers autosaves; it does not report a save made from the pause-menu save screen, so that native-save synchronization trigger is not yet available.
 - The CI simulator verifies ASI loading and the F6 overlay; a separate loopback integration test verifies UDP discovery/handshake and bidirectional player-state packets. Neither test substitutes for a real two-PC GTA session. Actual in-game LAN testing is still required.
 - ViceHook's documented support is offline story mode only. This project does not bypass anti-cheat, connect to protected online services, or modify official multiplayer.
 
