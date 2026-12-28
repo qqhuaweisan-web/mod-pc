@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows-x64:
@@ -27,9 +27,22 @@ jobs:
         shell: pwsh
         run: |
           & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --key F6 --expect 'menu: page 1 "ViceMP-LAN"' --expect 'menu: item "ViceMP-LAN/Start LAN host"' --expect 'toast: ViceMP-LAN menu'
-      - name: Upload ASI
+      - name: Upload ASI artifact
         uses: actions/upload-artifact@v4
         with:
           name: ViceMP-LAN-LAN-prototype-x64
           path: build/Release/ViceMP-LAN.asi
           if-no-files-found: error
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: ViceMP-LAN v0.1.${{ github.run_number }}
+          body: |
+            ViceMP-LAN x64 early LAN connection prototype.
+
+            Included: F6 menu, UDP host/client handshake, heartbeat and timeout handling.
+
+            Important: this is not yet playable multiplayer. Player/entity synchronization is not implemented. ViceHook is for offline story mode only; no anti-cheat bypass or protected online use.
+          files: build/Release/ViceMP-LAN.asi
+          fail_on_unmatched_files: true
