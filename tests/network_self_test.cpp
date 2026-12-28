@@ -58,11 +58,28 @@ int main() {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
 
-    client.stop(); host.stop();
     if (!clientToHost || !hostToClient) {
-        std::cerr << "FAIL: player-state packet exchange did not work in both directions\n";
+        client.stop(); host.stop();
+        std::cerr << "FAIL: player-state packet exchange did not work in both directions\\n";
         return 4;
     }
-    std::cout << "PASS: LAN broadcast discovery, UDP handshake and bidirectional player-state packets\n";
+
+    client.stop();
+    bool disconnectCleanedUp = false;
+    for (int i=0; i<650; ++i) {
+        host.poll();
+        LanPlayerState stale{};
+        if (host.state()==LanNetwork::State::Hosting && !host.getRemotePlayerState(stale)) {
+            disconnectCleanedUp = true;
+            break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    host.stop();
+    if (!disconnectCleanedUp) {
+        std::cerr << "FAIL: host did not expire disconnected peer and clear remote state\\n";
+        return 5;
+    }
+    std::cout << "PASS: LAN discovery, handshake, bidirectional XYZ/heading state and disconnect cleanup\\n";
     return 0;
 }
