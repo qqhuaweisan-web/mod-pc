@@ -80,6 +80,25 @@ int main() {
         std::cerr << "FAIL: host did not expire disconnected peer and clear remote state\\n";
         return 5;
     }
-    std::cout << "PASS: LAN discovery, handshake, bidirectional XYZ/heading state and disconnect cleanup\\n";
+    LanNetwork noHost;
+    if (!noHost.joinHost("127.0.0.1", 1)) {
+        std::cerr << "FAIL: could not start no-host timeout test\\n";
+        return 6;
+    }
+    bool handshakeTimedOut = false;
+    for (int i=0; i<1100; ++i) {
+        noHost.poll();
+        if (noHost.state()==LanNetwork::State::Error) {
+            handshakeTimedOut = true;
+            break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    noHost.stop();
+    if (!handshakeTimedOut) {
+        std::cerr << "FAIL: unanswered HELLO handshake did not time out\\n";
+        return 7;
+    }
+    std::cout << "PASS: LAN discovery, handshake, bidirectional state, disconnect cleanup and handshake timeout\\n";
     return 0;
 }
