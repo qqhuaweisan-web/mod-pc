@@ -1,0 +1,68 @@
+#include "network.hpp"
+#include <chrono>
+#include <cmath>
+#include <iostream>
+#include <thread>
+
+static bool near(float a, float b) { return std::fabs(a-b) < 0.01f; }
+
+int main() {
+    LanNetwork host;
+    LanNetwork client;
+    if (!host.startHost()) {
+        std::cerr << "FAIL: host could not bind UDP 27890\n";
+        return 1;
+    }
+    if (!client.joinHost("127.0.0.1", 27890)) {
+        std::cerr << "FAIL: client could not open UDP socket\n";
+        host.stop();
+        return 2;
+    }
+
+    bool connected = false;
+    for (int i=0; i<300; ++i) {
+        host.poll();
+        client.poll();
+        if (host.state()==LanNetwork::State::Connected &&
+            client.state()==LanNetwork::State::Connected) {
+            connected = true;
+            break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    if (!connected) {
+        std::cerr << "FAIL: UDP HELLO/WELCOME handshake timed out\n";
+        client.stop(); host.stop();
+        return 3;
+    }
+
+    LanPlayerState clientState{};
+    clientState.x=12.5f; clientState.y=-7.25f; clientState.z=3.0f;
+    clientState.heading=91.0f; clientState.valid=true;
+    LanPlayerState hostState{};
+    hostState.x=-22.0f; hostState.y=18.0f; hostState.z=4.5f;
+    hostState.heading=270.0f; hostState.valid=true;
+
+    bool clientToHost=false, hostToClient=false;
+    for (int i=0; i<100; ++i) {
+        client.sendPlayerState(clientState);
+        host.sendPlayerState(hostState);
+        host.poll();
+        client.poll();
+        LanPlayerState got{};
+        if (host.getRemotePlayerState(got))
+            clientToHost=near(got.x,clientState.x)&&near(got.y,clientState.y)&&near(got.heading,clientState.heading);
+        if (client.getRemotePlayerState(got))
+            hostToClient=near(got.x,hostState.x)&&near(got.y,hostState.y)&&near(got.heading,hostState.heading);
+        if (clientToHost && hostToClient) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+
+    client.stop(); host.stop();
+    if (!clientToHost || !hostToClient) {
+        std::cerr << "FAIL: player-state packet exchange did not work in both directions\n";
+        return 4;
+    }
+    std::cout << "PASS: UDP handshake and bidirectional player-state packets\n";
+    return 0;
+}
