@@ -36,13 +36,16 @@ void onKey(DWORD k,WORD,BYTE,BOOL,BOOL,BOOL wasDown,BOOL up){
 }
 void drawMenu(){
  const char* labels[]={"Find LAN game automatically","Start LAN host","Disconnect"};
- drawRect(.035f,.25f,.34f,.285f,0x080D16E8);
+ drawRect(.035f,.25f,.34f,.315f,0x080D16E8);
  drawRect(.035f,.25f,.34f,.045f,0xE91E63F0);
  drawText("ViceMP-LAN",.05f,.258f,.026f,0xFFFFFFFF,0);
  for(int i=0;i<3;++i){float y=.315f+i*.052f;if(i==g_selected.load())drawRect(.045f,y-.004f,.32f,.043f,0xFFFFFF40);drawText(labels[i],.06f,y,.021f,0xFFFFFFFF,0);}
  drawText(g_network.stateText(),.05f,.475f,.017f,0xFFFFFFFF,0);
- drawText(g_remotePed.valid()?"Remote player: visible":"Remote player: waiting for state",.05f,.492f,.014f,0xC8D0DDFF,0);
- drawText("UP/DOWN: select   ENTER: choose   BACKSPACE: close",.045f,.515f,.012f,0xC8D0DDFF,0);
+ const long ping=g_network.pingMs();
+ const std::string pingText=ping>=0?"Ping: "+std::to_string(ping)+" ms":"Ping: --";
+ drawText(pingText.c_str(),.05f,.493f,.014f,0xC8D0DDFF,0);
+ drawText(g_remotePed.valid()?"Remote player: visible":"Remote player: waiting for state",.05f,.511f,.014f,0xC8D0DDFF,0);
+ drawText("UP/DOWN: select   ENTER: choose   BACKSPACE: close",.045f,.531f,.012f,0xC8D0DDFF,0);
 }
 void releaseRemotePed(){
  if(g_remotePed.valid())ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED(reinterpret_cast<Any>(&g_remotePed));
