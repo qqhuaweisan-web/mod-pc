@@ -2,6 +2,7 @@
 #include <winsock2.h>
 #include <cstdint>
 #include <string>
+#include <vector>
 struct LanPlayerState {
     float x = 0.0f, y = 0.0f, z = 0.0f, heading = 0.0f;
     std::uint32_t sequence = 0;
@@ -26,7 +27,8 @@ private:
     bool samePeer(const sockaddr_in& a, const sockaddr_in& b) const noexcept;
     SOCKET socket_ = INVALID_SOCKET;
     bool winsockStarted_ = false, isHost_ = false, hasPeer_ = false;
-    sockaddr_in peer_{}, broadcast_{};
+    sockaddr_in peer_{};
+    std::vector<sockaddr_in> broadcasts_;
     State state_ = State::Offline;
     long pingMs_ = -1;
     unsigned long long lastHelloMs_ = 0, lastPingMs_ = 0, lastPeerMs_ = 0;
