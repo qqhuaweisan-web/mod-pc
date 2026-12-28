@@ -146,7 +146,7 @@ void LanNetwork::poll() {
             peer_ = from; hasPeer_ = true; state_ = State::Waiting; lastHelloMs_ = 0; handshakeStartedMs_ = now; sendTo("HELLO", peer_); lastHelloMs_ = now;
         } else if (hasPeer_ && samePeer(peer_, from)) {
             if (std::strcmp(buffer, "WELCOME") == 0) { state_ = State::Connected; lastPeerMs_ = now; handshakeStartedMs_ = 0; }
-            else if (std::strcmp(buffer, kHostBusy) == 0) { state_ = State::Error; hasPeer_ = false; remotePlayer_ = {}; pingMs_ = -1; handshakeStartedMs_ = 0; }
+            else if (std::strcmp(buffer, kHostBusy) == 0) { state_ = State::Error; hostBusy_ = true; hasPeer_ = false; remotePlayer_ = {}; pingMs_ = -1; handshakeStartedMs_ = 0; }
             else if (std::strcmp(buffer, "PING") == 0) {
                 lastPeerMs_ = now; sendTo("PONG", peer_);
             } else if (std::strcmp(buffer, "PONG") == 0) {
@@ -174,7 +174,7 @@ void LanNetwork::poll() {
 void LanNetwork::stop() noexcept {
     if (socket_ != INVALID_SOCKET) { closesocket(socket_); socket_ = INVALID_SOCKET; }
     if (winsockStarted_) { WSACleanup(); winsockStarted_ = false; }
-    isHost_ = false; hasPeer_ = false; peer_ = {}; broadcasts_.clear(); remotePlayer_ = {}; nextSequence_ = 1; lastRemoteStateMs_ = 0;
+    isHost_ = false; hasPeer_ = false; hostBusy_ = false; peer_ = {}; broadcasts_.clear(); remotePlayer_ = {}; nextSequence_ = 1; lastRemoteStateMs_ = 0;
     pingMs_ = -1; lastHelloMs_ = lastPingMs_ = lastPeerMs_ = 0; lastDiscoveryMs_ = discoveryStartedMs_ = handshakeStartedMs_ = 0; state_ = State::Offline;
 }
 const char* LanNetwork::stateText() const noexcept {
@@ -183,7 +183,7 @@ const char* LanNetwork::stateText() const noexcept {
         case State::Searching: return "Searching local network";
         case State::Waiting: return "Found host - connecting";
         case State::Connected: return "Connected";
-        case State::Error: return "Host busy / not found";
+        case State::Error: return hostBusy_ ? "Host busy - one player connected" : "Host not found / connection failed";
         default: return "Offline";
     }
 }
