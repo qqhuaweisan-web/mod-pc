@@ -64,6 +64,21 @@ int main() {
         return 4;
     }
 
+    bool hostPingMeasured = false, clientPingMeasured = false;
+    for (int i=0; i<200; ++i) {
+        host.poll();
+        client.poll();
+        hostPingMeasured = host.pingMs() >= 0;
+        clientPingMeasured = client.pingMs() >= 0;
+        if (hostPingMeasured && clientPingMeasured) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    if (!hostPingMeasured || !clientPingMeasured) {
+        client.stop(); host.stop();
+        std::cerr << "FAIL: round-trip ping was not measured by both peers\\n";
+        return 5;
+    }
+
     LanNetwork extraClient;
     if (!extraClient.discoverHost(27890)) {
         client.stop(); host.stop();
