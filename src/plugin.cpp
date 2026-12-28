@@ -8,6 +8,7 @@
 
 namespace {
 LanNetwork g_network;
+LanNetwork::State g_lastReportedState=LanNetwork::State::Offline;
 std::atomic_bool g_open{false};
 std::atomic_int g_selected{0}, g_action{-1};
 Ped g_remotePed{};
@@ -126,6 +127,15 @@ bool supportedViceHookVersion(){
  logLine("ViceMP-LAN: ViceHook version check passed (0.12.0+).");
  return true;
 }
+void reportNetworkState(){
+ const auto current=g_network.state();
+ if(current==g_lastReportedState)return;
+ if(current==LanNetwork::State::Connected)showNotification("ViceMP-LAN: LAN peer connected");
+ else if(current==LanNetwork::State::Error)showNotification("ViceMP-LAN: host busy or not found");
+ else if(g_lastReportedState==LanNetwork::State::Connected && current==LanNetwork::State::Hosting)showNotification("ViceMP-LAN: peer disconnected");
+ else if(g_lastReportedState==LanNetwork::State::Connected && current==LanNetwork::State::Waiting)showNotification("ViceMP-LAN: connection lost; reconnecting");
+ g_lastReportedState=current;
+}
 void scriptMain(){
  if(!supportedViceHookVersion()){
   for(;;) WAIT(1000);
@@ -137,6 +147,7 @@ void scriptMain(){
   if(g_open.load()){blockGameKey(VK_F6);blockGameKey(VK_UP);blockGameKey(VK_DOWN);blockGameKey(VK_RETURN);blockGameKey(VK_BACK);blockGameKey(VK_ESCAPE);drawMenu();}
   const int a=g_action.exchange(-1);if(a>=0)runAction(a);
   g_network.poll();
+  reportNetworkState();
   syncPlayers();
   WAIT(0);
  }
