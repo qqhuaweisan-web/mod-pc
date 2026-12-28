@@ -7,7 +7,8 @@ Experimental two-player LAN synchronization prototype for the offline ViceHook e
 - x64 ASI built against the official ViceHook plugin SDK.
 - F6 overlay menu with connection state, round-trip ping and remote-player status; use Up/Down, Enter and Backspace/Esc.
 - Automatic IPv4 LAN discovery on UDP port 27890, broadcasting to active network-interface subnets plus the limited broadcast address.
-- Host/client HELLO/WELCOME handshake, heartbeat and timeout handling.
+- Host/client HELLO/WELCOME handshake, symmetric heartbeat pings, round-trip latency on both clients, handshake timeout and stale-peer cleanup.
+- The host explicitly rejects a second client while its one-player slot is occupied.
 - Each connected client sends its local player position and heading at approximately 20 updates per second.
 - The other client receives validated, sequenced player-state packets.
 - A remote ped is spawned and its position/heading are smoothed toward the latest received state.
