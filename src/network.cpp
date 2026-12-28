@@ -15,6 +15,7 @@ constexpr unsigned short kDefaultPort = 27890;
 constexpr unsigned long long kHeartbeatMs = 750, kTimeoutMs = 5000, kDiscoveryIntervalMs = 1000, kDiscoveryTimeoutMs = 15000, kHandshakeTimeoutMs = 10000;
 constexpr char kDiscover[] = "VICEMP_DISCOVER_V1";
 constexpr char kHostResponse[] = "VICEMP_HOST_V1";
+constexpr char kHostBusy[] = "VICEMP_BUSY_V1";
 #pragma pack(push, 1)
 struct PlayerPacket { char magic[4]; std::uint32_t sequence; float x, y, z, heading; };
 #pragma pack(pop)
@@ -130,8 +131,12 @@ void LanNetwork::poll() {
         buffer[received] = '\0';
         if (isHost_) {
             if (std::strcmp(buffer, kDiscover) == 0) sendTo(kHostResponse, from);
-            else if (std::strcmp(buffer, "HELLO") == 0 && (!hasPeer_ || samePeer(peer_, from))) {
-                peer_ = from; hasPeer_ = true; lastPeerMs_ = now; state_ = State::Connected; sendTo("WELCOME", peer_);
+            else if (std::strcmp(buffer, "HELLO") == 0) {
+                if (!hasPeer_ || samePeer(peer_, from)) {
+                    peer_ = from; hasPeer_ = true; lastPeerMs_ = now; state_ = State::Connected; sendTo("WELCOME", peer_);
+                } else {
+                    sendTo(kHostBusy, from);
+                }
             } else if (std::strcmp(buffer, "PING") == 0 && hasPeer_ && samePeer(peer_, from)) {
                 lastPeerMs_ = now; sendTo("PONG", peer_); state_ = State::Connected;
             }
@@ -139,6 +144,7 @@ void LanNetwork::poll() {
             peer_ = from; hasPeer_ = true; state_ = State::Waiting; lastHelloMs_ = 0; handshakeStartedMs_ = now; sendTo("HELLO", peer_); lastHelloMs_ = now;
         } else if (hasPeer_ && samePeer(peer_, from)) {
             if (std::strcmp(buffer, "WELCOME") == 0) { state_ = State::Connected; lastPeerMs_ = now; handshakeStartedMs_ = 0; }
+            else if (std::strcmp(buffer, kHostBusy) == 0) { state_ = State::Error; hasPeer_ = false; remotePlayer_ = {}; pingMs_ = -1; handshakeStartedMs_ = 0; }
             else if (std::strcmp(buffer, "PONG") == 0) {
                 lastPeerMs_ = now; if (lastPingMs_ != 0) pingMs_ = static_cast<long>(now - lastPingMs_); state_ = State::Connected;
             }
@@ -169,7 +175,7 @@ const char* LanNetwork::stateText() const noexcept {
         case State::Searching: return "Searching local network";
         case State::Waiting: return "Found host - connecting";
         case State::Connected: return "Connected";
-        case State::Error: return "Network error / host not found";
+        case State::Error: return "Host busy / not found";
         default: return "Offline";
     }
 }
