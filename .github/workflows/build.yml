@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: 0x000NULL/vicehook-plugin-template
-          ref: 47eb5ee3c5ec82985fdaff85519fd1f9568892fb
+          ref: ec8c68e1030fe4762eaac2f03f5ee9e2466e411e
           path: vendor/vicehook-template
       - name: Configure x64
         run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DVICEHOOK_SDK="${{ github.workspace }}/vendor/vicehook-template/SDK" -DVICEHOOK_SIM=ON
@@ -45,7 +45,7 @@ jobs:
 
             Included: F6 menu, automatic LAN discovery, UDP handshake and heartbeat, sequenced player position/heading packets, remote ped proxy with smoothed position updates.
 
-            Not included: player animation/action replication, vehicle synchronization, shared missions, or native save synchronization. The simulator verifies build loading and the F6 menu only; two-PC in-game testing is still required.
+            Not included: player animation/action replication, vehicle synchronization, shared missions, or native save synchronization. The simulator verifies build loading, F6 menu behavior, and the LAN packet loopback test; two-PC in-game testing is still required.
 
             ViceHook is for offline story mode only. No anti-cheat bypass or protected online use.
           files: build/Release/ViceMP-LAN.asi
