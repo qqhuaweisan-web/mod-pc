@@ -114,17 +114,17 @@ bool supportedViceHookVersion(){
  using GetHookVersionFn=unsigned int(*)();
  auto getVersion=hookModule?reinterpret_cast<GetHookVersionFn>(GetProcAddress(hookModule,"getHookVersion")):nullptr;
  if(!getVersion){
-  logLine("ViceMP-LAN: cannot verify ViceHook version; this build requires ViceHook 0.12.0 or newer.");
-  showNotification("ViceMP-LAN: update ViceHook to 0.12.0 or newer");
+  logLine("ViceMP-LAN: cannot verify ViceHook version; this build requires ViceHook 0.21.0 or newer.");
+  showNotification("ViceMP-LAN: update ViceHook to 0.21.0 or newer");
   return false;
  }
  const unsigned int version=getVersion();
- if(version<0x000C00u){
-  logLine("ViceMP-LAN: unsupported ViceHook version; requires 0.12.0 or newer.");
-  showNotification("ViceMP-LAN: update ViceHook to 0.12.0 or newer");
+ if(version<0x001500u){
+  logLine("ViceMP-LAN: unsupported ViceHook version; requires 0.21.0 or newer.");
+  showNotification("ViceMP-LAN: update ViceHook to 0.21.0 or newer");
   return false;
  }
- logLine("ViceMP-LAN: ViceHook version check passed (0.12.0+).");
+ logLine("ViceMP-LAN: ViceHook version check passed (0.21.0+).");
  return true;
 }
 void reportNetworkState(){
