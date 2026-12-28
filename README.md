@@ -16,7 +16,7 @@ Experimental two-player LAN synchronization prototype for the offline ViceHook e
 
 ## LAN setup
 
-1. Install the official ViceHook 0.37.0 build on both computers (minimum supported: 0.12.0). Use the same ViceHook version and the same ViceMP-LAN release on both PCs, in the launcher-specific mods folder; avoid leaving two competing `ViceHook.dll` copies. ViceHook 0.10.1 is rejected by the plugin. Run in offline story mode only.
+1. Install the official ViceHook 0.37.0 build on both computers (minimum supported: 0.21.0). Use the same ViceHook version and the same ViceMP-LAN release on both PCs, in the launcher-specific mods folder; avoid leaving two competing `ViceHook.dll` copies. ViceHook 0.10.1 is rejected by the plugin. Run in offline story mode only.
 2. Copy both `ViceMP-LAN.asi` and `ViceMP-LAN.manifest.ini` into the launcher's `mods` folder, next to `ViceHook.dll`. For VODKA, this is normally `mods` beside `vodka.exe` or `%LOCALAPPDATA%\VODKA\mods`. If VISE is involved, keep only one copy of the plugin and check `ViceHook.log` to confirm it loaded.
 3. On the host, open F6 and choose **Start LAN host**.
 4. On the joining computer, open F6 and choose **Find LAN game automatically**.
