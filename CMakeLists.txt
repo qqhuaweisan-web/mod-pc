@@ -17,7 +17,7 @@ if(NOT EXISTS "${VICEHOOK_SDK}/inc/main.h" OR NOT EXISTS "${VICEHOOK_SDK}/lib/Vi
   message(FATAL_ERROR "ViceHook SDK not found. Set VICEHOOK_SDK to the SDK folder from the official ViceHook plugin template.")
 endif()
 
-add_library(ViceMP-LAN SHARED src/plugin.cpp src/network.cpp)
+add_library(ViceMP-LAN SHARED src/plugin.cpp src/network.cpp src/save_discovery.cpp)
 set_target_properties(ViceMP-LAN PROPERTIES PREFIX "" SUFFIX ".asi" OUTPUT_NAME "ViceMP-LAN")
 target_include_directories(ViceMP-LAN PRIVATE "${VICEHOOK_SDK}/inc" include)
 target_link_libraries(ViceMP-LAN PRIVATE "${VICEHOOK_SDK}/lib/ViceHook.lib" ws2_32)
