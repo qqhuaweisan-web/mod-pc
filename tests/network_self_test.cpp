@@ -71,7 +71,7 @@ int main() {
     SOCKET rogue=::socket(AF_INET,SOCK_DGRAM,IPPROTO_UDP);
     if(rogue==INVALID_SOCKET){
         client.stop(); host.stop();
-        std::cerr << "FAIL: could not create spoof-test socket\\n";
+        std::cerr << "FAIL: could not create spoof-test socket\n";
         return 5;
     }
     sockaddr_in hostAddress{};
@@ -84,7 +84,7 @@ int main() {
     closesocket(rogue);
     if(spoofSent!=static_cast<int>(sizeof(spoof))){
         client.stop(); host.stop();
-        std::cerr << "FAIL: could not send spoof-test datagram\\n";
+        std::cerr << "FAIL: could not send spoof-test datagram\n";
         return 6;
     }
     host.poll();
@@ -92,7 +92,7 @@ int main() {
     if(!host.getRemotePlayerState(afterSpoof) || !floatClose(afterSpoof.x,clientState.x) ||
        !floatClose(afterSpoof.y,clientState.y) || !floatClose(afterSpoof.z,clientState.z)){
         client.stop(); host.stop();
-        std::cerr << "FAIL: host accepted a player-state packet from an unpaired endpoint\\n";
+        std::cerr << "FAIL: host accepted a player-state packet from an unpaired endpoint\n";
         return 7;
     }
 
@@ -108,14 +108,14 @@ int main() {
     if (!hostPingMeasured || !clientPingMeasured) {
         client.stop(); host.stop();
         std::cerr << "FAIL: round-trip ping was not measured by both peers\n";
-        return 5;
+        return 8;
     }
 
     LanNetwork extraClient;
     if (!extraClient.discoverHost(27890)) {
         client.stop(); host.stop();
         std::cerr << "FAIL: second client could not start LAN discovery\n";
-        return 6;
+        return 9;
     }
     bool busyRejected = false;
     for (int i=0; i<300; ++i) {
@@ -132,13 +132,13 @@ int main() {
     if (!busyRejected) {
         client.stop(); host.stop();
         std::cerr << "FAIL: host did not reject a second LAN client\n";
-        return 7;
+        return 10;
     }
 
     if (host.state()!=LanNetwork::State::Connected || client.state()!=LanNetwork::State::Connected) {
         client.stop(); host.stop();
         std::cerr << "FAIL: rejecting the second client disturbed the active LAN session\n";
-        return 8;
+        return 11;
     }
 
     client.stop();
@@ -155,12 +155,12 @@ int main() {
     host.stop();
     if (!disconnectCleanedUp) {
         std::cerr << "FAIL: host did not expire disconnected peer and clear remote state\n";
-        return 9;
+        return 12;
     }
     LanNetwork noHost;
     if (!noHost.joinHost("127.0.0.1", 1)) {
         std::cerr << "FAIL: could not start no-host timeout test\n";
-        return 10;
+        return 13;
     }
     bool handshakeTimedOut = false;
     for (int i=0; i<1100; ++i) {
@@ -174,7 +174,7 @@ int main() {
     noHost.stop();
     if (!handshakeTimedOut) {
         std::cerr << "FAIL: unanswered HELLO handshake did not time out\n";
-        return 11;
+        return 14;
     }
     std::cout << "PASS: LAN discovery, handshake, bidirectional state, busy-host rejection, disconnect cleanup and handshake timeout\n";
     return 0;
