@@ -103,6 +103,12 @@ int main() {
         return 7;
     }
 
+    if (host.state()!=LanNetwork::State::Connected || client.state()!=LanNetwork::State::Connected) {
+        client.stop(); host.stop();
+        std::cerr << "FAIL: rejecting the second client disturbed the active LAN session\n";
+        return 8;
+    }
+
     client.stop();
     bool disconnectCleanedUp = false;
     for (int i=0; i<650; ++i) {
