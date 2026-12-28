@@ -4,43 +4,32 @@ Two-player LAN connection prototype for the offline ViceHook environment. This i
 
 ## Current prototype
 
-- Performs a bounded, read-only discovery scan at startup in common Windows profile locations (`USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `PROGRAMDATA`) for likely GTA / Rockstar / VODKa save-file candidates. It reports only the candidate count; it does not read or modify candidate contents.
-
 - Built as a x64 ASI against the official ViceHook plugin SDK.
-- F6 opens the plugin's own on-screen overlay menu (ViceHook 0.10.1-compatible); use Up/Down, Enter and Backspace/Esc.
-- Menu actions: start a LAN host, join the configured host, disconnect. The overlay displays these actions directly; it does not depend on the newer ViceMenu page API.
-- UDP handshake on port 27890: HELLO / WELCOME and heartbeat PING / PONG.
-- One host and one client are supported.
-- The client measures round-trip time (RTT) internally; player/entity synchronization is not implemented yet.
+- F6 opens the plugin's on-screen overlay menu; use Up/Down, Enter and Backspace/Esc.
+- **Find LAN game automatically** sends UDP broadcast discovery packets on port 27890. A ViceMP-LAN host on the same local network replies, and the client automatically performs the HELLO/WELCOME handshake.
+- **Start LAN host** listens on UDP port 27890 and answers LAN discovery requests.
+- Host/client heartbeat uses PING/PONG with timeout handling.
+- One host and one client are supported. The menu displays the current network state.
 
-## Build
+## LAN setup
 
-GitHub Actions checks out the official ViceHook plugin template at a pinned commit and uses its SDK and simulator. The SDK is not copied into this repository.
+1. Install the same supported ViceHook build and this ASI on both computers, in offline story mode only.
+2. On the host, open F6 and choose **Start LAN host**.
+3. On the joining computer, open F6 and choose **Find LAN game automatically**. No IP address or INI editing is required.
+4. Allow the game/mod through Windows Defender Firewall on the **Private** network. The host must be able to receive UDP on port 27890.
+5. Both computers must be on the same LAN/subnet. Router features such as AP/client isolation must be disabled.
 
-## Configure the client
+The discovery uses IPv4 broadcast. Some routers or managed networks block broadcast traffic; in that case automatic discovery will not find the host even when both PCs have internet access.
 
-Place a file named ViceMP-LAN.ini next to ViceMP-LAN.asi:
+## Important limitations
 
-    HostAddress=192.168.1.100
-
-Replace the example address with the host computer's local IPv4 address. The host uses UDP port 27890. Both computers must be on the same trusted local network and allow the game/mod through the local firewall.
-
-## Test sequence
-
-1. Install the same supported ViceHook build on both computers, in offline story mode only.
-2. On the host, open ViceMP-LAN with F6 and choose Start LAN host.
-3. On the client, set HostAddress in the INI file, open F6, and choose Join configured host.
-4. Check ViceHook notifications and the plugin log for connection state.
-
-## Safety and compatibility boundaries
-
-- ViceHook's documented support is offline story mode. This project does not bypass anti-cheat, connect to protected online services, or modify official multiplayer.
-- A successful UDP handshake only proves the two PCs can exchange packets. It does not prove that the game can spawn or synchronize remote player entities.
-- Character, vehicle, animation, mission, inventory, and world synchronization are future work and require verified supported game APIs and a confirmed save-file format.
-- Save discovery is not save parsing: the current scanner only finds likely file candidates by path/name/extension. It does not yet identify owners, decode mission flags, load two profiles, merge world state, or write saves. Do not treat the candidate count as proof that all saves were found.
-- The current menu shows connection actions; it does not yet display a live player list or ping value.
+- A successful UDP handshake proves only that the two PCs can exchange packets. It does not prove that the game can spawn or synchronize remote player entities.
+- Character, vehicle, animation, mission, inventory, and world synchronization are not implemented.
+- Native GTA save parsing, saving to a server, and restoring saves are not implemented.
+- ViceHook's documented support is offline story mode only. This project does not bypass anti-cheat, connect to protected online services, or modify official multiplayer.
 
 ## Troubleshooting
 
-- If the client cannot connect, check the host's LAN IPv4 address and allow inbound UDP 27890 on the trusted private network.
+- If the host is not found, verify Windows Firewall allows inbound UDP 27890 on the host's Private network profile.
+- Confirm both PCs are on the same local subnet and that the router does not isolate wired clients.
 - Check ViceMP-LAN.log / ViceHook.log and the GitHub Actions run.
