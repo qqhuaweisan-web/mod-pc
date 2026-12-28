@@ -32,7 +32,7 @@ jobs:
       - name: Test safe refusal when ViceHook version cannot be verified
         shell: pwsh
         run: |
-          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --without getHookVersion --expect 'log: ViceMP-LAN: cannot verify ViceHook version' --expect 'toast: ViceMP-LAN: update ViceHook to 0.12.0 or newer'
+          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --without getHookVersion --expect 'log: ViceMP-LAN: cannot verify ViceHook version' --expect 'toast: ViceMP-LAN: update ViceHook to 0.21.0 or newer'
       - name: Upload ASI artifact
         uses: actions/upload-artifact@v4
         with:
@@ -49,7 +49,7 @@ jobs:
           body: |
             Experimental LAN player position replication prototype.
 
-            Included: F6 menu with round-trip ping and connection notifications, subnet-aware automatic LAN discovery, symmetric UDP heartbeat, handshake/disconnect timeouts, single-peer admission with busy rejection, sequenced player position/heading packets, smoothed remote ped proxy, and a ViceHook 0.12.0+ runtime version guard. The release includes the matching minimum-version manifest.
+            Included: F6 menu with round-trip ping and connection notifications, subnet-aware automatic LAN discovery, symmetric UDP heartbeat, handshake/disconnect timeouts, single-peer admission with busy rejection, sequenced player position/heading packets, smoothed remote ped proxy, and a ViceHook 0.21.0+ runtime version guard. The release includes the matching minimum-version manifest.
 
             Not included: player animation/action replication, vehicle synchronization, shared missions, or native save synchronization. CI verifies the ASI build, repeated LAN discovery/state/heartbeat/busy/disconnect/timeout integration tests, F6 menu, and safe refusal when the ViceHook version cannot be verified; two-PC in-game testing is still required.
 
