@@ -1,0 +1,21 @@
+name: Build ViceMP-LAN starter
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure x64
+        run: cmake -S . -B build -A x64
+      - name: Build ASI
+        run: cmake --build build --config Release
+      - name: Upload ASI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ViceMP-LAN-starter-x64
+          path: build/Release/ViceMP-LAN.asi
+          if-no-files-found: error
