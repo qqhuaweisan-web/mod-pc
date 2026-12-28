@@ -60,7 +60,7 @@ int main() {
 
     if (!clientToHost || !hostToClient) {
         client.stop(); host.stop();
-        std::cerr << "FAIL: player-state packet exchange did not work in both directions\\n";
+        std::cerr << "FAIL: player-state packet exchange did not work in both directions\n";
         return 4;
     }
 
@@ -102,7 +102,7 @@ int main() {
     host.stop();
     if (!disconnectCleanedUp) {
         std::cerr << "FAIL: host did not expire disconnected peer and clear remote state\\n";
-        return 5;
+        return 7;
     }
     LanNetwork noHost;
     if (!noHost.joinHost("127.0.0.1", 1)) {
