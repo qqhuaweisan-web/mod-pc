@@ -4,7 +4,7 @@
 #include <iostream>
 #include <thread>
 
-static bool near(float a, float b) { return std::fabs(a-b) < 0.01f; }
+static bool floatClose(float a, float b) { return std::fabs(a-b) < 0.01f; }
 
 int main() {
     LanNetwork host;
@@ -51,9 +51,9 @@ int main() {
         client.poll();
         LanPlayerState got{};
         if (host.getRemotePlayerState(got))
-            clientToHost=near(got.x,clientState.x)&&near(got.y,clientState.y)&&near(got.heading,clientState.heading);
+            clientToHost=floatClose(got.x,clientState.x)&&floatClose(got.y,clientState.y)&&floatClose(got.heading,clientState.heading);
         if (client.getRemotePlayerState(got))
-            hostToClient=near(got.x,hostState.x)&&near(got.y,hostState.y)&&near(got.heading,hostState.heading);
+            hostToClient=floatClose(got.x,hostState.x)&&floatClose(got.y,hostState.y)&&floatClose(got.heading,hostState.heading);
         if (clientToHost && hostToClient) break;
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
