@@ -87,6 +87,7 @@ int main() {
         std::cerr << "FAIL: could not send spoof-test datagram\n";
         return 6;
     }
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
     host.poll();
     LanPlayerState afterSpoof{};
     if(!host.getRemotePlayerState(afterSpoof) || !floatClose(afterSpoof.x,clientState.x) ||
