@@ -139,13 +139,17 @@ void LanNetwork::poll() {
                 }
             } else if (std::strcmp(buffer, "PING") == 0 && hasPeer_ && samePeer(peer_, from)) {
                 lastPeerMs_ = now; sendTo("PONG", peer_); state_ = State::Connected;
+            } else if (std::strcmp(buffer, "PONG") == 0 && hasPeer_ && samePeer(peer_, from)) {
+                lastPeerMs_ = now; if (lastPingMs_ != 0) pingMs_ = static_cast<long>(now - lastPingMs_);
             }
         } else if (state_ == State::Searching && std::strcmp(buffer, kHostResponse) == 0) {
             peer_ = from; hasPeer_ = true; state_ = State::Waiting; lastHelloMs_ = 0; handshakeStartedMs_ = now; sendTo("HELLO", peer_); lastHelloMs_ = now;
         } else if (hasPeer_ && samePeer(peer_, from)) {
             if (std::strcmp(buffer, "WELCOME") == 0) { state_ = State::Connected; lastPeerMs_ = now; handshakeStartedMs_ = 0; }
             else if (std::strcmp(buffer, kHostBusy) == 0) { state_ = State::Error; hasPeer_ = false; remotePlayer_ = {}; pingMs_ = -1; handshakeStartedMs_ = 0; }
-            else if (std::strcmp(buffer, "PONG") == 0) {
+            else if (std::strcmp(buffer, "PING") == 0) {
+                lastPeerMs_ = now; sendTo("PONG", peer_);
+            } else if (std::strcmp(buffer, "PONG") == 0) {
                 lastPeerMs_ = now; if (lastPingMs_ != 0) pingMs_ = static_cast<long>(now - lastPingMs_); state_ = State::Connected;
             }
         }
@@ -159,6 +163,10 @@ void LanNetwork::poll() {
         if (state_ == State::Waiting && now - handshakeStartedMs_ > kHandshakeTimeoutMs) { state_ = State::Error; hasPeer_ = false; remotePlayer_ = {}; pingMs_ = -1; }
         else if (state_ == State::Waiting && now - lastHelloMs_ >= 1000) { sendTo("HELLO", peer_); lastHelloMs_ = now; }
         else if (state_ == State::Connected && now - lastPingMs_ >= kHeartbeatMs) { sendTo("PING", peer_); lastPingMs_ = now; }
+    }
+    if (isHost_ && hasPeer_ && state_ == State::Connected && now - lastPingMs_ >= kHeartbeatMs) {
+        sendTo("PING", peer_);
+        lastPingMs_ = now;
     }
     if (isHost_ && hasPeer_ && now - lastPeerMs_ > kTimeoutMs) { hasPeer_ = false; remotePlayer_ = {}; state_ = State::Hosting; pingMs_ = -1; }
     if (!isHost_ && state_ == State::Connected && now - lastPeerMs_ > kTimeoutMs) { state_ = State::Waiting; remotePlayer_ = {}; pingMs_ = -1; lastHelloMs_ = 0; handshakeStartedMs_ = now; }
