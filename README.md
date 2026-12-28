@@ -15,7 +15,7 @@ Experimental two-player LAN synchronization prototype for the offline ViceHook e
 
 ## LAN setup
 
-1. Install the same supported ViceHook build and this ASI on both computers, in offline story mode only.
+1. Install ViceHook 0.12.0 or newer on both computers. This build uses the ViceHook 0.37.0 SDK; ViceHook 0.10.1 is too old and is not a supported target. Use the same ViceHook version on both computers, in offline story mode only.
 2. On the host, open F6 and choose **Start LAN host**.
 3. On the joining computer, open F6 and choose **Find LAN game automatically**.
 4. Allow the game/mod through Windows Defender Firewall on the **Private** network. The host must receive UDP port 27890.
@@ -28,7 +28,7 @@ The discovery uses IPv4 broadcast. Some routers or managed networks block broadc
 - The remote character is currently a visual ped proxy driven by position and heading packets. It is not a fully network-owned player entity.
 - Player animation, actions, combat state, health, inventory, weapons, vehicle occupancy, vehicle physics, world entities, mission logic, and shared mission progression are not synchronized.
 - Native GTA save parsing, saving to a server, and restoring saves through the game's own save/load flow are not implemented. The current save scanner is read-only and only reports possible file candidates.
-- The simulator test verifies build loading and the F6 overlay, not two-PC gameplay. Actual in-game LAN testing is still required.
+- The CI simulator verifies ASI loading and the F6 overlay; a separate loopback integration test verifies UDP discovery/handshake and bidirectional player-state packets. Neither test substitutes for a real two-PC GTA session. Actual in-game LAN testing is still required.
 - ViceHook's documented support is offline story mode only. This project does not bypass anti-cheat, connect to protected online services, or modify official multiplayer.
 
 ## Troubleshooting
