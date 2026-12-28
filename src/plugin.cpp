@@ -1,5 +1,6 @@
 #include "natives.h"
 #include "network.hpp"
+#include "save_discovery.hpp"
 #include <Windows.h>
 #include <atomic>
 #include <fstream>
@@ -7,6 +8,7 @@
 namespace {
 HMODULE g_module=nullptr;
 LanNetwork g_network;
+SaveScanResult g_saveScan;
 std::atomic_bool g_open{false};
 std::atomic_int g_selected{0}, g_action{-1};
 std::string g_host="127.0.0.1";
@@ -37,7 +39,11 @@ void runAction(int a){
  else if(a==2){g_network.stop();showNotification("ViceMP-LAN: disconnected");}
 }
 void scriptMain(){
- loadConfig();showNotification("ViceMP-LAN ready. Press F6 to open menu.");logLine("ViceMP-LAN: using ViceHook overlay menu on F6.");
+ loadConfig();
+ g_saveScan = discoverSaveFiles();
+ showNotification(("ViceMP-LAN: found " + std::to_string(g_saveScan.candidates.size()) + " possible save files (read-only scan).").c_str());
+ logLine("ViceMP-LAN: read-only save discovery completed; file formats are not parsed and no save data was changed.");
+ logLine("ViceMP-LAN: using ViceHook overlay menu on F6.");
  for(;;){
   if(g_open.load()){blockGameKey(VK_F6);blockGameKey(VK_UP);blockGameKey(VK_DOWN);blockGameKey(VK_RETURN);blockGameKey(VK_BACK);blockGameKey(VK_ESCAPE);drawMenu();}
   int a=g_action.exchange(-1);if(a>=0)runAction(a);
