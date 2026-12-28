@@ -1,6 +1,5 @@
 #include "natives.h"
 #include "network.hpp"
-#include "save_discovery.hpp"
 #include <Windows.h>
 #include <atomic>
 #include <chrono>
@@ -9,7 +8,6 @@
 
 namespace {
 LanNetwork g_network;
-SaveScanResult g_saveScan;
 std::atomic_bool g_open{false};
 std::atomic_int g_selected{0}, g_action{-1};
 Ped g_remotePed{};
@@ -108,9 +106,7 @@ void syncPlayers(){
  ENTITY::SET_ENTITY_HEADING(g_remotePed,g_remoteDrawHeading);
 }
 void scriptMain(){
- g_saveScan = discoverSaveFiles();
- showNotification(("ViceMP-LAN: found " + std::to_string(g_saveScan.candidates.size()) + " possible save files (read-only scan).").c_str());
- logLine("ViceMP-LAN: read-only save discovery completed; file formats are not parsed and no save data was changed.");
+ logLine("ViceMP-LAN: native save integration is not implemented; no save files were scanned or modified.");
  logLine("ViceMP-LAN: automatic UDP broadcast discovery enabled on port 27890.");
  logLine("ViceMP-LAN: experimental remote ped position replication enabled; missions, vehicles and save sync are not implemented.");
  for(;;){
