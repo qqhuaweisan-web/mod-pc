@@ -64,6 +64,30 @@ int main() {
         return 4;
     }
 
+    LanNetwork extraClient;
+    if (!extraClient.discoverHost(27890)) {
+        client.stop(); host.stop();
+        std::cerr << "FAIL: second client could not start LAN discovery\\n";
+        return 5;
+    }
+    bool busyRejected = false;
+    for (int i=0; i<300; ++i) {
+        host.poll();
+        client.poll();
+        extraClient.poll();
+        if (extraClient.state()==LanNetwork::State::Error) {
+            busyRejected = true;
+            break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    extraClient.stop();
+    if (!busyRejected) {
+        client.stop(); host.stop();
+        std::cerr << "FAIL: host did not reject a second LAN client\\n";
+        return 6;
+    }
+
     client.stop();
     bool disconnectCleanedUp = false;
     for (int i=0; i<650; ++i) {
@@ -83,7 +107,7 @@ int main() {
     LanNetwork noHost;
     if (!noHost.joinHost("127.0.0.1", 1)) {
         std::cerr << "FAIL: could not start no-host timeout test\\n";
-        return 6;
+        return 8;
     }
     bool handshakeTimedOut = false;
     for (int i=0; i<1100; ++i) {
@@ -97,8 +121,8 @@ int main() {
     noHost.stop();
     if (!handshakeTimedOut) {
         std::cerr << "FAIL: unanswered HELLO handshake did not time out\\n";
-        return 7;
+        return 9;
     }
-    std::cout << "PASS: LAN discovery, handshake, bidirectional state, disconnect cleanup and handshake timeout\\n";
+    std::cout << "PASS: LAN discovery, handshake, bidirectional state, busy-host rejection, disconnect cleanup and handshake timeout\\n";
     return 0;
 }
