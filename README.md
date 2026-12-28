@@ -7,8 +7,8 @@ Two-player LAN connection prototype for the offline ViceHook environment. This i
 - Performs a bounded, read-only discovery scan at startup in common Windows profile locations (`USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `PROGRAMDATA`) for likely GTA / Rockstar / VODKa save-file candidates. It reports only the candidate count; it does not read or modify candidate contents.
 
 - Built as a x64 ASI against the official ViceHook plugin SDK.
-- F6 requests the ViceMP-LAN page in ViceMenu. Use the menu's normal close control to leave it.
-- Menu actions: start a LAN host, join the configured host, disconnect.
+- F6 opens the plugin's own on-screen overlay menu (ViceHook 0.10.1-compatible); use Up/Down, Enter and Backspace/Esc.
+- Menu actions: start a LAN host, join the configured host, disconnect. The overlay displays these actions directly; it does not depend on the newer ViceMenu page API.
 - UDP handshake on port 27890: HELLO / WELCOME and heartbeat PING / PONG.
 - One host and one client are supported.
 - The client measures round-trip time (RTT) internally; player/entity synchronization is not implemented yet.
