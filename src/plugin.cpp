@@ -105,7 +105,28 @@ void syncPlayers(){
  ENTITY::SET_ENTITY_COORDS_NO_OFFSET(g_remotePed,g_remoteDrawPosition,FALSE,FALSE,FALSE,0.0f);
  ENTITY::SET_ENTITY_HEADING(g_remotePed,g_remoteDrawHeading);
 }
+bool supportedViceHookVersion(){
+ HMODULE hookModule=GetModuleHandleW(L"ViceHook.dll");
+ using GetHookVersionFn=unsigned int(*)();
+ auto getVersion=hookModule?reinterpret_cast<GetHookVersionFn>(GetProcAddress(hookModule,"getHookVersion")):nullptr;
+ if(!getVersion){
+  logLine("ViceMP-LAN: cannot verify ViceHook version; this build requires ViceHook 0.12.0 or newer.");
+  showNotification("ViceMP-LAN: update ViceHook to 0.12.0 or newer");
+  return false;
+ }
+ const unsigned int version=getVersion();
+ if(version<0x000C00u){
+  logLine("ViceMP-LAN: unsupported ViceHook version; requires 0.12.0 or newer.");
+  showNotification("ViceMP-LAN: update ViceHook to 0.12.0 or newer");
+  return false;
+ }
+ logLine("ViceMP-LAN: ViceHook version check passed (0.12.0+).");
+ return true;
+}
 void scriptMain(){
+ if(!supportedViceHookVersion()){
+  for(;;) WAIT(1000);
+ }
  logLine("ViceMP-LAN: native save integration is not implemented; no save files were scanned or modified.");
  logLine("ViceMP-LAN: automatic UDP broadcast discovery enabled on port 27890.");
  logLine("ViceMP-LAN: experimental remote ped position replication enabled; missions, vehicles and save sync are not implemented.");
