@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.24)
+project(ViceMP_LAN_Starter LANGUAGES CXX)
+
+if(NOT WIN32)
+  message(FATAL_ERROR "ViceHook ASI plugins are Windows-only.")
+endif()
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+  message(FATAL_ERROR "Build this plugin for x64.")
+endif()
+
+add_library(ViceMP-LAN SHARED src/plugin.cpp)
+target_compile_features(ViceMP-LAN PRIVATE cxx_std_17)
+target_compile_definitions(ViceMP-LAN PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+set_target_properties(ViceMP-LAN PROPERTIES PREFIX "" SUFFIX ".asi" OUTPUT_NAME "ViceMP-LAN")
+if(MSVC)
+  target_compile_options(ViceMP-LAN PRIVATE /W4 /permissive- /EHsc)
+endif()
