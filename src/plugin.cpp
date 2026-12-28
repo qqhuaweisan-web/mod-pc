@@ -8,19 +8,25 @@
 #include <string>
 
 namespace {
-HMODULE g_module=nullptr;
 LanNetwork g_network;
 SaveScanResult g_saveScan;
 std::atomic_bool g_open{false};
 std::atomic_int g_selected{0}, g_action{-1};
 Ped g_remotePed{};
 unsigned long long g_lastStateSendMs=0;
+unsigned long long g_lastSpawnAttemptMs=0;
+Vector3 g_remoteDrawPosition{};
+float g_remoteDrawHeading=0.0f;
+bool g_remotePositionInitialized=false;
 
 unsigned long long nowMs(){
  return static_cast<unsigned long long>(std::chrono::duration_cast<std::chrono::milliseconds>(
   std::chrono::steady_clock::now().time_since_epoch()).count());
 }
-
+float angleDelta(float from,float to){
+ float d=std::fmod(to-from+540.0f,360.0f)-180.0f;
+ return d;
+}
 void onKey(DWORD k,WORD,BYTE,BOOL,BOOL,BOOL wasDown,BOOL up){
  if(wasDown||up)return;
  if(k==VK_F6){g_open.store(!g_open.load());return;}
@@ -40,10 +46,15 @@ void drawMenu(){
  drawText(g_remotePed.valid()?"Remote player: visible":"Remote player: waiting for state",.05f,.492f,.014f,0xC8D0DDFF,0);
  drawText("UP/DOWN: select   ENTER: choose   BACKSPACE: close",.045f,.515f,.012f,0xC8D0DDFF,0);
 }
+void releaseRemotePed(){
+ if(g_remotePed.valid())SET_PED_AS_NO_LONGER_NEEDED(reinterpret_cast<Any>(&g_remotePed));
+ g_remotePed=Ped{};
+ g_remotePositionInitialized=false;
+}
 void runAction(int a){
  if(a==0){if(g_network.discoverHost())showNotification("ViceMP-LAN: searching local network...");else showNotification("ViceMP-LAN: LAN search could not start");}
  else if(a==1){if(g_network.startHost())showNotification("ViceMP-LAN: host started on UDP 27890");else showNotification("ViceMP-LAN: host start failed");}
- else if(a==2){g_network.stop();showNotification("ViceMP-LAN: disconnected");}
+ else if(a==2){g_network.stop();releaseRemotePed();showNotification("ViceMP-LAN: disconnected");}
 }
 void syncPlayers(){
  const auto now=nowMs();
@@ -59,31 +70,49 @@ void syncPlayers(){
   }
  }
  LanPlayerState remote{};
- if(g_network.getRemotePlayerState(remote)){
-  const Vector3 position{remote.x,remote.y,remote.z,0.0f};
-  if(!g_remotePed.valid()){
-   constexpr uint64_t kPlayerModel=0x6B13B6B43F959856ull;
-   constexpr float kDegreesToRadians=0.017453292519943295f;
-   (void)spawnPed(kPlayerModel,position,remote.heading*kDegreesToRadians,&g_remotePed);
-   if(g_remotePed.valid()){
-    entityOwnerSet(g_remotePed,"ViceMP-LAN-remote");
-    showNotification("ViceMP-LAN: remote player spawned");
-   }
-  }else{
-   ENTITY::SET_ENTITY_COORDS_NO_OFFSET(g_remotePed,position,FALSE,FALSE,FALSE,0.0f);
-   ENTITY::SET_ENTITY_HEADING(g_remotePed,remote.heading);
-  }
- }else if(g_remotePed.valid()){
-  ENTITY::SET_PED_AS_NO_LONGER_NEEDED(reinterpret_cast<Any>(&g_remotePed));
-  g_remotePed=Ped{};
+ if(!g_network.getRemotePlayerState(remote)){
+  if(g_remotePed.valid())releaseRemotePed();
+  return;
  }
+ const Vector3 target{remote.x,remote.y,remote.z,0.0f};
+ if(!g_remotePed.valid()){
+  if(now-g_lastSpawnAttemptMs<2000)return;
+  g_lastSpawnAttemptMs=now;
+  constexpr uint64_t kPlayerModel=0x6B13B6B43F959856ull;
+  constexpr float kDegreesToRadians=0.017453292519943295f;
+  if(spawnPed(kPlayerModel,target,remote.heading*kDegreesToRadians,&g_remotePed) && g_remotePed.valid()){
+   entityOwnerSet(g_remotePed,"ViceMP-LAN-remote");
+   TASK::CLEAR_PED_TASKS(g_remotePed,FALSE,FALSE);
+   PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS(g_remotePed,TRUE);
+   g_remoteDrawPosition=target;
+   g_remoteDrawHeading=remote.heading;
+   g_remotePositionInitialized=true;
+   showNotification("ViceMP-LAN: remote player spawned");
+  }
+  return;
+ }
+ if(!g_remotePositionInitialized){g_remoteDrawPosition=target;g_remoteDrawHeading=remote.heading;g_remotePositionInitialized=true;}
+ const float dx=target.x-g_remoteDrawPosition.x,dy=target.y-g_remoteDrawPosition.y,dz=target.z-g_remoteDrawPosition.z;
+ const float distanceSq=dx*dx+dy*dy+dz*dz;
+ if(distanceSq>400.0f){
+  g_remoteDrawPosition=target;
+  g_remoteDrawHeading=remote.heading;
+ }else{
+  constexpr float blend=0.35f;
+  g_remoteDrawPosition.x+=dx*blend;
+  g_remoteDrawPosition.y+=dy*blend;
+  g_remoteDrawPosition.z+=dz*blend;
+  g_remoteDrawHeading+=angleDelta(g_remoteDrawHeading,remote.heading)*blend;
+ }
+ ENTITY::SET_ENTITY_COORDS_NO_OFFSET(g_remotePed,g_remoteDrawPosition,FALSE,FALSE,FALSE,0.0f);
+ ENTITY::SET_ENTITY_HEADING(g_remotePed,g_remoteDrawHeading);
 }
 void scriptMain(){
  g_saveScan = discoverSaveFiles();
  showNotification(("ViceMP-LAN: found " + std::to_string(g_saveScan.candidates.size()) + " possible save files (read-only scan).").c_str());
  logLine("ViceMP-LAN: read-only save discovery completed; file formats are not parsed and no save data was changed.");
  logLine("ViceMP-LAN: automatic UDP broadcast discovery enabled on port 27890.");
- logLine("ViceMP-LAN: experimental player position replication enabled; missions, vehicles and save sync are not implemented.");
+ logLine("ViceMP-LAN: experimental remote ped position replication enabled; missions, vehicles and save sync are not implemented.");
  for(;;){
   if(g_open.load()){blockGameKey(VK_F6);blockGameKey(VK_UP);blockGameKey(VK_DOWN);blockGameKey(VK_RETURN);blockGameKey(VK_BACK);blockGameKey(VK_ESCAPE);drawMenu();}
   const int a=g_action.exchange(-1);if(a>=0)runAction(a);
@@ -94,7 +123,7 @@ void scriptMain(){
 }
 }
 BOOL APIENTRY DllMain(HMODULE m,DWORD r,LPVOID){
- if(r==DLL_PROCESS_ATTACH){g_module=m;DisableThreadLibraryCalls(m);scriptRegister(m,scriptMain);keyboardHandlerRegister(onKey);}
+ if(r==DLL_PROCESS_ATTACH){DisableThreadLibraryCalls(m);scriptRegister(m,scriptMain);keyboardHandlerRegister(onKey);}
  else if(r==DLL_PROCESS_DETACH){keyboardHandlerUnregister(onKey);g_network.stop();scriptUnregister(m);}
  return TRUE;
 }
