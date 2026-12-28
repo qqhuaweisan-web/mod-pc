@@ -221,6 +221,6 @@ int main() {
         std::cerr << "FAIL: unanswered HELLO handshake did not time out\n";
         return 19;
     }
-    std::cout << "PASS: LAN discovery, handshake, bidirectional state, busy-host rejection, disconnect cleanup and handshake timeout\n";
+    std::cout << "PASS: LAN discovery, handshake, bidirectional state, spoof rejection, busy-host rejection, disconnect cleanup, reconnect recovery and handshake timeout\n";
     return 0;
 }
