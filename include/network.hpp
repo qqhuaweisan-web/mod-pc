@@ -32,7 +32,7 @@ private:
     State state_ = State::Offline;
     long pingMs_ = -1;
     unsigned long long lastHelloMs_ = 0, lastPingMs_ = 0, lastPeerMs_ = 0;
-    unsigned long long lastDiscoveryMs_ = 0, discoveryStartedMs_ = 0;
+    unsigned long long lastDiscoveryMs_ = 0, discoveryStartedMs_ = 0, handshakeStartedMs_ = 0;
     LanPlayerState remotePlayer_{};
     std::uint32_t nextSequence_ = 1;
     unsigned long long lastRemoteStateMs_ = 0;
