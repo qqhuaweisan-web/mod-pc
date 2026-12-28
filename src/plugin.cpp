@@ -14,6 +14,28 @@ std::atomic_bool g_openMenu{false};
 std::string g_hostAddress = "127.0.0.1";
 constexpr unsigned short kPort = 27890;
 
+// Resolve optional menu exports at runtime. Older ViceHook builds do not export
+// menuPageAdd/menuItemAdd/menuPageOpen; importing them directly prevents the ASI
+// from loading before it can show a useful compatibility notification.
+using MenuPageAddFn = int (*)(HMODULE, const char*);
+using MenuItemAddFn = int (*)(int, const VhMenuItem*);
+using MenuPageOpenFn = void (*)(int);
+MenuPageAddFn pMenuPageAdd = nullptr;
+MenuItemAddFn pMenuItemAdd = nullptr;
+MenuPageOpenFn pMenuPageOpen = nullptr;
+
+void resolveOptionalMenuApi() {
+    HMODULE viceHook = nullptr;
+    if (!GetModuleHandleExW(
+            GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            reinterpret_cast<LPCWSTR>(&showNotification), &viceHook)) {
+        return;
+    }
+    pMenuPageAdd = reinterpret_cast<MenuPageAddFn>(GetProcAddress(viceHook, "menuPageAdd"));
+    pMenuItemAdd = reinterpret_cast<MenuItemAddFn>(GetProcAddress(viceHook, "menuItemAdd"));
+    pMenuPageOpen = reinterpret_cast<MenuPageOpenFn>(GetProcAddress(viceHook, "menuPageOpen"));
+}
+
 std::wstring modulePath() {
     wchar_t path[MAX_PATH]{};
     const DWORD n = GetModuleFileNameW(g_module, path, MAX_PATH);
@@ -53,12 +75,13 @@ void menuAction(int, int item, int, void*) {
 }
 
 void addAction(int page, const char* label) {
+    if (!pMenuItemAdd) return;
     VhMenuItem item{};
     item.size = static_cast<uint32_t>(sizeof(VhMenuItem));
     item.kind = VH_ITEM_ACTION;
     item.label = label;
     item.callback = menuAction;
-    menuItemAdd(page, &item);
+    pMenuItemAdd(page, &item);
 }
 
 void keyboardHandler(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDownBefore, BOOL isUpNow) {
@@ -67,19 +90,29 @@ void keyboardHandler(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDownBefore, BOOL
 
 void scriptMain() {
     loadConfig();
-    g_menuPage = menuPageAdd(g_module, "ViceMP-LAN");
-    if (g_menuPage > 0) {
-        addAction(g_menuPage, "Start LAN host");
-        addAction(g_menuPage, "Join configured host");
-        addAction(g_menuPage, "Disconnect");
+    resolveOptionalMenuApi();
+    if (pMenuPageAdd && pMenuItemAdd && pMenuPageOpen) {
+        g_menuPage = pMenuPageAdd(g_module, "ViceMP-LAN");
+        if (g_menuPage > 0) {
+            addAction(g_menuPage, "Start LAN host");
+            addAction(g_menuPage, "Join configured host");
+            addAction(g_menuPage, "Disconnect");
+        }
+    } else {
+        showNotification("ViceMP-LAN: this ViceHook version has no plugin menu API; update ViceHook to use F6 menu.");
+        logLine("ViceMP-LAN: optional menu exports are unavailable; plugin loaded without menu.");
     }
     keyboardHandlerRegister(keyboardHandler);
     logLine("ViceMP-LAN initialized: LAN handshake prototype; player synchronization is not implemented.");
     for (;;) {
         WAIT(0);
-        if (g_openMenu.exchange(false) && g_menuPage > 0) {
-            menuPageOpen(g_menuPage);
-            showNotification("ViceMP-LAN menu");
+        if (g_openMenu.exchange(false)) {
+            if (g_menuPage > 0 && pMenuPageOpen) {
+                pMenuPageOpen(g_menuPage);
+                showNotification("ViceMP-LAN menu");
+            } else {
+                showNotification("ViceMP-LAN loaded; update ViceHook for the F6 menu.");
+            }
         }
         g_network.poll();
     }
