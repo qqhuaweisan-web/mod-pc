@@ -20,13 +20,14 @@ public:
     bool getRemotePlayerState(LanPlayerState& state) const noexcept;
     State state() const noexcept { return state_; }
     long pingMs() const noexcept { return pingMs_; }
+    bool hostBusy() const noexcept { return hostBusy_; }
     const char* stateText() const noexcept;
 private:
     bool openSocket();
     void sendTo(const char* message, const sockaddr_in& destination);
     bool samePeer(const sockaddr_in& a, const sockaddr_in& b) const noexcept;
     SOCKET socket_ = INVALID_SOCKET;
-    bool winsockStarted_ = false, isHost_ = false, hasPeer_ = false;
+    bool winsockStarted_ = false, isHost_ = false, hasPeer_ = false, hostBusy_ = false;
     sockaddr_in peer_{};
     std::vector<sockaddr_in> broadcasts_;
     State state_ = State::Offline;
