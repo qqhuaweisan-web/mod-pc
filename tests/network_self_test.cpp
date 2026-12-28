@@ -153,15 +153,59 @@ int main() {
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    host.stop();
     if (!disconnectCleanedUp) {
+        host.stop();
         std::cerr << "FAIL: host did not expire disconnected peer and clear remote state\n";
         return 12;
+    }
+
+    LanNetwork reconnectClient;
+    if (!reconnectClient.discoverHost(27890)) {
+        host.stop();
+        std::cerr << "FAIL: reconnecting client could not start discovery\n";
+        return 15;
+    }
+    bool reconnected = false;
+    for (int i=0; i<300; ++i) {
+        host.poll();
+        reconnectClient.poll();
+        if (host.state()==LanNetwork::State::Connected &&
+            reconnectClient.state()==LanNetwork::State::Connected) {
+            reconnected = true;
+            break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    if (!reconnected) {
+        reconnectClient.stop(); host.stop();
+        std::cerr << "FAIL: host did not accept a new client after disconnect cleanup\n";
+        return 16;
+    }
+    LanPlayerState reconnectState{};
+    reconnectState.x=4.0f; reconnectState.y=5.0f; reconnectState.z=6.0f;
+    reconnectState.heading=45.0f; reconnectState.valid=true;
+    reconnectClient.sendPlayerState(reconnectState);
+    bool reconnectStateReceived=false;
+    for(int i=0;i<50;++i){
+        host.poll();
+        LanPlayerState got{};
+        if(host.getRemotePlayerState(got) && floatClose(got.x,reconnectState.x) &&
+           floatClose(got.y,reconnectState.y) && floatClose(got.z,reconnectState.z)){
+            reconnectStateReceived=true;
+            break;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    reconnectClient.stop();
+    host.stop();
+    if(!reconnectStateReceived){
+        std::cerr << "FAIL: player-state packets did not resume after reconnect\n";
+        return 17;
     }
     LanNetwork noHost;
     if (!noHost.joinHost("127.0.0.1", 1)) {
         std::cerr << "FAIL: could not start no-host timeout test\n";
-        return 13;
+        return 18;
     }
     bool handshakeTimedOut = false;
     for (int i=0; i<1100; ++i) {
@@ -175,7 +219,7 @@ int main() {
     noHost.stop();
     if (!handshakeTimedOut) {
         std::cerr << "FAIL: unanswered HELLO handshake did not time out\n";
-        return 14;
+        return 19;
     }
     std::cout << "PASS: LAN discovery, handshake, bidirectional state, busy-host rejection, disconnect cleanup and handshake timeout\n";
     return 0;
