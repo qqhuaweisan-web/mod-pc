@@ -49,9 +49,9 @@ jobs:
           body: |
             Experimental LAN player position replication prototype.
 
-            Included: F6 menu, subnet-aware automatic LAN discovery, UDP handshake/heartbeat and timeout cleanup, sequenced player position/heading packets, remote ped proxy with smoothed position updates, and a ViceHook 0.12.0+ runtime version guard.
+            Included: F6 menu with round-trip ping and connection notifications, subnet-aware automatic LAN discovery, symmetric UDP heartbeat, handshake/disconnect timeouts, single-peer admission with busy rejection, sequenced player position/heading packets, smoothed remote ped proxy, and a ViceHook 0.12.0+ runtime version guard. The release includes the matching minimum-version manifest.
 
-            Not included: player animation/action replication, vehicle synchronization, shared missions, or native save synchronization. CI verifies the ASI build, LAN discovery/packet exchange/disconnect timeout, F6 menu, and safe refusal when the ViceHook version cannot be verified; two-PC in-game testing is still required.
+            Not included: player animation/action replication, vehicle synchronization, shared missions, or native save synchronization. CI verifies the ASI build, repeated LAN discovery/state/heartbeat/busy/disconnect/timeout integration tests, F6 menu, and safe refusal when the ViceHook version cannot be verified; two-PC in-game testing is still required.
 
             ViceHook is for offline story mode only. No anti-cheat bypass or protected online use.
           files: |
