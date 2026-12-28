@@ -111,7 +111,9 @@ void scriptMain() {
                 pMenuPageOpen(g_menuPage);
                 showNotification("ViceMP-LAN menu");
             } else {
-                showNotification("ViceMP-LAN loaded; update ViceHook for the F6 menu.");
+                // Avoid repeating a compatibility toast on every F6 press.
+                // The missing menu API is already reported once at startup.
+                logLine("ViceMP-LAN: F6 ignored because the ViceHook menu API is unavailable.");
             }
         }
         g_network.poll();
