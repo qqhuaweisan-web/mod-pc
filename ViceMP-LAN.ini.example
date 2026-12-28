@@ -1,2 +1,3 @@
-# Copy to ViceMP-LAN.ini beside ViceMP-LAN.asi on the CLIENT PC.
-HostAddress=192.168.1.100
+# No configuration file is required in this prototype.
+# Press F6 in offline story mode to open the ViceMP-LAN menu.
+# Host discovery uses active IPv4 network interfaces and UDP port 27890.
