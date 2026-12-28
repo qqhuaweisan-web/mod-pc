@@ -26,7 +26,7 @@ jobs:
       - name: Test F6 overlay menu in simulator
         shell: pwsh
         run: |
-          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --key F6 --expect 'text: ViceMP-LAN' --expect 'text: Start LAN host' --expect 'toast: ViceMP-LAN ready. Press F6 to open menu.'
+          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --key F6 --expect 'text: ViceMP-LAN' --expect 'text: Start LAN host' --expect 'toast: ViceMP-LAN: found'
       - name: Upload ASI artifact
         uses: actions/upload-artifact@v4
         with:
