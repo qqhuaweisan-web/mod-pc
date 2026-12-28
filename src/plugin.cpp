@@ -90,6 +90,8 @@ void syncPlayers(){
    g_remoteDrawHeading=remote.heading;
    g_remotePositionInitialized=true;
    showNotification("ViceMP-LAN: remote player spawned");
+  }else{
+   logLine("ViceMP-LAN: remote ped spawn failed; will retry in 2 seconds.");
   }
   return;
  }
