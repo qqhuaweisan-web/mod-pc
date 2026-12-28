@@ -47,7 +47,7 @@ void drawMenu(){
  drawText("UP/DOWN: select   ENTER: choose   BACKSPACE: close",.045f,.515f,.012f,0xC8D0DDFF,0);
 }
 void releaseRemotePed(){
- if(g_remotePed.valid())SET_PED_AS_NO_LONGER_NEEDED(reinterpret_cast<Any>(&g_remotePed));
+ if(g_remotePed.valid())ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED(reinterpret_cast<Any>(&g_remotePed));
  g_remotePed=Ped{};
  g_remotePositionInitialized=false;
 }
