@@ -123,7 +123,7 @@ int main() {
         host.poll();
         client.poll();
         extraClient.poll();
-        if (extraClient.state()==LanNetwork::State::Error) {
+        if (extraClient.state()==LanNetwork::State::Error && extraClient.hostBusy()) {
             busyRejected = true;
             break;
         }
