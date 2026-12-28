@@ -64,6 +64,38 @@ int main() {
         return 4;
     }
 
+    // A packet with a valid shape but from an unrelated UDP endpoint must not replace the peer state.
+#pragma pack(push, 1)
+    struct SpoofPacket { char magic[4]; std::uint32_t sequence; float x,y,z,heading; };
+#pragma pack(pop)
+    SOCKET rogue=::socket(AF_INET,SOCK_DGRAM,IPPROTO_UDP);
+    if(rogue==INVALID_SOCKET){
+        client.stop(); host.stop();
+        std::cerr << "FAIL: could not create spoof-test socket\\n";
+        return 5;
+    }
+    sockaddr_in hostAddress{};
+    hostAddress.sin_family=AF_INET;
+    hostAddress.sin_port=htons(27890);
+    hostAddress.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+    SpoofPacket spoof{{'V','M','P','1'},0xFFFFFFFEu,999.0f,999.0f,999.0f,180.0f};
+    const int spoofSent=sendto(rogue,reinterpret_cast<const char*>(&spoof),sizeof(spoof),0,
+        reinterpret_cast<const sockaddr*>(&hostAddress),sizeof(hostAddress));
+    closesocket(rogue);
+    if(spoofSent!=static_cast<int>(sizeof(spoof))){
+        client.stop(); host.stop();
+        std::cerr << "FAIL: could not send spoof-test datagram\\n";
+        return 6;
+    }
+    host.poll();
+    LanPlayerState afterSpoof{};
+    if(!host.getRemotePlayerState(afterSpoof) || !floatClose(afterSpoof.x,clientState.x) ||
+       !floatClose(afterSpoof.y,clientState.y) || !floatClose(afterSpoof.z,clientState.z)){
+        client.stop(); host.stop();
+        std::cerr << "FAIL: host accepted a player-state packet from an unpaired endpoint\\n";
+        return 7;
+    }
+
     bool hostPingMeasured = false, clientPingMeasured = false;
     for (int i=0; i<200; ++i) {
         host.poll();
