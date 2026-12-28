@@ -1,135 +1,52 @@
-#include <winsock2.h>
-#include <Windows.h>
 #include "natives.h"
 #include "network.hpp"
+#include <Windows.h>
 #include <atomic>
 #include <fstream>
 #include <string>
-
 namespace {
-HMODULE g_module = nullptr;
-int g_menuPage = 0;
+HMODULE g_module=nullptr;
 LanNetwork g_network;
-std::atomic_bool g_openMenu{false};
-std::string g_hostAddress = "127.0.0.1";
-constexpr unsigned short kPort = 27890;
-
-// Resolve optional menu exports at runtime. Older ViceHook builds do not export
-// menuPageAdd/menuItemAdd/menuPageOpen; importing them directly prevents the ASI
-// from loading before it can show a useful compatibility notification.
-using MenuPageAddFn = int (*)(HMODULE, const char*);
-using MenuItemAddFn = int (*)(int, const VhMenuItem*);
-using MenuPageOpenFn = void (*)(int);
-MenuPageAddFn pMenuPageAdd = nullptr;
-MenuItemAddFn pMenuItemAdd = nullptr;
-MenuPageOpenFn pMenuPageOpen = nullptr;
-
-void resolveOptionalMenuApi() {
-    HMODULE viceHook = nullptr;
-    if (!GetModuleHandleExW(
-            GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-            reinterpret_cast<LPCWSTR>(&showNotification), &viceHook)) {
-        return;
-    }
-    pMenuPageAdd = reinterpret_cast<MenuPageAddFn>(GetProcAddress(viceHook, "menuPageAdd"));
-    pMenuItemAdd = reinterpret_cast<MenuItemAddFn>(GetProcAddress(viceHook, "menuItemAdd"));
-    pMenuPageOpen = reinterpret_cast<MenuPageOpenFn>(GetProcAddress(viceHook, "menuPageOpen"));
+std::atomic_bool g_open{false};
+std::atomic_int g_selected{0}, g_action{-1};
+std::string g_host="127.0.0.1";
+constexpr unsigned short kPort=27890;
+std::wstring modulePath(){wchar_t p[MAX_PATH]{};DWORD n=GetModuleFileNameW(g_module,p,MAX_PATH);if(!n||n>=MAX_PATH)return {};return {p,n};}
+void loadConfig(){auto p=modulePath();if(p.empty())return;auto d=p.find_last_of(L'.');if(d!=std::wstring::npos)p.resize(d);p+=L".ini";std::ifstream f(p);std::string s;while(std::getline(f,s)){auto q=s.find('=');if(q!=std::string::npos&&s.substr(0,q)=="HostAddress"){auto v=s.substr(q+1);if(!v.empty()&&v.size()<64)g_host=v;}}}
+// ViceHook 0.10.1 has no C++ menu API: use its documented overlay drawing API.
+void onKey(DWORD k,WORD,BYTE,BOOL,BOOL,BOOL wasDown,BOOL up){
+ if(wasDown||up)return;
+ if(k==VK_F6){g_open.store(!g_open.load());return;}
+ if(!g_open.load())return;
+ if(k==VK_UP)g_selected.store((g_selected.load()+2)%3);
+ else if(k==VK_DOWN)g_selected.store((g_selected.load()+1)%3);
+ else if(k==VK_RETURN)g_action.store(g_selected.load());
+ else if(k==VK_BACK||k==VK_ESCAPE)g_open.store(false);
 }
-
-std::wstring modulePath() {
-    wchar_t path[MAX_PATH]{};
-    const DWORD n = GetModuleFileNameW(g_module, path, MAX_PATH);
-    if (n == 0 || n >= MAX_PATH) return {};
-    return std::wstring(path, n);
+void drawMenu(){
+ const char* labels[]={"Start LAN host","Join configured host","Disconnect"};
+ drawRect(.035f,.25f,.31f,.245f,0x080D16E8);
+ drawRect(.035f,.25f,.31f,.045f,0xE91E63F0);
+ drawText("ViceMP-LAN",.05f,.258f,.026f,0xFFFFFFFF,0);
+ for(int i=0;i<3;++i){float y=.315f+i*.052f;if(i==g_selected.load())drawRect(.045f,y-.004f,.29f,.043f,0xFFFFFF40);drawText(labels[i],.06f,y,.021f,0xFFFFFFFF,0);}
+ drawText("UP/DOWN: select   ENTER: choose   BACKSPACE: close",.045f,.466f,.012f,0xC8D0DDFF,0);
 }
-
-void loadConfig() {
-    auto path = modulePath();
-    if (path.empty()) return;
-    const auto dot = path.find_last_of(L'.');
-    if (dot != std::wstring::npos) path.resize(dot);
-    path += L".ini";
-    std::ifstream file(path);
-    std::string line;
-    while (std::getline(file, line)) {
-        const auto pos = line.find('=');
-        if (pos == std::string::npos) continue;
-        if (line.substr(0, pos) == "HostAddress") {
-            const auto value = line.substr(pos + 1);
-            if (!value.empty() && value.size() < 64) g_hostAddress = value;
-        }
-    }
+void runAction(int a){
+ if(a==0){if(g_network.startHost())showNotification("ViceMP-LAN: host started on UDP 27890");else showNotification("ViceMP-LAN: host start failed");}
+ else if(a==1){if(g_network.joinHost(g_host,kPort))showNotification("ViceMP-LAN: connecting to configured host");else showNotification("ViceMP-LAN: connection setup failed");}
+ else if(a==2){g_network.stop();showNotification("ViceMP-LAN: disconnected");}
 }
-
-void menuAction(int, int item, int, void*) {
-    if (item == 0) {
-        if (g_network.startHost()) showNotification("ViceMP-LAN: host started on UDP 27890");
-        else showNotification("ViceMP-LAN: host start failed");
-    } else if (item == 1) {
-        if (g_network.joinHost(g_hostAddress, kPort)) showNotification("ViceMP-LAN: connecting to configured host");
-        else showNotification("ViceMP-LAN: connection setup failed");
-    } else if (item == 2) {
-        g_network.stop();
-        showNotification("ViceMP-LAN: disconnected");
-    }
-}
-
-void addAction(int page, const char* label) {
-    if (!pMenuItemAdd) return;
-    VhMenuItem item{};
-    item.size = static_cast<uint32_t>(sizeof(VhMenuItem));
-    item.kind = VH_ITEM_ACTION;
-    item.label = label;
-    item.callback = menuAction;
-    pMenuItemAdd(page, &item);
-}
-
-void keyboardHandler(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDownBefore, BOOL isUpNow) {
-    if (key == VK_F6 && !wasDownBefore && !isUpNow) g_openMenu.store(true);
-}
-
-void scriptMain() {
-    loadConfig();
-    resolveOptionalMenuApi();
-    if (pMenuPageAdd && pMenuItemAdd && pMenuPageOpen) {
-        g_menuPage = pMenuPageAdd(g_module, "ViceMP-LAN");
-        if (g_menuPage > 0) {
-            addAction(g_menuPage, "Start LAN host");
-            addAction(g_menuPage, "Join configured host");
-            addAction(g_menuPage, "Disconnect");
-        }
-    } else {
-        showNotification("ViceMP-LAN: this ViceHook version has no plugin menu API; update ViceHook to use F6 menu.");
-        logLine("ViceMP-LAN: optional menu exports are unavailable; plugin loaded without menu.");
-    }
-    keyboardHandlerRegister(keyboardHandler);
-    logLine("ViceMP-LAN initialized: LAN handshake prototype; player synchronization is not implemented.");
-    for (;;) {
-        WAIT(0);
-        if (g_openMenu.exchange(false)) {
-            if (g_menuPage > 0 && pMenuPageOpen) {
-                pMenuPageOpen(g_menuPage);
-                showNotification("ViceMP-LAN menu");
-            } else {
-                // Avoid repeating a compatibility toast on every F6 press.
-                // The missing menu API is already reported once at startup.
-                logLine("ViceMP-LAN: F6 ignored because the ViceHook menu API is unavailable.");
-            }
-        }
-        g_network.poll();
-    }
+void scriptMain(){
+ loadConfig();showNotification("ViceMP-LAN ready. Press F6 to open menu.");logLine("ViceMP-LAN: using ViceHook overlay menu on F6.");
+ for(;;){
+  if(g_open.load()){blockGameKey(VK_F6);blockGameKey(VK_UP);blockGameKey(VK_DOWN);blockGameKey(VK_RETURN);blockGameKey(VK_BACK);blockGameKey(VK_ESCAPE);drawMenu();}
+  int a=g_action.exchange(-1);if(a>=0)runAction(a);
+  g_network.poll();WAIT(0);
+ }
 }
 }
-
-BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
-    if (reason == DLL_PROCESS_ATTACH) {
-        g_module = module;
-        DisableThreadLibraryCalls(module);
-        scriptRegister(module, scriptMain);
-    } else if (reason == DLL_PROCESS_DETACH) {
-        keyboardHandlerUnregister(keyboardHandler);
-        g_network.stop();
-        scriptUnregister(module);
-    }
-    return TRUE;
+BOOL APIENTRY DllMain(HMODULE m,DWORD r,LPVOID){
+ if(r==DLL_PROCESS_ATTACH){g_module=m;DisableThreadLibraryCalls(m);scriptRegister(m,scriptMain);keyboardHandlerRegister(onKey);}
+ else if(r==DLL_PROCESS_DETACH){keyboardHandlerUnregister(onKey);g_network.stop();scriptUnregister(m);}
+ return TRUE;
 }
