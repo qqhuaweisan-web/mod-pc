@@ -1,5 +1,8 @@
 #include "network.hpp"
 #include <ws2tcpip.h>
+#include <iphlpapi.h>
+#include <ipifcons.h>
+#include <vector>
 #include <chrono>
 #include <cmath>
 #include <cstring>
@@ -41,7 +44,44 @@ bool LanNetwork::discoverHost(unsigned short port) {
     if (!openSocket()) { state_ = State::Error; return false; }
     sockaddr_in local{}; local.sin_family = AF_INET; local.sin_addr.s_addr = htonl(INADDR_ANY); local.sin_port = htons(0);
     if (bind(socket_, reinterpret_cast<const sockaddr*>(&local), sizeof(local)) == SOCKET_ERROR) { stop(); state_ = State::Error; return false; }
-    broadcast_ = {}; broadcast_.sin_family = AF_INET; broadcast_.sin_port = htons(port); broadcast_.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+    broadcasts_.clear();
+    ULONG bytes = 16 * 1024;
+    std::vector<unsigned char> adapterBuffer(bytes);
+    ULONG flags = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER;
+    ULONG result = GetAdaptersAddresses(AF_INET, flags, nullptr,
+        reinterpret_cast<IP_ADAPTER_ADDRESSES*>(adapterBuffer.data()), &bytes);
+    if (result == ERROR_BUFFER_OVERFLOW) {
+        adapterBuffer.resize(bytes);
+        result = GetAdaptersAddresses(AF_INET, flags, nullptr,
+            reinterpret_cast<IP_ADAPTER_ADDRESSES*>(adapterBuffer.data()), &bytes);
+    }
+    if (result == NO_ERROR) {
+        auto* adapter = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(adapterBuffer.data());
+        for (; adapter; adapter = adapter->Next) {
+            if (adapter->OperStatus != IfOperStatusUp || adapter->IfType == IF_TYPE_SOFTWARE_LOOPBACK) continue;
+            for (auto* unicast = adapter->FirstUnicastAddress; unicast; unicast = unicast->Next) {
+                if (!unicast->Address.lpSockaddr || unicast->Address.lpSockaddr->sa_family != AF_INET) continue;
+                const auto* local = reinterpret_cast<const sockaddr_in*>(unicast->Address.lpSockaddr);
+                const std::uint32_t ip = ntohl(local->sin_addr.s_addr);
+                const unsigned prefix = unicast->OnLinkPrefixLength;
+                if (ip == 0 || (ip >> 24) == 127 || (ip >> 28) == 0xE || prefix >= 31) continue;
+                const std::uint32_t mask = prefix == 0 ? 0u : (0xFFFFFFFFu << (32 - prefix));
+                sockaddr_in target{};
+                target.sin_family = AF_INET;
+                target.sin_port = htons(port);
+                target.sin_addr.s_addr = htonl(ip | ~mask);
+                bool duplicate = false;
+                for (const auto& existing : broadcasts_)
+                    if (existing.sin_addr.s_addr == target.sin_addr.s_addr) { duplicate = true; break; }
+                if (!duplicate) broadcasts_.push_back(target);
+            }
+        }
+    }
+    sockaddr_in limitedBroadcast{};
+    limitedBroadcast.sin_family = AF_INET;
+    limitedBroadcast.sin_port = htons(port);
+    limitedBroadcast.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+    broadcasts_.push_back(limitedBroadcast);
     isHost_ = false; hasPeer_ = false; state_ = State::Searching; discoveryStartedMs_ = 0; lastDiscoveryMs_ = 0; return true;
 }
 bool LanNetwork::joinHost(const std::string& address, unsigned short port) {
@@ -107,7 +147,7 @@ void LanNetwork::poll() {
     }
     if (!isHost_ && state_ == State::Searching) {
         if (discoveryStartedMs_ == 0) discoveryStartedMs_ = now;
-        if (now - lastDiscoveryMs_ >= kDiscoveryIntervalMs) { sendTo(kDiscover, broadcast_); lastDiscoveryMs_ = now; }
+        if (now - lastDiscoveryMs_ >= kDiscoveryIntervalMs) { for (const auto& destination : broadcasts_) sendTo(kDiscover, destination); lastDiscoveryMs_ = now; }
         if (now - discoveryStartedMs_ > kDiscoveryTimeoutMs) state_ = State::Error;
     } else if (!isHost_ && hasPeer_) {
         if (state_ == State::Waiting && now - lastHelloMs_ >= 1000) { sendTo("HELLO", peer_); lastHelloMs_ = now; }
@@ -119,7 +159,7 @@ void LanNetwork::poll() {
 void LanNetwork::stop() noexcept {
     if (socket_ != INVALID_SOCKET) { closesocket(socket_); socket_ = INVALID_SOCKET; }
     if (winsockStarted_) { WSACleanup(); winsockStarted_ = false; }
-    isHost_ = false; hasPeer_ = false; peer_ = {}; broadcast_ = {}; remotePlayer_ = {}; nextSequence_ = 1; lastRemoteStateMs_ = 0;
+    isHost_ = false; hasPeer_ = false; peer_ = {}; broadcasts_.clear(); remotePlayer_ = {}; nextSequence_ = 1; lastRemoteStateMs_ = 0;
     pingMs_ = -1; lastHelloMs_ = lastPingMs_ = lastPeerMs_ = 0; lastDiscoveryMs_ = discoveryStartedMs_ = 0; state_ = State::Offline;
 }
 const char* LanNetwork::stateText() const noexcept {
