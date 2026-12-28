@@ -12,6 +12,10 @@ unsigned long long nowMs() {
 constexpr unsigned short kDefaultPort = 27890;
 constexpr unsigned long long kHeartbeatMs = 750;
 constexpr unsigned long long kTimeoutMs = 5000;
+constexpr unsigned long long kDiscoveryIntervalMs = 1000;
+constexpr unsigned long long kDiscoveryTimeoutMs = 15000;
+constexpr char kDiscover[] = "VICEMP_DISCOVER_V1";
+constexpr char kHostResponse[] = "VICEMP_HOST_V1";
 }
 
 bool LanNetwork::openSocket() {
@@ -22,6 +26,11 @@ bool LanNetwork::openSocket() {
     if (socket_ == INVALID_SOCKET) { stop(); return false; }
     u_long nonBlocking = 1;
     if (ioctlsocket(socket_, FIONBIO, &nonBlocking) != 0) { stop(); return false; }
+    BOOL broadcast = TRUE;
+    if (setsockopt(socket_, SOL_SOCKET, SO_BROADCAST,
+                   reinterpret_cast<const char*>(&broadcast), sizeof(broadcast)) == SOCKET_ERROR) {
+        stop(); return false;
+    }
     return true;
 }
 
@@ -38,6 +47,30 @@ bool LanNetwork::startHost() {
     isHost_ = true;
     state_ = State::Hosting;
     lastPeerMs_ = nowMs();
+    return true;
+}
+
+bool LanNetwork::discoverHost(unsigned short port) {
+    stop();
+    if (!openSocket()) { state_ = State::Error; return false; }
+
+    sockaddr_in local{};
+    local.sin_family = AF_INET;
+    local.sin_addr.s_addr = htonl(INADDR_ANY);
+    local.sin_port = htons(0);
+    if (bind(socket_, reinterpret_cast<const sockaddr*>(&local), sizeof(local)) == SOCKET_ERROR) {
+        stop(); state_ = State::Error; return false;
+    }
+
+    broadcast_ = {};
+    broadcast_.sin_family = AF_INET;
+    broadcast_.sin_port = htons(port);
+    broadcast_.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+    isHost_ = false;
+    hasPeer_ = false;
+    state_ = State::Searching;
+    discoveryStartedMs_ = 0;
+    lastDiscoveryMs_ = 0;
     return true;
 }
 
@@ -82,7 +115,9 @@ void LanNetwork::poll() {
         buffer[received] = '\0';
 
         if (isHost_) {
-            if (std::strcmp(buffer, "HELLO") == 0) {
+            if (std::strcmp(buffer, kDiscover) == 0) {
+                sendTo(kHostResponse, from);
+            } else if (std::strcmp(buffer, "HELLO") == 0) {
                 if (!hasPeer_ || samePeer(peer_, from)) {
                     peer_ = from;
                     hasPeer_ = true;
@@ -95,6 +130,13 @@ void LanNetwork::poll() {
                 sendTo("PONG", peer_);
                 state_ = State::Connected;
             }
+        } else if (state_ == State::Searching && std::strcmp(buffer, kHostResponse) == 0) {
+            peer_ = from;
+            hasPeer_ = true;
+            state_ = State::Waiting;
+            lastHelloMs_ = 0;
+            sendTo("HELLO", peer_);
+            lastHelloMs_ = now;
         } else if (hasPeer_ && samePeer(peer_, from)) {
             if (std::strcmp(buffer, "WELCOME") == 0) {
                 state_ = State::Connected;
@@ -108,7 +150,16 @@ void LanNetwork::poll() {
         fromLength = static_cast<int>(sizeof(from));
     }
 
-    if (!isHost_ && hasPeer_) {
+    if (!isHost_ && state_ == State::Searching) {
+        if (discoveryStartedMs_ == 0) discoveryStartedMs_ = now;
+        if (now - lastDiscoveryMs_ >= kDiscoveryIntervalMs) {
+            sendTo(kDiscover, broadcast_);
+            lastDiscoveryMs_ = now;
+        }
+        if (now - discoveryStartedMs_ > kDiscoveryTimeoutMs) {
+            state_ = State::Error;
+        }
+    } else if (!isHost_ && hasPeer_) {
         if (state_ == State::Waiting && now - lastHelloMs_ >= 1000) {
             sendTo("HELLO", peer_);
             lastHelloMs_ = now;
@@ -136,17 +187,20 @@ void LanNetwork::stop() noexcept {
     isHost_ = false;
     hasPeer_ = false;
     peer_ = {};
+    broadcast_ = {};
     pingMs_ = -1;
     lastHelloMs_ = lastPingMs_ = lastPeerMs_ = 0;
+    lastDiscoveryMs_ = discoveryStartedMs_ = 0;
     state_ = State::Offline;
 }
 
 const char* LanNetwork::stateText() const noexcept {
     switch (state_) {
         case State::Hosting: return "Hosting - waiting for player";
-        case State::Waiting: return "Connecting to host";
+        case State::Searching: return "Searching local network";
+        case State::Waiting: return "Found host - connecting";
         case State::Connected: return "Connected";
-        case State::Error: return "Network error";
+        case State::Error: return "Network error / host not found";
         default: return "Offline";
     }
 }
