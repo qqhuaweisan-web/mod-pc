@@ -51,9 +51,9 @@ int main() {
         client.poll();
         LanPlayerState got{};
         if (host.getRemotePlayerState(got))
-            clientToHost=floatClose(got.x,clientState.x)&&floatClose(got.y,clientState.y)&&floatClose(got.heading,clientState.heading);
+            clientToHost=got.valid && got.sequence>0 && floatClose(got.x,clientState.x)&&floatClose(got.y,clientState.y)&&floatClose(got.z,clientState.z)&&floatClose(got.heading,clientState.heading);
         if (client.getRemotePlayerState(got))
-            hostToClient=floatClose(got.x,hostState.x)&&floatClose(got.y,hostState.y)&&floatClose(got.heading,hostState.heading);
+            hostToClient=got.valid && got.sequence>0 && floatClose(got.x,hostState.x)&&floatClose(got.y,hostState.y)&&floatClose(got.z,hostState.z)&&floatClose(got.heading,hostState.heading);
         if (clientToHost && hostToClient) break;
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
