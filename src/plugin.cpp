@@ -1,5 +1,6 @@
 #include "natives.h"
 #include "network.hpp"
+#include "compat.hpp"
 #include <Windows.h>
 #include <atomic>
 #include <chrono>
@@ -121,7 +122,7 @@ bool supportedViceHookVersion(){
   return false;
  }
  const unsigned int version=getVersion();
- if(version<0x001500u){
+ if(!isSupportedViceHookVersionValue(version)){
   logLine("ViceMP-LAN: unsupported ViceHook version; requires 0.21.0 or newer.");
   showNotification("ViceMP-LAN: update ViceHook to 0.21.0 or newer");
   return false;
