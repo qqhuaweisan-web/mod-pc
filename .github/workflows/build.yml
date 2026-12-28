@@ -1,21 +1,35 @@
-name: Build ViceMP-LAN starter
+name: Build ViceMP-LAN
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    runs-on: windows-latest
+  windows-x64:
+    runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout ViceMP-LAN
+        uses: actions/checkout@v4
+      - name: Checkout official ViceHook plugin template and SDK
+        uses: actions/checkout@v4
+        with:
+          repository: 0x000NULL/vicehook-plugin-template
+          ref: 47ee5eb3c5ec82985fdaff85519fd1f9568892fb
+          path: vendor/vicehook-template
       - name: Configure x64
-        run: cmake -S . -B build -A x64
-      - name: Build ASI
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DVICEHOOK_SDK="${{ github.workspace }}/vendor/vicehook-template/SDK" -DVICEHOOK_SIM=ON
+      - name: Build ASI and simulator
         run: cmake --build build --config Release
-      - name: Upload ASI artifact
+      - name: Test F6 menu registration in simulator
+        shell: pwsh
+        run: |
+          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --key F6 --expect 'menu: page 1 "ViceMP-LAN"' --expect 'menu: item "ViceMP-LAN/Start LAN host"' --expect 'toast: ViceMP-LAN menu'
+      - name: Upload ASI
         uses: actions/upload-artifact@v4
         with:
-          name: ViceMP-LAN-starter-x64
+          name: ViceMP-LAN-LAN-prototype-x64
           path: build/Release/ViceMP-LAN.asi
           if-no-files-found: error

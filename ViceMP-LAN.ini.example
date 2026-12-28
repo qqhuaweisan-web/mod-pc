@@ -1,0 +1,2 @@
+# Copy to ViceMP-LAN.ini beside ViceMP-LAN.asi on the CLIENT PC.
+HostAddress=192.168.1.100

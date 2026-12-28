@@ -1,34 +1,43 @@
-# ViceMP-LAN — diagnostic starter
+# ViceMP-LAN
 
-This is **not a multiplayer implementation**. It only checks the basic ASI plugin lifecycle: the exported `ViceHookOnLoad` entry point and creation of `ViceMP-LAN.log` next to the plugin.
+Two-player LAN connection prototype for the offline ViceHook environment. This is an early networking foundation, not a playable multiplayer mod yet.
 
-## Findings from the supplied ViceHook.dll
+## Current prototype
 
-- The DLL is a PE x64 binary.
-- Its strings indicate that it searches for `.asi` files next to `ViceHook.dll`.
-- Its strings indicate a call to `ViceHookOnLoad` after loading a plugin.
-- Its strings include a warning that ViceHook disables itself when anti-cheat is detected and is intended for offline story mode only.
+- Built as a x64 ASI against the official ViceHook plugin SDK.
+- F6 requests the ViceMP-LAN page in ViceMenu. Use the menu's normal close control to leave it.
+- Menu actions: start a LAN host, join the configured host, disconnect.
+- UDP handshake on port 27890: HELLO / WELCOME and heartbeat PING / PONG.
+- One host and one client are supported.
+- The client measures round-trip time (RTT) internally; player/entity synchronization is not implemented yet.
 
-## Limitations
+## Build
 
-- No official headers/SDK or exact API signatures have been supplied.
-- Safe supported methods for reading/changing player and vehicle state are unknown.
-- A supported way to synchronize the world between two clients has not been established.
-- This starter contains no networking, player spawning, vehicle control, or anti-cheat bypass.
+GitHub Actions checks out the official ViceHook plugin template at a pinned commit and uses its SDK and simulator. The SDK is not copied into this repository.
 
-## Build on Windows
+## Configure the client
 
-Install Visual Studio 2022 Build Tools with **Desktop development with C++**, CMake, and the Windows SDK.
+Place a file named ViceMP-LAN.ini next to ViceMP-LAN.asi:
 
-```powershell
-cmake -S . -B build -A x64
-cmake --build build --config Release
-```
+    HostAddress=192.168.1.100
 
-Output: `build\\Release\\ViceMP-LAN.asi`.
+Replace the example address with the host computer's local IPv4 address. The host uses UDP port 27890. Both computers must be on the same trusted local network and allow the game/mod through the local firewall.
 
-## Test
+## Test sequence
 
-Only in the supported offline story mode, and subject to the game's modding rules, place the `.asi` next to `ViceHook.dll` and launch the game normally. If loaded, the plugin should create `ViceMP-LAN.log` with a load message.
+1. Install the same supported ViceHook build on both computers, in offline story mode only.
+2. On the host, open ViceMP-LAN with F6 and choose Start LAN host.
+3. On the client, set HostAddress in the INI file, open F6, and choose Join configured host.
+4. Check ViceHook notifications and the plugin log for connection state.
 
-Do not use this test to bypass anti-cheat or connect to protected online services.
+## Safety and compatibility boundaries
+
+- ViceHook's documented support is offline story mode. This project does not bypass anti-cheat, connect to protected online services, or modify official multiplayer.
+- A successful UDP handshake only proves the two PCs can exchange packets. It does not prove that the game can spawn or synchronize remote player entities.
+- Character, vehicle, animation, and world synchronization are future work and require verified supported game APIs.
+- The current menu shows connection actions; it does not yet display a live player list or ping value.
+
+## Troubleshooting
+
+- If the client cannot connect, check the host's LAN IPv4 address and allow inbound UDP 27890 on the trusted private network.
+- Check ViceMP-LAN.log / ViceHook.log and the GitHub Actions run.

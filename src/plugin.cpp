@@ -1,56 +1,100 @@
-#define WIN32_LEAN_AND_MEAN
+#include <winsock2.h>
 #include <Windows.h>
+#include "natives.h"
+#include "network.hpp"
+#include <atomic>
+#include <fstream>
 #include <string>
-#include <cstdio>
 
 namespace {
-void WritePluginLog(const wchar_t* message) noexcept {
-    HMODULE module = nullptr;
-    if (!GetModuleHandleExW(
-            GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
-                GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-            reinterpret_cast<LPCWSTR>(&WritePluginLog), &module)) {
-        OutputDebugStringW(L"[ViceMP-LAN] Could not identify plugin module.\n");
-        return;
-    }
+HMODULE g_module = nullptr;
+int g_menuPage = 0;
+LanNetwork g_network;
+std::atomic_bool g_openMenu{false};
+std::string g_hostAddress = "127.0.0.1";
+constexpr unsigned short kPort = 27890;
 
+std::wstring modulePath() {
     wchar_t path[MAX_PATH]{};
-    const DWORD length = GetModuleFileNameW(module, path, MAX_PATH);
-    if (length == 0 || length >= MAX_PATH) {
-        OutputDebugStringW(L"[ViceMP-LAN] Could not resolve plugin path.\n");
-        return;
-    }
+    const DWORD n = GetModuleFileNameW(g_module, path, MAX_PATH);
+    if (n == 0 || n >= MAX_PATH) return {};
+    return std::wstring(path, n);
+}
 
-    std::wstring logPath(path, length);
-    const auto dot = logPath.find_last_of(L'.');
-    if (dot != std::wstring::npos) logPath.resize(dot);
-    logPath += L".log";
-
-    HANDLE file = CreateFileW(logPath.c_str(), FILE_APPEND_DATA,
-        FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS,
-        FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (file == INVALID_HANDLE_VALUE) {
-        OutputDebugStringW(L"[ViceMP-LAN] Could not open plugin log.\n");
-        return;
+void loadConfig() {
+    auto path = modulePath();
+    if (path.empty()) return;
+    const auto dot = path.find_last_of(L'.');
+    if (dot != std::wstring::npos) path.resize(dot);
+    path += L".ini";
+    std::ifstream file(path);
+    std::string line;
+    while (std::getline(file, line)) {
+        const auto pos = line.find('=');
+        if (pos == std::string::npos) continue;
+        if (line.substr(0, pos) == "HostAddress") {
+            const auto value = line.substr(pos + 1);
+            if (!value.empty() && value.size() < 64) g_hostAddress = value;
+        }
     }
+}
 
-    SYSTEMTIME now{};
-    GetLocalTime(&now);
-    wchar_t line[512]{};
-    const int count = swprintf_s(line, L"[%04u-%02u-%02u %02u:%02u:%02u] %s\r\n",
-        now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute, now.wSecond,
-        message);
-    if (count > 0) {
-        DWORD written = 0;
-        WriteFile(file, line, static_cast<DWORD>(count * sizeof(wchar_t)),
-            &written, nullptr);
+void menuAction(int, int item, int, void*) {
+    if (item == 0) {
+        if (g_network.startHost()) showNotification("ViceMP-LAN: host started on UDP 27890");
+        else showNotification("ViceMP-LAN: host start failed");
+    } else if (item == 1) {
+        if (g_network.joinHost(g_hostAddress, kPort)) showNotification("ViceMP-LAN: connecting to configured host");
+        else showNotification("ViceMP-LAN: connection setup failed");
+    } else if (item == 2) {
+        g_network.stop();
+        showNotification("ViceMP-LAN: disconnected");
     }
-    CloseHandle(file);
-    OutputDebugStringW(message);
-    OutputDebugStringW(L"\n");
+}
+
+void addAction(int page, const char* label) {
+    VhMenuItem item{};
+    item.size = static_cast<uint32_t>(sizeof(VhMenuItem));
+    item.kind = VH_ITEM_ACTION;
+    item.label = label;
+    item.callback = menuAction;
+    menuItemAdd(page, &item);
+}
+
+void keyboardHandler(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDownBefore, BOOL isUpNow) {
+    if (key == VK_F6 && !wasDownBefore && !isUpNow) g_openMenu.store(true);
+}
+
+void scriptMain() {
+    loadConfig();
+    g_menuPage = menuPageAdd(g_module, "ViceMP-LAN");
+    if (g_menuPage > 0) {
+        addAction(g_menuPage, "Start LAN host");
+        addAction(g_menuPage, "Join configured host");
+        addAction(g_menuPage, "Disconnect");
+    }
+    keyboardHandlerRegister(keyboardHandler);
+    logLine("ViceMP-LAN initialized: LAN handshake prototype; player synchronization is not implemented.");
+    for (;;) {
+        WAIT(0);
+        if (g_openMenu.exchange(false) && g_menuPage > 0) {
+            menuPageOpen(g_menuPage);
+            showNotification("ViceMP-LAN menu");
+        }
+        g_network.poll();
+    }
 }
 }
 
-extern "C" __declspec(dllexport) void ViceHookOnLoad() {
-    WritePluginLog(L"ViceMP-LAN ASI loaded. Diagnostic-only starter; networking is not enabled.");
+BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
+    if (reason == DLL_PROCESS_ATTACH) {
+        g_module = module;
+        DisableThreadLibraryCalls(module);
+        scriptRegister(module, scriptMain);
+    } else if (reason == DLL_PROCESS_DETACH) {
+        keyboardHandlerUnregister(keyboardHandler);
+        g_network.stop();
+        scriptUnregister(module);
+    }
+    return TRUE;
 }
