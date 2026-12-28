@@ -133,7 +133,7 @@ void reportNetworkState(){
  const auto current=g_network.state();
  if(current==g_lastReportedState)return;
  if(current==LanNetwork::State::Connected)showNotification("ViceMP-LAN: LAN peer connected");
- else if(current==LanNetwork::State::Error)showNotification("ViceMP-LAN: host busy or not found");
+ else if(current==LanNetwork::State::Error)showNotification(g_network.hostBusy()?"ViceMP-LAN: host already has a player":"ViceMP-LAN: no host found or connection failed");
  else if(g_lastReportedState==LanNetwork::State::Connected && current==LanNetwork::State::Hosting)showNotification("ViceMP-LAN: peer disconnected");
  else if(g_lastReportedState==LanNetwork::State::Connected && current==LanNetwork::State::Waiting)showNotification("ViceMP-LAN: connection lost; reconnecting");
  g_lastReportedState=current;
