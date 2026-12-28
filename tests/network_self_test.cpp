@@ -123,12 +123,12 @@ int main() {
     host.stop();
     if (!disconnectCleanedUp) {
         std::cerr << "FAIL: host did not expire disconnected peer and clear remote state\n";
-        return 8;
+        return 9;
     }
     LanNetwork noHost;
     if (!noHost.joinHost("127.0.0.1", 1)) {
         std::cerr << "FAIL: could not start no-host timeout test\n";
-        return 9;
+        return 10;
     }
     bool handshakeTimedOut = false;
     for (int i=0; i<1100; ++i) {
@@ -142,7 +142,7 @@ int main() {
     noHost.stop();
     if (!handshakeTimedOut) {
         std::cerr << "FAIL: unanswered HELLO handshake did not time out\n";
-        return 10;
+        return 11;
     }
     std::cout << "PASS: LAN discovery, handshake, bidirectional state, busy-host rejection, disconnect cleanup and handshake timeout\n";
     return 0;
