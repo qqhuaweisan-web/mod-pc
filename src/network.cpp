@@ -1,23 +1,22 @@
 #include "network.hpp"
 #include <ws2tcpip.h>
 #include <chrono>
+#include <cmath>
 #include <cstring>
-
 namespace {
 using Clock = std::chrono::steady_clock;
 unsigned long long nowMs() {
-    return static_cast<unsigned long long>(
-        std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now().time_since_epoch()).count());
+    return static_cast<unsigned long long>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now().time_since_epoch()).count());
 }
 constexpr unsigned short kDefaultPort = 27890;
-constexpr unsigned long long kHeartbeatMs = 750;
-constexpr unsigned long long kTimeoutMs = 5000;
-constexpr unsigned long long kDiscoveryIntervalMs = 1000;
-constexpr unsigned long long kDiscoveryTimeoutMs = 15000;
+constexpr unsigned long long kHeartbeatMs = 750, kTimeoutMs = 5000, kDiscoveryIntervalMs = 1000, kDiscoveryTimeoutMs = 15000;
 constexpr char kDiscover[] = "VICEMP_DISCOVER_V1";
 constexpr char kHostResponse[] = "VICEMP_HOST_V1";
+#pragma pack(push, 1)
+struct PlayerPacket { char magic[4]; std::uint32_t sequence; float x, y, z, heading; };
+#pragma pack(pop)
+constexpr char kPlayerPacketMagic[4] = {'V', 'M', 'P', '1'};
 }
-
 bool LanNetwork::openSocket() {
     WSADATA data{};
     if (WSAStartup(MAKEWORD(2, 2), &data) != 0) return false;
@@ -27,173 +26,102 @@ bool LanNetwork::openSocket() {
     u_long nonBlocking = 1;
     if (ioctlsocket(socket_, FIONBIO, &nonBlocking) != 0) { stop(); return false; }
     BOOL broadcast = TRUE;
-    if (setsockopt(socket_, SOL_SOCKET, SO_BROADCAST,
-                   reinterpret_cast<const char*>(&broadcast), sizeof(broadcast)) == SOCKET_ERROR) {
-        stop(); return false;
-    }
+    if (setsockopt(socket_, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&broadcast), sizeof(broadcast)) == SOCKET_ERROR) { stop(); return false; }
     return true;
 }
-
 bool LanNetwork::startHost() {
     stop();
     if (!openSocket()) { state_ = State::Error; return false; }
-    sockaddr_in local{};
-    local.sin_family = AF_INET;
-    local.sin_addr.s_addr = htonl(INADDR_ANY);
-    local.sin_port = htons(kDefaultPort);
-    if (bind(socket_, reinterpret_cast<const sockaddr*>(&local), sizeof(local)) == SOCKET_ERROR) {
-        stop(); state_ = State::Error; return false;
-    }
-    isHost_ = true;
-    state_ = State::Hosting;
-    lastPeerMs_ = nowMs();
-    return true;
+    sockaddr_in local{}; local.sin_family = AF_INET; local.sin_addr.s_addr = htonl(INADDR_ANY); local.sin_port = htons(kDefaultPort);
+    if (bind(socket_, reinterpret_cast<const sockaddr*>(&local), sizeof(local)) == SOCKET_ERROR) { stop(); state_ = State::Error; return false; }
+    isHost_ = true; state_ = State::Hosting; lastPeerMs_ = nowMs(); return true;
 }
-
 bool LanNetwork::discoverHost(unsigned short port) {
     stop();
     if (!openSocket()) { state_ = State::Error; return false; }
-
-    sockaddr_in local{};
-    local.sin_family = AF_INET;
-    local.sin_addr.s_addr = htonl(INADDR_ANY);
-    local.sin_port = htons(0);
-    if (bind(socket_, reinterpret_cast<const sockaddr*>(&local), sizeof(local)) == SOCKET_ERROR) {
-        stop(); state_ = State::Error; return false;
-    }
-
-    broadcast_ = {};
-    broadcast_.sin_family = AF_INET;
-    broadcast_.sin_port = htons(port);
-    broadcast_.sin_addr.s_addr = htonl(INADDR_BROADCAST);
-    isHost_ = false;
-    hasPeer_ = false;
-    state_ = State::Searching;
-    discoveryStartedMs_ = 0;
-    lastDiscoveryMs_ = 0;
-    return true;
+    sockaddr_in local{}; local.sin_family = AF_INET; local.sin_addr.s_addr = htonl(INADDR_ANY); local.sin_port = htons(0);
+    if (bind(socket_, reinterpret_cast<const sockaddr*>(&local), sizeof(local)) == SOCKET_ERROR) { stop(); state_ = State::Error; return false; }
+    broadcast_ = {}; broadcast_.sin_family = AF_INET; broadcast_.sin_port = htons(port); broadcast_.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+    isHost_ = false; hasPeer_ = false; state_ = State::Searching; discoveryStartedMs_ = 0; lastDiscoveryMs_ = 0; return true;
 }
-
 bool LanNetwork::joinHost(const std::string& address, unsigned short port) {
     stop();
     if (!openSocket()) { state_ = State::Error; return false; }
-    peer_ = {};
-    peer_.sin_family = AF_INET;
-    peer_.sin_port = htons(port);
-    if (inet_pton(AF_INET, address.c_str(), &peer_.sin_addr) != 1) {
-        stop(); state_ = State::Error; return false;
-    }
-    hasPeer_ = true;
-    isHost_ = false;
-    state_ = State::Waiting;
-    lastHelloMs_ = 0;
-    return true;
+    peer_ = {}; peer_.sin_family = AF_INET; peer_.sin_port = htons(port);
+    if (inet_pton(AF_INET, address.c_str(), &peer_.sin_addr) != 1) { stop(); state_ = State::Error; return false; }
+    hasPeer_ = true; isHost_ = false; state_ = State::Waiting; lastHelloMs_ = 0; return true;
 }
-
 void LanNetwork::sendTo(const char* message, const sockaddr_in& destination) {
-    if (socket_ == INVALID_SOCKET) return;
-    (void)sendto(socket_, message, static_cast<int>(std::strlen(message)), 0,
-        reinterpret_cast<const sockaddr*>(&destination), static_cast<int>(sizeof(destination)));
+    if (socket_ != INVALID_SOCKET) (void)sendto(socket_, message, static_cast<int>(std::strlen(message)), 0, reinterpret_cast<const sockaddr*>(&destination), static_cast<int>(sizeof(destination)));
 }
-
+void LanNetwork::sendPlayerState(const LanPlayerState& state) {
+    if (socket_ == INVALID_SOCKET || state_ != State::Connected || !hasPeer_ || !state.valid) return;
+    PlayerPacket packet{}; std::memcpy(packet.magic, kPlayerPacketMagic, sizeof(packet.magic));
+    packet.sequence = nextSequence_++; packet.x = state.x; packet.y = state.y; packet.z = state.z; packet.heading = state.heading;
+    (void)sendto(socket_, reinterpret_cast<const char*>(&packet), static_cast<int>(sizeof(packet)), 0, reinterpret_cast<const sockaddr*>(&peer_), static_cast<int>(sizeof(peer_)));
+}
+bool LanNetwork::getRemotePlayerState(LanPlayerState& state) const noexcept {
+    if (!remotePlayer_.valid || nowMs() - lastRemoteStateMs_ > kTimeoutMs) return false;
+    state = remotePlayer_; return true;
+}
 bool LanNetwork::samePeer(const sockaddr_in& a, const sockaddr_in& b) const noexcept {
     return a.sin_family == b.sin_family && a.sin_port == b.sin_port && a.sin_addr.s_addr == b.sin_addr.s_addr;
 }
-
 void LanNetwork::poll() {
     if (socket_ == INVALID_SOCKET) return;
-    const auto now = nowMs();
-    char buffer[128]{};
-    sockaddr_in from{};
-    int fromLength = static_cast<int>(sizeof(from));
-
+    const auto now = nowMs(); char buffer[128]{}; sockaddr_in from{}; int fromLength = static_cast<int>(sizeof(from));
     for (;;) {
-        const int received = recvfrom(socket_, buffer, static_cast<int>(sizeof(buffer) - 1), 0,
-            reinterpret_cast<sockaddr*>(&from), &fromLength);
+        const int received = recvfrom(socket_, buffer, static_cast<int>(sizeof(buffer) - 1), 0, reinterpret_cast<sockaddr*>(&from), &fromLength);
         if (received == SOCKET_ERROR) break;
         if (received <= 0) continue;
+        if (received == static_cast<int>(sizeof(PlayerPacket))) {
+            PlayerPacket packet{}; std::memcpy(&packet, buffer, sizeof(packet));
+            const bool correctPeer = hasPeer_ && samePeer(peer_, from);
+            const bool validPacket = std::memcmp(packet.magic, kPlayerPacketMagic, sizeof(packet.magic)) == 0
+                && std::isfinite(packet.x) && std::isfinite(packet.y) && std::isfinite(packet.z) && std::isfinite(packet.heading)
+                && std::fabs(packet.x) < 100000.0f && std::fabs(packet.y) < 100000.0f && std::fabs(packet.z) < 100000.0f
+                && std::fabs(packet.heading) <= 360.0f;
+            if (correctPeer && validPacket && packet.sequence > remotePlayer_.sequence) {
+                remotePlayer_.x = packet.x; remotePlayer_.y = packet.y; remotePlayer_.z = packet.z; remotePlayer_.heading = packet.heading;
+                remotePlayer_.sequence = packet.sequence; remotePlayer_.valid = true; lastRemoteStateMs_ = now; lastPeerMs_ = now;
+            }
+            fromLength = static_cast<int>(sizeof(from)); continue;
+        }
         buffer[received] = '\0';
-
         if (isHost_) {
-            if (std::strcmp(buffer, kDiscover) == 0) {
-                sendTo(kHostResponse, from);
-            } else if (std::strcmp(buffer, "HELLO") == 0) {
-                if (!hasPeer_ || samePeer(peer_, from)) {
-                    peer_ = from;
-                    hasPeer_ = true;
-                    lastPeerMs_ = now;
-                    state_ = State::Connected;
-                    sendTo("WELCOME", peer_);
-                }
+            if (std::strcmp(buffer, kDiscover) == 0) sendTo(kHostResponse, from);
+            else if (std::strcmp(buffer, "HELLO") == 0 && (!hasPeer_ || samePeer(peer_, from))) {
+                peer_ = from; hasPeer_ = true; lastPeerMs_ = now; state_ = State::Connected; sendTo("WELCOME", peer_);
             } else if (std::strcmp(buffer, "PING") == 0 && hasPeer_ && samePeer(peer_, from)) {
-                lastPeerMs_ = now;
-                sendTo("PONG", peer_);
-                state_ = State::Connected;
+                lastPeerMs_ = now; sendTo("PONG", peer_); state_ = State::Connected;
             }
         } else if (state_ == State::Searching && std::strcmp(buffer, kHostResponse) == 0) {
-            peer_ = from;
-            hasPeer_ = true;
-            state_ = State::Waiting;
-            lastHelloMs_ = 0;
-            sendTo("HELLO", peer_);
-            lastHelloMs_ = now;
+            peer_ = from; hasPeer_ = true; state_ = State::Waiting; lastHelloMs_ = 0; sendTo("HELLO", peer_); lastHelloMs_ = now;
         } else if (hasPeer_ && samePeer(peer_, from)) {
-            if (std::strcmp(buffer, "WELCOME") == 0) {
-                state_ = State::Connected;
-                lastPeerMs_ = now;
-            } else if (std::strcmp(buffer, "PONG") == 0) {
-                lastPeerMs_ = now;
-                if (lastPingMs_ != 0) pingMs_ = static_cast<long>(now - lastPingMs_);
-                state_ = State::Connected;
+            if (std::strcmp(buffer, "WELCOME") == 0) { state_ = State::Connected; lastPeerMs_ = now; }
+            else if (std::strcmp(buffer, "PONG") == 0) {
+                lastPeerMs_ = now; if (lastPingMs_ != 0) pingMs_ = static_cast<long>(now - lastPingMs_); state_ = State::Connected;
             }
         }
         fromLength = static_cast<int>(sizeof(from));
     }
-
     if (!isHost_ && state_ == State::Searching) {
         if (discoveryStartedMs_ == 0) discoveryStartedMs_ = now;
-        if (now - lastDiscoveryMs_ >= kDiscoveryIntervalMs) {
-            sendTo(kDiscover, broadcast_);
-            lastDiscoveryMs_ = now;
-        }
-        if (now - discoveryStartedMs_ > kDiscoveryTimeoutMs) {
-            state_ = State::Error;
-        }
+        if (now - lastDiscoveryMs_ >= kDiscoveryIntervalMs) { sendTo(kDiscover, broadcast_); lastDiscoveryMs_ = now; }
+        if (now - discoveryStartedMs_ > kDiscoveryTimeoutMs) state_ = State::Error;
     } else if (!isHost_ && hasPeer_) {
-        if (state_ == State::Waiting && now - lastHelloMs_ >= 1000) {
-            sendTo("HELLO", peer_);
-            lastHelloMs_ = now;
-        } else if (state_ == State::Connected && now - lastPingMs_ >= kHeartbeatMs) {
-            sendTo("PING", peer_);
-            lastPingMs_ = now;
-        }
+        if (state_ == State::Waiting && now - lastHelloMs_ >= 1000) { sendTo("HELLO", peer_); lastHelloMs_ = now; }
+        else if (state_ == State::Connected && now - lastPingMs_ >= kHeartbeatMs) { sendTo("PING", peer_); lastPingMs_ = now; }
     }
-
-    if (isHost_ && hasPeer_ && now - lastPeerMs_ > kTimeoutMs) {
-        hasPeer_ = false;
-        state_ = State::Hosting;
-        pingMs_ = -1;
-    }
-    if (!isHost_ && state_ == State::Connected && now - lastPeerMs_ > kTimeoutMs) {
-        state_ = State::Waiting;
-        pingMs_ = -1;
-        lastHelloMs_ = 0;
-    }
+    if (isHost_ && hasPeer_ && now - lastPeerMs_ > kTimeoutMs) { hasPeer_ = false; remotePlayer_ = {}; state_ = State::Hosting; pingMs_ = -1; }
+    if (!isHost_ && state_ == State::Connected && now - lastPeerMs_ > kTimeoutMs) { state_ = State::Waiting; remotePlayer_ = {}; pingMs_ = -1; lastHelloMs_ = 0; }
 }
-
 void LanNetwork::stop() noexcept {
     if (socket_ != INVALID_SOCKET) { closesocket(socket_); socket_ = INVALID_SOCKET; }
     if (winsockStarted_) { WSACleanup(); winsockStarted_ = false; }
-    isHost_ = false;
-    hasPeer_ = false;
-    peer_ = {};
-    broadcast_ = {};
-    pingMs_ = -1;
-    lastHelloMs_ = lastPingMs_ = lastPeerMs_ = 0;
-    lastDiscoveryMs_ = discoveryStartedMs_ = 0;
-    state_ = State::Offline;
+    isHost_ = false; hasPeer_ = false; peer_ = {}; broadcast_ = {}; remotePlayer_ = {}; nextSequence_ = 1; lastRemoteStateMs_ = 0;
+    pingMs_ = -1; lastHelloMs_ = lastPingMs_ = lastPeerMs_ = 0; lastDiscoveryMs_ = discoveryStartedMs_ = 0; state_ = State::Offline;
 }
-
 const char* LanNetwork::stateText() const noexcept {
     switch (state_) {
         case State::Hosting: return "Hosting - waiting for player";
