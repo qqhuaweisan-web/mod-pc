@@ -61,8 +61,8 @@ bool LanNetwork::discoverHost(unsigned short port) {
             if (adapter->OperStatus != IfOperStatusUp || adapter->IfType == IF_TYPE_SOFTWARE_LOOPBACK) continue;
             for (auto* unicast = adapter->FirstUnicastAddress; unicast; unicast = unicast->Next) {
                 if (!unicast->Address.lpSockaddr || unicast->Address.lpSockaddr->sa_family != AF_INET) continue;
-                const auto* local = reinterpret_cast<const sockaddr_in*>(unicast->Address.lpSockaddr);
-                const std::uint32_t ip = ntohl(local->sin_addr.s_addr);
+                const auto* localAddress = reinterpret_cast<const sockaddr_in*>(unicast->Address.lpSockaddr);
+                const std::uint32_t ip = ntohl(localAddress->sin_addr.s_addr);
                 const unsigned prefix = unicast->OnLinkPrefixLength;
                 if (ip == 0 || (ip >> 24) == 127 || (ip >> 28) == 0xE || prefix >= 31) continue;
                 const std::uint32_t mask = prefix == 0 ? 0u : (0xFFFFFFFFu << (32 - prefix));
