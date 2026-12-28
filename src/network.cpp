@@ -12,7 +12,7 @@ unsigned long long nowMs() {
     return static_cast<unsigned long long>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now().time_since_epoch()).count());
 }
 constexpr unsigned short kDefaultPort = 27890;
-constexpr unsigned long long kHeartbeatMs = 750, kTimeoutMs = 5000, kDiscoveryIntervalMs = 1000, kDiscoveryTimeoutMs = 15000;
+constexpr unsigned long long kHeartbeatMs = 750, kTimeoutMs = 5000, kDiscoveryIntervalMs = 1000, kDiscoveryTimeoutMs = 15000, kHandshakeTimeoutMs = 10000;
 constexpr char kDiscover[] = "VICEMP_DISCOVER_V1";
 constexpr char kHostResponse[] = "VICEMP_HOST_V1";
 #pragma pack(push, 1)
@@ -89,7 +89,7 @@ bool LanNetwork::joinHost(const std::string& address, unsigned short port) {
     if (!openSocket()) { state_ = State::Error; return false; }
     peer_ = {}; peer_.sin_family = AF_INET; peer_.sin_port = htons(port);
     if (inet_pton(AF_INET, address.c_str(), &peer_.sin_addr) != 1) { stop(); state_ = State::Error; return false; }
-    hasPeer_ = true; isHost_ = false; state_ = State::Waiting; lastHelloMs_ = 0; return true;
+    hasPeer_ = true; isHost_ = false; state_ = State::Waiting; lastHelloMs_ = 0; handshakeStartedMs_ = nowMs(); return true;
 }
 void LanNetwork::sendTo(const char* message, const sockaddr_in& destination) {
     if (socket_ != INVALID_SOCKET) (void)sendto(socket_, message, static_cast<int>(std::strlen(message)), 0, reinterpret_cast<const sockaddr*>(&destination), static_cast<int>(sizeof(destination)));
@@ -136,9 +136,9 @@ void LanNetwork::poll() {
                 lastPeerMs_ = now; sendTo("PONG", peer_); state_ = State::Connected;
             }
         } else if (state_ == State::Searching && std::strcmp(buffer, kHostResponse) == 0) {
-            peer_ = from; hasPeer_ = true; state_ = State::Waiting; lastHelloMs_ = 0; sendTo("HELLO", peer_); lastHelloMs_ = now;
+            peer_ = from; hasPeer_ = true; state_ = State::Waiting; lastHelloMs_ = 0; handshakeStartedMs_ = now; sendTo("HELLO", peer_); lastHelloMs_ = now;
         } else if (hasPeer_ && samePeer(peer_, from)) {
-            if (std::strcmp(buffer, "WELCOME") == 0) { state_ = State::Connected; lastPeerMs_ = now; }
+            if (std::strcmp(buffer, "WELCOME") == 0) { state_ = State::Connected; lastPeerMs_ = now; handshakeStartedMs_ = 0; }
             else if (std::strcmp(buffer, "PONG") == 0) {
                 lastPeerMs_ = now; if (lastPingMs_ != 0) pingMs_ = static_cast<long>(now - lastPingMs_); state_ = State::Connected;
             }
@@ -150,17 +150,18 @@ void LanNetwork::poll() {
         if (now - lastDiscoveryMs_ >= kDiscoveryIntervalMs) { for (const auto& destination : broadcasts_) sendTo(kDiscover, destination); lastDiscoveryMs_ = now; }
         if (now - discoveryStartedMs_ > kDiscoveryTimeoutMs) state_ = State::Error;
     } else if (!isHost_ && hasPeer_) {
-        if (state_ == State::Waiting && now - lastHelloMs_ >= 1000) { sendTo("HELLO", peer_); lastHelloMs_ = now; }
+        if (state_ == State::Waiting && now - handshakeStartedMs_ > kHandshakeTimeoutMs) { state_ = State::Error; hasPeer_ = false; remotePlayer_ = {}; pingMs_ = -1; }
+        else if (state_ == State::Waiting && now - lastHelloMs_ >= 1000) { sendTo("HELLO", peer_); lastHelloMs_ = now; }
         else if (state_ == State::Connected && now - lastPingMs_ >= kHeartbeatMs) { sendTo("PING", peer_); lastPingMs_ = now; }
     }
     if (isHost_ && hasPeer_ && now - lastPeerMs_ > kTimeoutMs) { hasPeer_ = false; remotePlayer_ = {}; state_ = State::Hosting; pingMs_ = -1; }
-    if (!isHost_ && state_ == State::Connected && now - lastPeerMs_ > kTimeoutMs) { state_ = State::Waiting; remotePlayer_ = {}; pingMs_ = -1; lastHelloMs_ = 0; }
+    if (!isHost_ && state_ == State::Connected && now - lastPeerMs_ > kTimeoutMs) { state_ = State::Waiting; remotePlayer_ = {}; pingMs_ = -1; lastHelloMs_ = 0; handshakeStartedMs_ = now; }
 }
 void LanNetwork::stop() noexcept {
     if (socket_ != INVALID_SOCKET) { closesocket(socket_); socket_ = INVALID_SOCKET; }
     if (winsockStarted_) { WSACleanup(); winsockStarted_ = false; }
     isHost_ = false; hasPeer_ = false; peer_ = {}; broadcasts_.clear(); remotePlayer_ = {}; nextSequence_ = 1; lastRemoteStateMs_ = 0;
-    pingMs_ = -1; lastHelloMs_ = lastPingMs_ = lastPeerMs_ = 0; lastDiscoveryMs_ = discoveryStartedMs_ = 0; state_ = State::Offline;
+    pingMs_ = -1; lastHelloMs_ = lastPingMs_ = lastPeerMs_ = 0; lastDiscoveryMs_ = discoveryStartedMs_ = handshakeStartedMs_ = 0; state_ = State::Offline;
 }
 const char* LanNetwork::stateText() const noexcept {
     switch (state_) {
