@@ -75,15 +75,15 @@ int main() {
     }
     if (!hostPingMeasured || !clientPingMeasured) {
         client.stop(); host.stop();
-        std::cerr << "FAIL: round-trip ping was not measured by both peers\\n";
+        std::cerr << "FAIL: round-trip ping was not measured by both peers\n";
         return 5;
     }
 
     LanNetwork extraClient;
     if (!extraClient.discoverHost(27890)) {
         client.stop(); host.stop();
-        std::cerr << "FAIL: second client could not start LAN discovery\\n";
-        return 5;
+        std::cerr << "FAIL: second client could not start LAN discovery\n";
+        return 6;
     }
     bool busyRejected = false;
     for (int i=0; i<300; ++i) {
@@ -99,8 +99,8 @@ int main() {
     extraClient.stop();
     if (!busyRejected) {
         client.stop(); host.stop();
-        std::cerr << "FAIL: host did not reject a second LAN client\\n";
-        return 6;
+        std::cerr << "FAIL: host did not reject a second LAN client\n";
+        return 7;
     }
 
     client.stop();
@@ -116,13 +116,13 @@ int main() {
     }
     host.stop();
     if (!disconnectCleanedUp) {
-        std::cerr << "FAIL: host did not expire disconnected peer and clear remote state\\n";
-        return 7;
+        std::cerr << "FAIL: host did not expire disconnected peer and clear remote state\n";
+        return 8;
     }
     LanNetwork noHost;
     if (!noHost.joinHost("127.0.0.1", 1)) {
-        std::cerr << "FAIL: could not start no-host timeout test\\n";
-        return 8;
+        std::cerr << "FAIL: could not start no-host timeout test\n";
+        return 9;
     }
     bool handshakeTimedOut = false;
     for (int i=0; i<1100; ++i) {
@@ -135,9 +135,9 @@ int main() {
     }
     noHost.stop();
     if (!handshakeTimedOut) {
-        std::cerr << "FAIL: unanswered HELLO handshake did not time out\\n";
-        return 9;
+        std::cerr << "FAIL: unanswered HELLO handshake did not time out\n";
+        return 10;
     }
-    std::cout << "PASS: LAN discovery, handshake, bidirectional state, busy-host rejection, disconnect cleanup and handshake timeout\\n";
+    std::cout << "PASS: LAN discovery, handshake, bidirectional state, busy-host rejection, disconnect cleanup and handshake timeout\n";
     return 0;
 }
