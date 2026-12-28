@@ -13,14 +13,14 @@ int main() {
         std::cerr << "FAIL: host could not bind UDP 27890\n";
         return 1;
     }
-    if (!client.joinHost("127.0.0.1", 27890)) {
+    if (!client.discoverHost(27890)) {
         std::cerr << "FAIL: client could not open UDP socket\n";
         host.stop();
         return 2;
     }
 
     bool connected = false;
-    for (int i=0; i<300; ++i) {
+    for (int i=0; i<1500; ++i) {
         host.poll();
         client.poll();
         if (host.state()==LanNetwork::State::Connected &&
@@ -31,7 +31,7 @@ int main() {
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
     if (!connected) {
-        std::cerr << "FAIL: UDP HELLO/WELCOME handshake timed out\n";
+        std::cerr << "FAIL: LAN broadcast discovery / UDP HELLO-WELCOME handshake timed out\n";
         client.stop(); host.stop();
         return 3;
     }
@@ -63,6 +63,6 @@ int main() {
         std::cerr << "FAIL: player-state packet exchange did not work in both directions\n";
         return 4;
     }
-    std::cout << "PASS: UDP handshake and bidirectional player-state packets\n";
+    std::cout << "PASS: LAN broadcast discovery, UDP handshake and bidirectional player-state packets\n";
     return 0;
 }
