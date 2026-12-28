@@ -4,6 +4,8 @@ Two-player LAN connection prototype for the offline ViceHook environment. This i
 
 ## Current prototype
 
+- Performs a bounded, read-only discovery scan at startup in common Windows profile locations (`USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `PROGRAMDATA`) for likely GTA / Rockstar / VODKa save-file candidates. It reports only the candidate count; it does not read or modify candidate contents.
+
 - Built as a x64 ASI against the official ViceHook plugin SDK.
 - F6 requests the ViceMP-LAN page in ViceMenu. Use the menu's normal close control to leave it.
 - Menu actions: start a LAN host, join the configured host, disconnect.
@@ -34,7 +36,8 @@ Replace the example address with the host computer's local IPv4 address. The hos
 
 - ViceHook's documented support is offline story mode. This project does not bypass anti-cheat, connect to protected online services, or modify official multiplayer.
 - A successful UDP handshake only proves the two PCs can exchange packets. It does not prove that the game can spawn or synchronize remote player entities.
-- Character, vehicle, animation, and world synchronization are future work and require verified supported game APIs.
+- Character, vehicle, animation, mission, inventory, and world synchronization are future work and require verified supported game APIs and a confirmed save-file format.
+- Save discovery is not save parsing: the current scanner only finds likely file candidates by path/name/extension. It does not yet identify owners, decode mission flags, load two profiles, merge world state, or write saves. Do not treat the candidate count as proof that all saves were found.
 - The current menu shows connection actions; it does not yet display a live player list or ping value.
 
 ## Troubleshooting
