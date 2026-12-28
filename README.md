@@ -35,7 +35,7 @@ The discovery uses IPv4 broadcast. Some routers or managed networks block broadc
 
 ## Troubleshooting
 
-- If the menu says **Host busy / not found**, start the host first and make sure no other client is occupying its one-player slot; then run automatic discovery again.
+- If the menu says **Host busy - one player connected**, the host already has its one client; disconnect that session before another client joins. If it says **Host not found / connection failed**, start the host first and check UDP 27890/firewall settings.
 - If the host is not found, verify Windows Firewall allows inbound UDP 27890 on the host's Private network profile.
 - If connected but ping remains `--`, check that UDP 27890 is allowed in both directions on both PCs.
 - Confirm both PCs are on the same local subnet and that the router does not isolate wired clients.
