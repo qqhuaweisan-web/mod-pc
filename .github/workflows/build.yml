@@ -23,6 +23,8 @@ jobs:
         run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DVICEHOOK_SDK="${{ github.workspace }}/vendor/vicehook-template/SDK" -DVICEHOOK_SIM=ON
       - name: Build ASI and simulator
         run: cmake --build build --config Release
+      - name: Test LAN UDP handshake and bidirectional player-state packets
+        run: ctest --test-dir build -C Release --output-on-failure
       - name: Test F6 overlay menu in simulator
         shell: pwsh
         run: |
