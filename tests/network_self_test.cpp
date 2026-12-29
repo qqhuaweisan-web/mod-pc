@@ -2,11 +2,39 @@
 #include <chrono>
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <thread>
 
 static bool floatClose(float a, float b) { return std::fabs(a-b) < 0.01f; }
 
 int main() {
+    LanPlayerState validState{};
+    if (!isValidLanPlayerState(validState)) {
+        std::cerr << "FAIL: default player state should be valid\n";
+        return 20;
+    }
+    LanPlayerState invalidState = validState;
+    invalidState.x = std::numeric_limits<float>::quiet_NaN();
+    if (isValidLanPlayerState(invalidState)) {
+        std::cerr << "FAIL: non-finite position was accepted\n";
+        return 21;
+    }
+    invalidState = validState; invalidState.heading = 361.0f;
+    if (isValidLanPlayerState(invalidState)) {
+        std::cerr << "FAIL: out-of-range heading was accepted\n";
+        return 22;
+    }
+    invalidState = validState; invalidState.health = 1001;
+    if (isValidLanPlayerState(invalidState)) {
+        std::cerr << "FAIL: out-of-range health was accepted\n";
+        return 23;
+    }
+    invalidState = validState; invalidState.actionFlags = 0x80u;
+    if (isValidLanPlayerState(invalidState)) {
+        std::cerr << "FAIL: unknown action flag was accepted\n";
+        return 24;
+    }
+
     LanNetwork host;
     LanNetwork client;
     if (!host.startHost()) {
@@ -64,7 +92,6 @@ int main() {
         return 4;
     }
 
-    // A packet with a valid shape but from an unrelated UDP endpoint must not replace the peer state.
 #pragma pack(push, 1)
     struct SpoofPacket { char magic[4]; std::uint32_t sequence; float x,y,z,heading; std::uint16_t health; std::uint8_t actionFlags; };
 #pragma pack(pop)
@@ -221,6 +248,6 @@ int main() {
         std::cerr << "FAIL: unanswered HELLO handshake did not time out\n";
         return 19;
     }
-    std::cout << "PASS: LAN discovery, handshake, bidirectional position/health/action state, spoof rejection, busy-host rejection, disconnect cleanup, reconnect recovery and handshake timeout\n";
+    std::cout << "PASS: LAN discovery, handshake, validated bidirectional player-state packets, malformed-state rejection, spoof rejection, busy-host rejection, disconnect cleanup, reconnect recovery and handshake timeout\n";
     return 0;
 }
