@@ -72,8 +72,8 @@ void syncPlayers(){
    state.heading=ENTITY::GET_ENTITY_HEADING(localPed);
    const int health=ENTITY::GET_ENTITY_HEALTH(localPed);
    state.health=static_cast<std::uint16_t>(health<0?0:(health>1000?1000:health));
-   if(PED::IS_PED_RUNNING(localPed)) state.actionFlags|=0x01u;
-   if(PED::IS_PED_SPRINTING(localPed)) state.actionFlags|=0x02u;
+   if(TASK::IS_PED_RUNNING(localPed)) state.actionFlags|=0x01u;
+   if(TASK::IS_PED_SPRINTING(localPed)) state.actionFlags|=0x02u;
    if(PED::IS_PED_JUMPING(localPed)) state.actionFlags|=0x04u;
    state.valid=true;
    g_network.sendPlayerState(state);
