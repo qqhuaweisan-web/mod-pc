@@ -1,46 +1,38 @@
-# ViceMP-LAN
+# World Real Cars Overhaul
 
-Experimental two-player LAN synchronization prototype for the offline ViceHook environment. This is not a complete multiplayer mod.
+A ViceHook Lua mod for GTA 6 VODKA Continued. It discovers installed add-on vehicle models whose model names or displayed names identify real-world manufacturers, groups them by region, and provides an in-game spawn menu.
 
-## Current implementation
+## Important scope
 
-- x64 ASI built against the official ViceHook plugin SDK.
-- F8-only overlay menu; connection state, round-trip ping and remote-player status; use Up/Down, Enter and Backspace/Esc.
-- Automatic IPv4 LAN discovery on UDP port 27890, broadcasting to active network-interface subnets plus the limited broadcast address.
-- Host/client HELLO/WELCOME handshake, symmetric heartbeat pings, round-trip latency on both clients, handshake timeout and stale-peer cleanup.
-- The host explicitly rejects a second client while its one-player slot is occupied.
-- Each connected client sends its local player position, heading, health, and running/sprinting/jumping flags at approximately 20 updates per second.
-- The other client receives validated, sequenced player-state packets. Both outbound and inbound state is checked for finite coordinates, bounded position/heading/health, and known action flags.
-- A remote ped is spawned and its position/heading are smoothed toward the latest received state; remote health is applied and jump-start events are replayed.
-- One host and one client are supported.
+This first release is a **catalogue and add-on integration layer**, not a pack of newly authored 3D cars. ViceHook's documented Lua API can discover and spawn models that are already installed, but this repository does not contain licensed vehicle meshes, textures, badges, or handling data. A real BMW, Toyota, BYD, Ferrari, etc. will appear only when a compatible vehicle add-on containing that actual model is installed. The mod will not disguise a vanilla fictional GTA car as a real brand.
 
-## F8 menu and version compatibility
+## Compatibility
 
-The F8 diagnostics overlay is intentionally available even when ViceHook is too old or its version cannot be verified. In that case the overlay displays a compatibility warning and all LAN actions remain disabled. LAN networking and remote-ped synchronization require ViceHook 0.21.0 or newer. This avoids silently making F8 appear broken on older installations.
+- Target game: GTA 6 VODKA Continued 1.1.3 (not yet runtime-verified)
+- Required: ViceHook 0.37.0 or newer, with ViceMenu and Lua mods enabled
+- Install path: `mods/scripts/world-real-cars-overhaul/main.lua`
 
-## LAN setup
+## Install
 
-1. Install the official ViceHook 0.37.0 build on both computers (minimum supported: 0.21.0). Use the same ViceHook version and the same ViceMP-LAN release on both PCs; avoid leaving two competing `ViceHook.dll` copies. ViceHook 0.10.1 is rejected by the plugin. Run in offline story mode only.
-2. Install the mod through the launcher's **Mods** menu / configured mods directory. For VODKA, use its `mods` directory (normally `mods` beside `vodka.exe` or `%LOCALAPPDATA%\\VODKA\\mods`, depending on the launcher setup). Do not assume the mod belongs beside `ViceHook.dll`; follow the launcher's configured mod path. Keep only one copy of the plugin and check `ViceHook.log` to confirm it loaded.
-3. Open the menu with **F8**. The menu is opened and closed with **F8**. On the host, choose **Start LAN host**.
-4. On the joining computer, open F8 and choose **Find LAN game automatically**.
-5. Allow the game/mod through Windows Defender Firewall on the **Private** network. The host must receive UDP port 27890.
-6. Both computers must be on the same LAN/subnet. Router features such as AP/client isolation must be disabled.
+1. Install ViceHook 0.37.0 and enable ViceMenu.
+2. Copy the `scripts/world-real-cars-overhaul` folder into the game's `mods/scripts` folder.
+3. Start the game, load a save, and open ViceMenu with F4.
+4. Choose **Main → Lua mods → Reload Lua mods**.
+5. Open **World Real Cars**. Use **Refresh installed cars** after adding or removing vehicle add-ons.
 
-The discovery uses IPv4 broadcast. Some routers or managed networks block broadcast traffic.
+## In-game behaviour
 
-## Important limitations
+- Scans ViceHook's vehicle list and considers add-on models only.
+- Matches model names and displayed names against a curated manufacturer catalogue.
+- Groups matches by region and exposes a spawn action for each installed model.
+- Reports missing assets rather than substituting an unrelated vanilla vehicle.
 
-- The remote character is currently a visual ped proxy driven by position and heading packets. It is not a fully network-owned player entity.
-- Full animation blending, combat/shooting, inventory, weapons, vehicle occupancy and physics, world entities, mission logic, and shared mission progression are not synchronized. Only health plus running/sprinting/jumping state flags are currently carried; jump-start events are replayed, but this is not full action replication.
-- No save files are scanned or modified. Native save parsing, server synchronization, and restoring saves through the game's own save/load flow are not implemented. ViceHook 0.32+ exposes local `savesBackup` / `savesRestore` APIs, but those do not transfer backups between PCs; restore is queued for the next game start. Its `save_done` event covers autosaves only, not a save made from the pause-menu save screen. A safe native-save sync trigger and LAN backup-transfer/restore flow still need implementation.
-- The CI simulator verifies ASI loading, the F8 overlay, and safe refusal when the ViceHook version cannot be verified. A separate unit test checks rejection below 0.21.0 and acceptance of 0.21.0 and newer versions. A separate loopback integration test verifies subnet broadcast discovery, UDP handshake, bidirectional XYZ/heading/health/action packets, malformed-state rejection, unpaired-endpoint spoof rejection, second-client rejection, disconnect cleanup, reconnect with resumed player-state packets, and handshake timeout. Neither test substitutes for a real two-PC GTA session. Actual in-game LAN testing is still required.
-- ViceHook's documented support is offline story mode only. This project does not bypass anti-cheat, connect to protected online services, or modify official multiplayer.
+## Current limitations
 
-## Troubleshooting
+- Actual 3D vehicle assets, manufacturer emblems, textures, sounds and handling data must come from separately installed add-on packs.
+- The Lua API documents model discovery and spawning, not arbitrary replacement of the game's built-in vehicle textures or logos.
+- Runtime compatibility with the exact VODKA Continued 1.1.3 installation has not yet been confirmed on a game client.
 
-- If the menu says **Host busy - one player connected**, the host already has its one client; disconnect that session before another client joins. If it says **Host not found / connection failed**, start the host first and check UDP 27890/firewall settings.
-- If the host is not found, verify Windows Firewall allows inbound UDP 27890 on the host's Private network profile.
-- If connected but ping remains `--`, check that UDP 27890 is allowed in both directions on both PCs.
-- Confirm both PCs are on the same local subnet and that the router does not isolate wired clients.
-- If the remote ped does not appear, check ViceMP-LAN.log / ViceHook.log and confirm both computers use the supported GTA/ViceHook build.
+## Build
+
+GitHub Actions checks Lua syntax and creates a distributable ZIP. The ZIP contains the Lua script and ViceHook mod manifest; it does not bundle ViceHook itself or third-party vehicle assets.

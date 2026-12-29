@@ -1,62 +1,40 @@
-name: Build ViceMP-LAN
+name: Build World Real Cars Overhaul
+
 on:
   push:
-    branches: [ main, feature/visemp-launcher ]
+    branches:
+      - feature/world-real-cars-overhaul
+      - main
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  windows-x64:
-    runs-on: windows-2022
+  package:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout ViceMP-LAN
-        uses: actions/checkout@v7
-      - name: Checkout official ViceHook plugin template and SDK
-        uses: actions/checkout@v7
-        with:
-          repository: 0x000NULL/vicehook-plugin-template
-          ref: ec8c68e1030fe4762eaac2f03f5ee9e2466e411e
-          path: vendor/vicehook-template
-      - name: Configure x64
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DVICEHOOK_SDK="${{ github.workspace }}/vendor/vicehook-template/SDK" -DVICEHOOK_SIM=ON
-      - name: Build ASI and simulator
-        run: cmake --build build --config Release
-      - name: Test LAN UDP handshake and bidirectional player-state packets
-        run: ctest --test-dir build -C Release --output-on-failure --repeat until-fail:2
-      - name: Test F8 overlay menu in simulator
-        shell: pwsh
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Lua and ZIP tools
         run: |
-          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --key F8 --expect 'text: ViceMP-LAN' --expect 'text: Start LAN host' --expect 'text: Ping: --' --expect 'text: Remote player: waiting for state' --expect 'text: F8: menu' --expect 'log: ViceMP-LAN: ViceHook version check passed' --expect 'log: ViceMP-LAN: native save integration is not implemented'
-      - name: Test safe refusal when ViceHook version cannot be verified
-        shell: pwsh
+          sudo apt-get update
+          sudo apt-get install -y lua5.4 zip
+
+      - name: Check Lua syntax
+        run: luac5.4 -p scripts/world-real-cars-overhaul/main.lua
+
+      - name: Create mod package
         run: |
-          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --without getHookVersion --key F8 --expect 'text: ViceMP-LAN' --expect 'text: Menu is active; networking is disabled.' --expect 'text: Update ViceHook to 0.21.0+ for LAN features.' --expect 'log: ViceMP-LAN: cannot verify ViceHook version' --expect 'toast: ViceMP-LAN: update ViceHook to 0.21.0 or newer'
-      - name: Upload ASI artifact
-        uses: actions/upload-artifact@v7
+          mkdir -p dist
+          zip -r dist/world-real-cars-overhaul-0.1.0.zip \
+            vicemod.json scripts/world-real-cars-overhaul README.md
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
         with:
-          name: ViceMP-LAN-experimental-sync-x64
-          path: |
-            build/Release/ViceMP-LAN.asi
-            ViceMP-LAN.manifest.ini
+          name: world-real-cars-overhaul
+          path: dist/world-real-cars-overhaul-0.1.0.zip
           if-no-files-found: error
-      - name: Publish GitHub Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: ViceMP-LAN v0.1.${{ github.run_number }}
-          body: |
-            Experimental LAN player position, health and jump-state replication prototype.
-
-            Included: F8-only menu with round-trip ping and connection notifications, subnet-aware automatic LAN discovery, symmetric UDP heartbeat, handshake/disconnect timeouts, single-peer admission with busy rejection, sequenced player position/heading/health/action-flag packets, remote health application, jump-start replay, smoothed remote ped proxy, and a ViceHook 0.21.0+ runtime version guard. The release includes the matching minimum-version manifest.
-
-            Not included: full animation/combat/action replication, vehicle synchronization, shared missions, or native save synchronization. CI verifies the ASI build, repeated LAN discovery/state/heartbeat/spoof-rejection/busy/disconnect/reconnect/timeout integration tests, F8 menu, missing-version safe refusal, and a dedicated minimum-version/forward-compatibility unit test; two-PC in-game testing is still required.
-
-            ViceHook is for offline story mode only. No anti-cheat bypass or protected online use.
-          files: |
-            build/Release/ViceMP-LAN.asi
-            ViceMP-LAN.manifest.ini
-          fail_on_unmatched_files: true
