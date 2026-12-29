@@ -10,6 +10,7 @@ struct LanPlayerState {
     std::uint32_t sequence = 0;
     bool valid = false;
 };
+bool isValidLanPlayerState(const LanPlayerState& state) noexcept;
 class LanNetwork {
 public:
     enum class State : int { Offline = 0, Hosting = 1, Searching = 2, Waiting = 3, Connected = 4, Error = 5 };
