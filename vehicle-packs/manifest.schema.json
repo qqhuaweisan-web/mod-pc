@@ -34,7 +34,8 @@
     },
     "source_url": {
       "type": "string",
-      "format": "uri"
+      "format": "uri",
+      "pattern": "^https?://[^/@?#]+(?:[/?#]|$)"
     },
     "vehicles": {
       "type": "array",
