@@ -9,7 +9,7 @@ local regions = {
     name = "China",
     brands = {
       "byd", "denza", "yangwang", "zeekr", "xiaomi", "nio",
-      "hongqi", "aito", "xpeng", "avatr", "lixiang", "li_auto",
+      "hongqi", "aito", "xpeng", "avatr", "lixiang", "li_auto", "li auto", "li-auto",
       "geely", "chery", "omoda", "jaecoo", "tank", "wey",
       "leapmotor"
     }
@@ -35,7 +35,7 @@ local regions = {
   {
     name = "United Kingdom",
     brands = {
-      "rolls", "bentley", "aston", "mclaren", "jaguar", "land_rover",
+      "rolls", "bentley", "aston", "mclaren", "jaguar", "land_rover", "landrover",
       "land rover", "lotus", "mini"
     }
   },
@@ -44,9 +44,9 @@ local regions = {
     brands = {
       "volvo", "polestar", "koenigsegg", "bugatti", "peugeot",
       "renault", "citroen", "citroën", "alpine", "cupra", "seat",
-      "skoda", "škoda", "audi", "bmw", "mercedes", "porsche",
-      "ferrari", "lamborghini", "maserati", "alfa_romeo",
-      "alfa romeo", "fiat", "opel", " volkswagen", "vw"
+      "skoda", "škoda", "audi", "bmw", "mercedes", "mercedes_benz", "mercedes-benz", "porsche",
+      "ferrari", "lamborghini", "maserati", "alfa_romeo", "alfa-romeo",
+      "alfa romeo", "fiat", "opel", "volkswagen", "vw"
     }
   }
 }
