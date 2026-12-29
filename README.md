@@ -20,15 +20,19 @@ Brand detection uses whole-word matching against model and displayed names. It i
 2. Copy `scripts/world-real-cars-overhaul` from the package into the game's `mods/scripts` folder.
 3. Start the game and load a save.
 4. If using ViceMenu, open it with F4 and choose **Main → Lua mods → Reload Lua mods**.
-5. Open **World Real Cars**. Choose **Refresh installed cars** after changing your add-on vehicle collection.
+5. Press **F8** to open **World Real Cars**, or open it from ViceMenu → Lua mods. Choose **Refresh installed cars** after changing your add-on vehicle collection.
 
-## Current functionality (0.1.5)
+**F8 note:** ViceHook's current key list reports F8 as used by VIctory and by larp/VODKA. This mod registers F8 as requested, but another installed mod may also react to the same press. If that happens, open this page from ViceMenu → Lua mods instead.
+
+## Current functionality (0.1.6)
 
 - Reads installed vehicles through `vh.vehicles()`; includes only add-ons with model keys.
 - Groups supported manufacturers by region, then lists installed models under each manufacturer.
 - Normalizes uppercase accented characters used by the Skoda and Citroën aliases.
 - Spawns through `vh.spawn_vehicle()` and tags spawned entities as owned by this mod.
 - Never substitutes a stock fictional vehicle for a real-brand car.
+- Press **F8** to open the mod menu. The **Vehicle Tracker** page can check the car you're in and request removal of a recognized tracker part. It retries and reports the result; verify with the in-game WAiNK scanner. Make a manual save first.
+- Tracker removal only targets the current vehicle and does not change alarms, locks, or the stolen flag. Only four known tracker part IDs are recognized; unknown tracker variants may not be detected.
 
 ## Vehicle asset integration
 
