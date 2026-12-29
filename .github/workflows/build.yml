@@ -29,7 +29,7 @@ jobs:
       - name: Test F8 overlay menu in simulator
         shell: pwsh
         run: |
-          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --key F8 --expect 'text: ViceMP-LAN' --expect 'text: Start LAN host' --expect 'text: Ping: --' --expect 'text: Remote player: waiting for state' --expect 'text: UP/DOWN: select' --expect 'log: ViceMP-LAN: ViceHook version check passed' --expect 'log: ViceMP-LAN: native save integration is not implemented'
+          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --key F8 --expect 'text: ViceMP-LAN' --expect 'text: Start LAN host' --expect 'text: Ping: --' --expect 'text: Remote player: waiting for state' --expect 'text: F8: menu' --expect 'log: ViceMP-LAN: ViceHook version check passed' --expect 'log: ViceMP-LAN: native save integration is not implemented'
       - name: Test safe refusal when ViceHook version cannot be verified
         shell: pwsh
         run: |
