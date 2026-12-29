@@ -169,6 +169,43 @@ void reportNetworkState(){
  else if(g_lastReportedState==LanNetwork::State::Connected && current==LanNetwork::State::Waiting)showNotification("ViceMP-LAN: connection lost; reconnecting");
  g_lastReportedState=current;
 }
+void autoConnectFromLauncherConfig(){
+ HMODULE pluginModule=GetModuleHandleW(L"ViceMP-LAN.asi");
+ if(!pluginModule)return;
+ wchar_t modulePath[32768]{};
+ const DWORD length=GetModuleFileNameW(pluginModule,modulePath,static_cast<DWORD>(std::size(modulePath)));
+ if(length==0||length>=std::size(modulePath))return;
+ std::wstring iniPath(modulePath,length);
+ const auto separator=iniPath.find_last_of(L"\\\\/");
+ if(separator==std::wstring::npos)return;
+ iniPath.resize(separator+1);
+ iniPath+=L"ViceMP-LAN.ini";
+ if(GetPrivateProfileIntW(L"Connection",L"AutoConnect",0,iniPath.c_str())!=1)return;
+ wchar_t mode[32]{};
+ GetPrivateProfileStringW(L"Connection",L"Mode",L"discover",mode,static_cast<DWORD>(std::size(mode)),iniPath.c_str());
+ if(_wcsicmp(mode,L"discover")==0){
+  if(g_network.discoverHost())showNotification("ViceMP-LAN: launcher started automatic LAN discovery");
+  else showNotification("ViceMP-LAN: launcher LAN discovery could not start");
+  logLine("ViceMP-LAN: launcher config requested automatic LAN discovery.");
+ }else if(_wcsicmp(mode,L"join")==0){
+  wchar_t address[64]{};
+  GetPrivateProfileStringW(L"Connection",L"Address",L"",address,static_cast<DWORD>(std::size(address)),iniPath.c_str());
+  const unsigned portValue=GetPrivateProfileIntW(L"Connection",L"Port",27890,iniPath.c_str());
+  if(address[0]==L'\\0'||portValue==0||portValue>65535){
+   logLine("ViceMP-LAN: launcher config has an invalid server address or port.");
+   showNotification("ViceMP-LAN: invalid server address in launcher config");
+   return;
+  }
+  const std::string ipv4(address,address+wcslen(address));
+  if(g_network.joinHost(ipv4,static_cast<unsigned short>(portValue))){
+   logLine("ViceMP-LAN: launcher config requested connection to "+ipv4+".");
+   showNotification("ViceMP-LAN: connecting to launcher-selected host");
+  }else{
+   logLine("ViceMP-LAN: could not start connection from launcher config.");
+   showNotification("ViceMP-LAN: could not start server connection");
+  }
+ }
+}
 void scriptMain(){
  g_hookSupported=supportedViceHookVersion();
  logLine("ViceMP-LAN: menu hotkey registered: F8.");
@@ -177,6 +214,7 @@ void scriptMain(){
   logLine("ViceMP-LAN: native save integration is not implemented; no save files were scanned or modified.");
   logLine("ViceMP-LAN: automatic UDP broadcast discovery enabled on port 27890.");
   logLine("ViceMP-LAN: experimental remote ped position replication enabled; missions, vehicles and save sync are not implemented.");
+  autoConnectFromLauncherConfig();
  }else{
   logLine("ViceMP-LAN: F8 diagnostics menu remains available; LAN actions are disabled until ViceHook 0.21.0+ is installed.");
  }
