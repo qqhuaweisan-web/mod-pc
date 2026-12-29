@@ -85,13 +85,15 @@ local function spawn_vehicle(vehicle)
     ped,
     { x = 0.0, y = 6.0, z = 0.0 }
   )
-  local heading = vh.native("ENTITY::GET_ENTITY_HEADING", ped)
+  local heading_degrees = vh.native("ENTITY::GET_ENTITY_HEADING", ped)
 
-  if not position or not heading then
+  if not position or not heading_degrees then
     return vh.notify("Could not read the player's position")
   end
 
-  local entity = vh.spawn_vehicle(vehicle.key, position, heading)
+  -- GET_ENTITY_HEADING returns degrees; vh.spawn_vehicle expects radians.
+  local heading_radians = math.rad(heading_degrees)
+  local entity = vh.spawn_vehicle(vehicle.key, position, heading_radians)
   if not entity then
     return vh.notify("The game refused model: " .. tostring(vehicle.name))
   end
