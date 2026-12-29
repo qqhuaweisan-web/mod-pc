@@ -4,10 +4,12 @@ A separate single-player ViceHook ASI prototype for VODKA Continued.
 
 ## First version
 
-- F7 opens the in-game menu.
+- 0 opens/closes the in-game menu.
+- 1 starts the stage dance; 2 stops it; 3 closes the menu.
+- Top-row number keys and numeric keypad are both supported.
 - Up/Down selects an item; Enter activates it; Backspace/Esc closes the menu.
 - Start stage dance plays a stock female bar-front dance clip on the currently controlled player character.
-- F8 starts the dance directly; F9 requests that it stop.
+- Keys 4-9 are reserved for future actions.
 - The player must be on foot. Use it while controlling Lucia.
 - The mod does not edit save files or game archives and does not connect to ViceMP-LAN.
 
