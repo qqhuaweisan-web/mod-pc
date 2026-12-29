@@ -2,8 +2,7 @@
 -- Run with: lua5.4 tests/smoke.lua
 
 local pages = {}
-local spawned = nil
-local owned = nil
+local spawned, owned = nil, nil
 local notices = {}
 
 local function make_page(name)
@@ -35,6 +34,8 @@ vh = {
       { addon = true, key = 101, name = "toyota_supra_a90", shown = "Toyota Supra" },
       { addon = true, key = 102, name = "zeekr_001", shown = "Zeekr 001" },
       { addon = true, key = 103, name = "notforded", shown = "Not Forded" },
+      { addon = true, key = 105, name = "mercedes_benz_e_class", shown = "Mercedes-Benz E-Class" },
+      { addon = true, key = 106, name = "aston_martin_db12", shown = "Aston Martin DB12" },
       { addon = false, key = 104, name = "audi_r8", shown = "Audi R8" }
     }
   end,
@@ -57,15 +58,19 @@ vh = {
 
 assert(loadfile("scripts/world-real-cars-overhaul/main.lua"))()
 
-assert(pages["Japan"].actions["Toyota Supra"], "Toyota add-on should be listed")
-assert(pages["China"].actions["Zeekr 001"], "Zeekr add-on should be listed")
-assert(not pages["United States"].actions["Not Forded"], "substring false-positive must be rejected")
-assert(not pages["Europe"].actions["Audi R8"], "stock vehicle must be excluded")
+assert(pages["Toyota"].actions["Toyota Supra"], "Toyota model should appear under manufacturer")
+assert(pages["Zeekr"].actions["Zeekr 001"], "Zeekr model should appear under manufacturer")
+assert(pages["Mercedes-Benz"].actions["Mercedes-Benz E-Class"], "multiword brand alias should match")
+assert(pages["Aston Martin"].actions["Aston Martin DB12"], "Aston Martin alias should match")
+assert(not pages["Ford"].actions["Not Forded"], "substring false-positive must be rejected")
+assert(not pages["Audi"].actions["Audi R8"], "stock vehicle must be excluded")
+assert(pages["Japan"].links["Toyota"], "region page should link to brands with installed cars")
+assert(pages["China"].links["Zeekr"], "China page should link to installed Chinese brands")
 
-pages["Japan"].actions["Toyota Supra"]()
+pages["Toyota"].actions["Toyota Supra"]()
 assert(spawned and spawned.key == 101, "spawn should use the add-on model key")
-assert(math.abs(spawned.heading - math.pi / 2) < 0.000001, "degrees must be converted to radians")
+assert(math.abs(spawned.heading - math.pi / 2) < 0.000001, "heading degrees must be converted to radians")
 assert(owned and owned.entity == 500, "spawned entity should be tagged")
 assert(owned.owner == "World Real Cars Overhaul", "entity owner tag should be stable")
 
-print("PASS: catalogue filtering, menu entries, spawn arguments and ownership tag")
+print("PASS: manufacturer catalogue, whole-word matching, add-on filtering and vehicle spawning")
