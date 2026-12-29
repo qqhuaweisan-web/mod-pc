@@ -115,6 +115,10 @@ local brand_pages = {}
 
 local function normalize(value)
   if type(value) ~= "string" then return "" end
+  -- Lua's string.lower is ASCII-only; fold the uppercase accented letters we use
+  -- in manufacturer aliases before lowercasing the rest of the model name.
+  value = value:gsub("Ë", "e"):gsub("Ö", "o"):gsub("Ü", "u")
+  value = value:gsub("Š", "s"):gsub("Č", "c"):gsub("Ž", "z")
   value = string.lower(value)
   value = value:gsub("ë", "e"):gsub("ö", "o"):gsub("ü", "u")
   value = value:gsub("š", "s"):gsub("č", "c"):gsub("ž", "z")
