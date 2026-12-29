@@ -48,10 +48,18 @@ def validate_pack(pack_dir):
         for field in fields:
             if not isinstance(field,str) or not field.strip():
                 errors.append(f"{label}: file paths must be non-empty strings"); continue
+            # Keep manifests portable and prevent path traversal (including Windows separators).
+            if "\\\\" in field:
+                errors.append(f"{label}: unsafe asset path '{field}'"); continue
             relative=Path(field)
             if relative.is_absolute() or ".." in relative.parts:
                 errors.append(f"{label}: unsafe asset path '{field}'"); continue
-            if not (pack_dir/relative).is_file():
+            candidate=(pack_dir/relative).resolve()
+            try:
+                candidate.relative_to(pack_dir.resolve())
+            except ValueError:
+                errors.append(f"{label}: asset path escapes its pack folder: '{field}'"); continue
+            if not candidate.is_file():
                 errors.append(f"{label}: asset file does not exist: '{field}'")
     return errors
 
