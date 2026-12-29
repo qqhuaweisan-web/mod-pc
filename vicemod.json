@@ -1,7 +1,7 @@
 {
   "id": "world-real-cars-overhaul",
   "name": "World Real Cars Overhaul",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "author": "qqhuaweisan-web",
   "needs": {
     "vicehook": "0.37.0"
