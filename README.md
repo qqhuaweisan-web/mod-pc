@@ -14,6 +14,10 @@ Experimental two-player LAN synchronization prototype for the offline ViceHook e
 - A remote ped is spawned and its position/heading are smoothed toward the latest received state; remote health is applied and jump-start events are replayed.
 - One host and one client are supported.
 
+## F6 menu and version compatibility
+
+The F6 diagnostics overlay is intentionally available even when ViceHook is too old or its version cannot be verified. In that case the overlay displays a compatibility warning and all LAN actions remain disabled. LAN networking and remote-ped synchronization require ViceHook 0.21.0 or newer. This avoids silently making F6 appear broken on older installations.
+
 ## LAN setup
 
 1. Install the official ViceHook 0.37.0 build on both computers (minimum supported: 0.21.0). Use the same ViceHook version and the same ViceMP-LAN release on both PCs; avoid leaving two competing `ViceHook.dll` copies. ViceHook 0.10.1 is rejected by the plugin. Run in offline story mode only.
