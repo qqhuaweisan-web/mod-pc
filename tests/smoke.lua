@@ -1,0 +1,71 @@
+-- Offline smoke test for World Real Cars Overhaul.
+-- Run with: lua5.4 tests/smoke.lua
+
+local pages = {}
+local spawned = nil
+local owned = nil
+local notices = {}
+
+local function make_page(name)
+  local page = { name = name, actions = {}, links = {}, infos = {} }
+  function page:action(label, callback)
+    self.actions[label] = callback
+    return self
+  end
+  function page:link(label, target)
+    self.links[label] = target
+    return self
+  end
+  function page:info(message)
+    self.infos[#self.infos + 1] = message
+    return self
+  end
+  function page:clear()
+    self.actions, self.links, self.infos = {}, {}, {}
+    return self
+  end
+  pages[name] = page
+  return page
+end
+
+vh = {
+  page = make_page,
+  vehicles = function()
+    return {
+      { addon = true, key = 101, name = "toyota_supra_a90", shown = "Toyota Supra" },
+      { addon = true, key = 102, name = "zeekr_001", shown = "Zeekr 001" },
+      { addon = true, key = 103, name = "notforded", shown = "Not Forded" },
+      { addon = false, key = 104, name = "audi_r8", shown = "Audi R8" }
+    }
+  end,
+  native = function(name)
+    if name == "PLAYER::PLAYER_PED_ID" then return 1 end
+    if name == "ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS" then
+      return { x = 1, y = 2, z = 3 }
+    end
+    if name == "ENTITY::GET_ENTITY_HEADING" then return 90 end
+  end,
+  spawn_vehicle = function(key, position, heading)
+    spawned = { key = key, position = position, heading = heading, entity = 500 }
+    return 500
+  end,
+  entity_owner = function(entity, owner)
+    owned = { entity = entity, owner = owner }
+  end,
+  notify = function(message) notices[#notices + 1] = message end
+}
+
+assert(loadfile("scripts/world-real-cars-overhaul/main.lua"))()
+
+assert(pages["Japan"].actions["Toyota Supra"], "Toyota add-on should be listed")
+assert(pages["China"].actions["Zeekr 001"], "Zeekr add-on should be listed")
+assert(not pages["United States"].actions["Not Forded"], "substring false-positive must be rejected")
+assert(not pages["Europe"].actions["Audi R8"], "stock vehicle must be excluded")
+
+pages["Japan"].actions["Toyota Supra"]()
+assert(spawned and spawned.key == 101, "spawn should use the add-on model key")
+assert(math.abs(spawned.heading - math.pi / 2) < 0.000001, "degrees must be converted to radians")
+assert(owned and owned.entity == 500, "spawned entity should be tagged")
+assert(owned.owner == "World Real Cars Overhaul", "entity owner tag should be stable")
+
+print("PASS: catalogue filtering, menu entries, spawn arguments and ownership tag")
