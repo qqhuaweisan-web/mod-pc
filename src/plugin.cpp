@@ -170,7 +170,9 @@ void reportNetworkState(){
  g_lastReportedState=current;
 }
 void scriptMain(){
- g_hookSupported=supportedViceHookVersion();\n logLine("ViceMP-LAN: menu hotkeys registered: F6 and Scroll Lock (backup).");\n showNotification("ViceMP-LAN loaded: press F6 or Scroll Lock");
+ g_hookSupported=supportedViceHookVersion();
+ logLine("ViceMP-LAN: menu hotkeys registered: F6 and Scroll Lock (backup).");
+ showNotification("ViceMP-LAN loaded: press F6 or Scroll Lock");
  if(g_hookSupported){
   logLine("ViceMP-LAN: native save integration is not implemented; no save files were scanned or modified.");
   logLine("ViceMP-LAN: automatic UDP broadcast discovery enabled on port 27890.");
