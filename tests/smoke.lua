@@ -36,6 +36,8 @@ vh = {
       { addon = true, key = 103, name = "notforded", shown = "Not Forded" },
       { addon = true, key = 105, name = "mercedes_benz_e_class", shown = "Mercedes-Benz E-Class" },
       { addon = true, key = 106, name = "aston_martin_db12", shown = "Aston Martin DB12" },
+      { addon = true, key = 107, name = "octavia_2025", shown = "ŠKODA OCTAVIA" },
+      { addon = true, key = 108, name = "c5_aircross", shown = "CITROËN C5 AIRCROSS" },
       { addon = false, key = 104, name = "audi_r8", shown = "Audi R8" }
     }
   end,
@@ -62,6 +64,8 @@ assert(pages["Toyota"].actions["Toyota Supra"], "Toyota model should appear unde
 assert(pages["Zeekr"].actions["Zeekr 001"], "Zeekr model should appear under manufacturer")
 assert(pages["Mercedes-Benz"].actions["Mercedes-Benz E-Class"], "multiword brand alias should match")
 assert(pages["Aston Martin"].actions["Aston Martin DB12"], "Aston Martin alias should match")
+assert(pages["Skoda"].actions["ŠKODA OCTAVIA"], "uppercase Š in Skoda should normalize")
+assert(pages["Citroen"].actions["CITROËN C5 AIRCROSS"], "uppercase Ë in Citroën should normalize")
 assert(not pages["Ford"].actions["Not Forded"], "substring false-positive must be rejected")
 assert(not pages["Audi"].actions["Audi R8"], "stock vehicle must be excluded")
 assert(pages["Japan"].links["Toyota"], "region page should link to brands with installed cars")
@@ -73,4 +77,4 @@ assert(math.abs(spawned.heading - math.pi / 2) < 0.000001, "heading degrees must
 assert(owned and owned.entity == 500, "spawned entity should be tagged")
 assert(owned.owner == "World Real Cars Overhaul", "entity owner tag should be stable")
 
-print("PASS: manufacturer catalogue, whole-word matching, add-on filtering and vehicle spawning")
+print("PASS: manufacturer catalogue, Unicode name normalization, whole-word matching, add-on filtering and vehicle spawning")
