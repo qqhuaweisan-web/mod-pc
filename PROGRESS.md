@@ -1,0 +1,44 @@
+# Autopilot checkpoint — World Real Cars Overhaul
+
+Updated: 2026-12-29 (UTC)
+
+## Goal and acceptance criteria
+Continue the authorized World Real Cars Overhaul work for GTA 6 VODKA Continued 1.1.3 with ViceHook 0.37.0. Preserve `main`; work only on `feature/world-real-cars-overhaul`. Do not claim runtime compatibility without an in-game test. Do not bundle third-party assets without redistribution permission.
+
+## Repository
+- Repository: `qqhuaweisan-web/mod-pc`
+- Branch: `feature/world-real-cars-overhaul`
+- Latest verified change in this session: `ca61e7240852579de37ef3e40d2aed83f1e8d706` — correct Windows path separator check in the vehicle-pack validator.
+- Manifest version: `0.1.3`
+
+## Current status
+Active, but unattended AI execution is blocked: the repository contains a build/test workflow, not an AI agent worker entrypoint. No configured agent runtime or worker credentials/configuration were found through the available integrations. GitHub Actions alone can run the build and tests; it cannot independently plan and implement code changes.
+
+## Completed
+- Lua add-on vehicle catalogue and regional/manufacturer spawn menu remain in place.
+- Added vehicle-pack manifest template and JSON schema.
+- Added Python validator for required metadata, duplicate model keys, safe relative paths, and referenced file existence.
+- Added Python unit tests for valid manifests, missing assets, parent-path traversal, and missing license metadata.
+- Updated README, package manifest, and build workflow to version 0.1.3.
+- Hardened validator path checking to reject Windows separators and resolved paths escaping the pack directory.
+
+## Verification evidence
+- Read back the current manifest and workflow from the feature branch.
+- Manifest reports version 0.1.3 and ViceHook 0.37.0 requirement.
+- Workflow defines Lua syntax check, Lua smoke test, Python validator, Python unit tests, and ZIP artifact packaging.
+- No GitHub Actions run was returned for the latest verified change SHA; therefore the 0.1.3 CI result and artifact are **not verified**.
+- No GTA 6 VODKA 1.1.3 in-game runtime test has been performed.
+- No real vehicle model assets are included.
+
+## Background runner
+- Existing automation discovered: `PC Builder — работа и отчёты`; it is paused/disabled and targets a different Minecraft project. It was not changed or reused.
+- No active automation for this vehicle-mod task was found.
+- Do not create a fake autonomous workflow. To enable unattended coding, first provide/configure a supported AI agent runtime and its narrowly scoped GitHub credential as repository secrets. Keep PR merge, release, deployment, destructive changes, and permission changes approval-gated.
+- Existing build workflow path: `.github/workflows/build.yml`; it is a CI build/test job, not an AI worker.
+
+## Next actions
+1. Inspect latest branch commit and workflow run status again.
+2. Run validator and its unit tests in a real runner; fix failures without weakening checks.
+3. Add a real AI worker only after a supported runtime/entrypoint and credentials are configured; use concurrency lock, timeout, path allowlist, iteration cap, and checkpoint artifact.
+4. Obtain a legally redistributable, game-compatible sample vehicle pack or documented asset SDK before implementing actual asset loading.
+5. Keep all work on the feature branch and update this checkpoint after each verified milestone.
