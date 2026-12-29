@@ -99,6 +99,8 @@ void scriptMain() {
     logLine("Lucia Nightlife: loaded. 0 menu, 1 start dance, 2 stop, 3 close. Single-player only.");
     logLine("Lucia Nightlife: stock female bar-front dance clip; no game files or saves are modified.");
     for (;;) {
+        blockGameKey('0'); blockGameKey('1'); blockGameKey('2'); blockGameKey('3');
+        blockGameKey(VK_NUMPAD0); blockGameKey(VK_NUMPAD1); blockGameKey(VK_NUMPAD2); blockGameKey(VK_NUMPAD3);
         if (g_open.load()) {
             blockGameKey('0'); blockGameKey(VK_NUMPAD0); blockGameKey(VK_UP); blockGameKey(VK_DOWN);
             blockGameKey(VK_RETURN); blockGameKey(VK_BACK); blockGameKey(VK_ESCAPE);
