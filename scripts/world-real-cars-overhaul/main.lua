@@ -113,6 +113,102 @@ local root = vh.page("World Real Cars")
 local region_pages = {}
 local brand_pages = {}
 
+-- Known story-mode tracker parts. IDs are unsigned 32-bit part keys.
+-- Part IDs credited in THIRD_PARTY_NOTICES.md.
+local TRACKER_PARTS = {
+  [0x8BC8BE8D] = true,
+  [0xBCD8A25F] = true,
+  [0x3A402C7E] = true,
+  [0x6CFDDD3E] = true
+}
+local tracker_page = vh.page("Vehicle Tracker")
+local tracker_job = nil
+local TRACKER_RETRY_MS = 2000
+local TRACKER_MAX_TRIES = 3
+
+local function current_vehicle()
+  local ped = vh.native("PLAYER::PLAYER_PED_ID")
+  if not ped or ped == 0 then return nil end
+  return vh.native("PED::GET_VEHICLE_PED_IS_USING", ped, false)
+end
+
+local function find_trackers(vehicle)
+  local ok, parts, full = pcall(vh.vehicle_parts, vehicle)
+  if not ok or type(parts) ~= "table" then return nil, false end
+
+  local found = {}
+  for _, id in ipairs(parts) do
+    if type(id) == "number" and TRACKER_PARTS[id & 0xFFFFFFFF] then
+      found[#found + 1] = id
+    end
+  end
+  return found, full == true
+end
+
+local function check_tracker()
+  local vehicle = current_vehicle()
+  if not vehicle then
+    return vh.notify("Tracker: get in a car first")
+  end
+
+  local found, full = find_trackers(vehicle)
+  if not found then
+    return vh.notify("Tracker: could not read this car's parts")
+  end
+  if #found > 0 then
+    return vh.notify("Tracker: a known tracker is installed")
+  end
+  if not full then
+    return vh.notify("Tracker: inspection is incomplete on this game build")
+  end
+  vh.notify("Tracker: no known tracker found")
+end
+
+local function request_tracker_removal(vehicle, found)
+  for _, id in ipairs(found) do
+    vh.log(string.format("removing tracker part 0x%X", id & 0xFFFFFFFF))
+    local ok, removed = pcall(vh.remove_part, vehicle, id)
+    if not ok or removed == false then
+      return false
+    end
+  end
+  return true
+end
+
+local function remove_tracker()
+  if tracker_job then
+    return vh.notify("Tracker: removal check is already running")
+  end
+
+  local vehicle = current_vehicle()
+  if not vehicle then
+    return vh.notify("Tracker: get in a car first")
+  end
+
+  local found, full = find_trackers(vehicle)
+  if not found then
+    return vh.notify("Tracker: could not read this car's parts")
+  end
+  if #found == 0 then
+    return vh.notify(full and "Tracker: no known tracker found"
+      or "Tracker: inspection is incomplete on this game build")
+  end
+  if not request_tracker_removal(vehicle, found) then
+    return vh.notify("Tracker: the game refused to remove a part")
+  end
+
+  tracker_job = {
+    vehicle = vehicle,
+    tries = 1,
+    at = vh.ticks() + TRACKER_RETRY_MS
+  }
+  vh.notify("Tracker: removal requested; checking the car...")
+end
+
+tracker_page:action("Check tracker on current car", check_tracker)
+tracker_page:action("Remove tracker from current car", remove_tracker)
+tracker_page:info("Only affects the car you are currently driving. Save first.")
+
 local function normalize(value)
   if type(value) ~= "string" then return "" end
   -- Lua's string.lower is ASCII-only; fold the uppercase accented letters we use
@@ -244,6 +340,7 @@ local function refresh()
   root:clear()
   root:info("Real-brand add-ons found: " .. tostring(total))
   root:action("Refresh installed cars", refresh)
+  root:link("Vehicle Tracker", tracker_page)
   for _, region in ipairs(regions) do
     root:link(region.name, region_pages[region.name])
   end
@@ -256,5 +353,43 @@ local function refresh()
 end
 
 root:action("Refresh installed cars", refresh)
+root:link("Vehicle Tracker", tracker_page)
 root:info("Only installed add-on models are listed. No stock cars are relabelled.")
+
+vh.hotkey("F8", function()
+  root:open()
+end)
+
+vh.on_frame(function()
+  if not tracker_job or vh.ticks() < tracker_job.at then return end
+
+  local exists_ok, exists = pcall(vh.native, "ENTITY::DOES_ENTITY_EXIST", tracker_job.vehicle)
+  if not exists_ok or not exists then
+    tracker_job = nil
+    return vh.notify("Tracker: the car is no longer available")
+  end
+
+  local found, full = find_trackers(tracker_job.vehicle)
+  if not found then
+    tracker_job = nil
+    return vh.notify("Tracker: could not confirm the result; check with WAiNK")
+  end
+  if #found == 0 then
+    tracker_job = nil
+    return vh.notify(full and "Tracker: removed. Check with WAiNK to confirm"
+      or "Tracker: known part removed; inspection is incomplete, check with WAiNK")
+  end
+  if tracker_job.tries >= TRACKER_MAX_TRIES then
+    tracker_job = nil
+    return vh.notify("Tracker: the game kept the tracker part")
+  end
+
+  tracker_job.tries = tracker_job.tries + 1
+  tracker_job.at = vh.ticks() + TRACKER_RETRY_MS
+  if not request_tracker_removal(tracker_job.vehicle, found) then
+    tracker_job = nil
+    return vh.notify("Tracker: the game refused a retry")
+  end
+end)
+
 refresh()
