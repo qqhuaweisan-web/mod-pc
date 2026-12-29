@@ -1,0 +1,37 @@
+name: Build Lucia Nightlife
+on:
+  push:
+    branches: [ lucia-nightlife-singleplayer ]
+    paths:
+      - "LuciaNightlife/**"
+      - ".github/workflows/lucia-nightlife.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout Lucia Nightlife
+        uses: actions/checkout@v7
+      - name: Checkout official ViceHook plugin template and SDK
+        uses: actions/checkout@v7
+        with:
+          repository: 0x000NULL/vicehook-plugin-template
+          ref: ec8c68e1030fe4762eaac2f03f5ee9e2466e411e
+          path: vendor/vicehook-template
+      - name: Configure x64
+        shell: pwsh
+        run: cmake -S LuciaNightlife -B build-lucia -G "Visual Studio 17 2022" -A x64 -DVICEHOOK_SDK="$env:GITHUB_WORKSPACE/vendor/vicehook-template/SDK"
+      - name: Build ASI
+        run: cmake --build build-lucia --config Release
+      - name: Test F8 dance animation request in simulator
+        shell: pwsh
+        run: |
+          & "build-lucia/vhsim/vhsim.exe" "build-lucia/Release/Lucia-Nightlife.asi" --result PLAYER_PED_ID=7,9 --result IS_PED_ON_FOOT=1 --result HAS_ANIM_DICT_LOADED=1 --result IS_ENTITY_PLAYING_ANIM=1 --key F8 --ticks 2 --expect "native TASK::PLAY_ENTITY_SCRIPTED_ANIM(7, 9,"
+      - name: Upload ASI artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Lucia-Nightlife-x64
+          path: build-lucia/Release/Lucia-Nightlife.asi
+          if-no-files-found: error
