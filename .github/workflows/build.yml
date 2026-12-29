@@ -42,11 +42,11 @@ jobs:
       - name: Create mod package
         run: |
           mkdir -p dist
-          zip -r dist/world-real-cars-overhaul-0.1.5.zip \
-            vicemod.json scripts/world-real-cars-overhaul vehicle-packs README.md
+          zip -r dist/world-real-cars-overhaul-0.1.6.zip \
+            vicemod.json scripts/world-real-cars-overhaul vehicle-packs README.md THIRD_PARTY_NOTICES.md
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
           name: world-real-cars-overhaul
-          path: dist/world-real-cars-overhaul-0.1.5.zip
+          path: dist/world-real-cars-overhaul-0.1.6.zip
           if-no-files-found: error
