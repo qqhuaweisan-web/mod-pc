@@ -38,13 +38,14 @@ def validate_pack(pack_dir):
         if isinstance(key,str):
             if key in seen: errors.append(f"{label}: duplicate model_key '{key}'")
             seen.add(key)
-        fields=["model_file","handling_file"]
+        fields=[vehicle.get("model_file")]
+        for optional_field in ("handling_file","badge_file"):
+            if optional_field in vehicle:
+                fields.append(vehicle.get(optional_field))
         textures=vehicle.get("texture_files",[])
         if not isinstance(textures,list):
             errors.append(f"{label}: texture_files must be an array"); textures=[]
         fields.extend(textures)
-        badge=vehicle.get("badge_file")
-        if badge: fields.append(badge)
         for field in fields:
             if not isinstance(field,str) or not field.strip():
                 errors.append(f"{label}: file paths must be non-empty strings"); continue
