@@ -22,7 +22,7 @@ Brand detection uses whole-word matching against model and displayed names. It i
 4. If using ViceMenu, open it with F4 and choose **Main → Lua mods → Reload Lua mods**.
 5. Open **World Real Cars**. Choose **Refresh installed cars** after changing your add-on vehicle collection.
 
-## Current functionality (0.1.3)
+## Current functionality (0.1.4)
 
 - Reads installed vehicles through `vh.vehicles()`; includes only add-ons with model keys.
 - Groups supported manufacturers by region, then lists installed models under each manufacturer.
@@ -31,10 +31,10 @@ Brand detection uses whole-word matching against model and displayed names. It i
 
 ## Vehicle asset integration
 
-The `vehicle-packs/` directory defines a manifest format for separately licensed add-on assets. The validator checks required metadata, model keys, safe relative paths, and referenced file presence. The example manifest is a template, not a real vehicle pack.
+The `vehicle-packs/` directory defines a manifest format for separately licensed add-on assets. The validator checks manifest structure and types, metadata, duplicate model keys, safe relative paths, and referenced file presence. The example manifest is a template, not a real vehicle pack.
 
 No 3D models, badges, textures, sounds, or handling files are included. The exact GTA 6 VODKA 1.1.3 asset format and loading path still need confirmation from a compatible sample pack or SDK. Validation does not prove in-game compatibility or legal rights.
 
 ## Build and tests
 
-GitHub Actions checks Lua syntax, runs the Lua smoke test, validates vehicle-pack manifests with Python's standard library, runs validator unit tests, then creates a distributable ZIP. The package includes the Lua mod, manifest schema and validation tools; it does not bundle ViceHook or third-party vehicle assets.
+GitHub Actions checks Lua syntax, runs the Lua smoke test, validates vehicle-pack manifests with Python's standard library, runs validator unit tests, then creates a distributable ZIP. The ZIP contains the Lua mod, manifest schema and example template, and README; CI validation tools remain in the source repository. It does not bundle ViceHook or third-party vehicle assets.
