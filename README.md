@@ -22,21 +22,19 @@ Brand detection uses whole-word matching against model and displayed names. It i
 4. If using ViceMenu, open it with F4 and choose **Main → Lua mods → Reload Lua mods**.
 5. Open **World Real Cars**. Choose **Refresh installed cars** after changing your add-on vehicle collection.
 
-## Current functionality (0.1.2)
+## Current functionality (0.1.3)
 
-- Reads the installed vehicle list through the documented `vh.vehicles()` API.
-- Includes only models marked as add-ons and having a valid model key.
+- Reads installed vehicles through `vh.vehicles()`; includes only add-ons with model keys.
 - Groups supported manufacturers by region, then lists installed models under each manufacturer.
-- Supports manufacturer names and common aliases for Chinese, Japanese, Korean, American, British and European makes.
 - Spawns through `vh.spawn_vehicle()` and tags spawned entities as owned by this mod.
-- Reports when no matching add-on assets are installed; it never substitutes a stock vehicle.
+- Never substitutes a stock fictional vehicle for a real-brand car.
 
-## Not included yet
+## Vehicle asset integration
 
-- New 3D vehicle assets, manufacturer emblems, textures, sounds, and handling data.
-- Automatic replacement of fictional in-game logos or brand names.
-- A guarantee of compatibility with the exact VODKA Continued 1.1.3 runtime. The published ViceHook compatibility notes list the game build it supports; this project still needs an in-game test on the user's exact installation.
+The `vehicle-packs/` directory defines a manifest format for separately licensed add-on assets. The validator checks required metadata, model keys, safe relative paths, and referenced file presence. The example manifest is a template, not a real vehicle pack.
+
+No 3D models, badges, textures, sounds, or handling files are included. The exact GTA 6 VODKA 1.1.3 asset format and loading path still need confirmation from a compatible sample pack or SDK. Validation does not prove in-game compatibility or legal rights.
 
 ## Build and tests
 
-GitHub Actions checks Lua syntax, runs an offline smoke test for manufacturer grouping, whole-word matching, add-on filtering and spawn arguments, then creates a distributable ZIP. The ZIP contains this Lua mod and its package manifest; it does not bundle ViceHook or third-party vehicle assets.
+GitHub Actions checks Lua syntax, runs the Lua smoke test, validates vehicle-pack manifests with Python's standard library, runs validator unit tests, then creates a distributable ZIP. The package includes the Lua mod, manifest schema and validation tools; it does not bundle ViceHook or third-party vehicle assets.
