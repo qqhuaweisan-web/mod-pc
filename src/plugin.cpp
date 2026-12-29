@@ -19,6 +19,7 @@ Vector3 g_remoteDrawPosition{};
 float g_remoteDrawHeading=0.0f;
 bool g_remotePositionInitialized=false;
 std::uint8_t g_remoteActionFlags=0;
+bool g_hookSupported=false;
 
 unsigned long long nowMs(){
  return static_cast<unsigned long long>(std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -38,6 +39,15 @@ void onKey(DWORD k,WORD,BYTE,BOOL,BOOL,BOOL wasDown,BOOL up){
  else if(k==VK_BACK||k==VK_ESCAPE)g_open.store(false);
 }
 void drawMenu(){
+ if(!g_hookSupported){
+  drawRect(.035f,.25f,.36f,.20f,0x080D16E8);
+  drawRect(.035f,.25f,.36f,.045f,0xE91E63F0);
+  drawText("ViceMP-LAN",.05f,.258f,.026f,0xFFFFFFFF,0);
+  drawText("Menu is active; networking is disabled.",.05f,.325f,.016f,0xFFFFFFFF,0);
+  drawText("Update ViceHook to 0.21.0+ for LAN features.",.05f,.355f,.014f,0xFFD080FF,0);
+  drawText("F6: close",.05f,.395f,.014f,0xC8D0DDFF,0);
+  return;
+ }
  const char* labels[]={"Find LAN game automatically","Start LAN host","Disconnect"};
  drawRect(.035f,.25f,.34f,.315f,0x080D16E8);
  drawRect(.035f,.25f,.34f,.045f,0xE91E63F0);
@@ -155,18 +165,26 @@ void reportNetworkState(){
  g_lastReportedState=current;
 }
 void scriptMain(){
- if(!supportedViceHookVersion()){
-  for(;;) WAIT(1000);
+ g_hookSupported=supportedViceHookVersion();
+ if(g_hookSupported){
+  logLine("ViceMP-LAN: native save integration is not implemented; no save files were scanned or modified.");
+  logLine("ViceMP-LAN: automatic UDP broadcast discovery enabled on port 27890.");
+  logLine("ViceMP-LAN: experimental remote ped position replication enabled; missions, vehicles and save sync are not implemented.");
+ }else{
+  logLine("ViceMP-LAN: F6 diagnostics menu remains available; LAN actions are disabled until ViceHook 0.21.0+ is installed.");
  }
- logLine("ViceMP-LAN: native save integration is not implemented; no save files were scanned or modified.");
- logLine("ViceMP-LAN: automatic UDP broadcast discovery enabled on port 27890.");
- logLine("ViceMP-LAN: experimental remote ped position replication enabled; missions, vehicles and save sync are not implemented.");
  for(;;){
   if(g_open.load()){blockGameKey(VK_F6);blockGameKey(VK_UP);blockGameKey(VK_DOWN);blockGameKey(VK_RETURN);blockGameKey(VK_BACK);blockGameKey(VK_ESCAPE);drawMenu();}
-  const int a=g_action.exchange(-1);if(a>=0)runAction(a);
-  g_network.poll();
-  reportNetworkState();
-  syncPlayers();
+  const int a=g_action.exchange(-1);
+  if(a>=0){
+   if(g_hookSupported)runAction(a);
+   else showNotification("ViceMP-LAN: update ViceHook to 0.21.0+ to use LAN");
+  }
+  if(g_hookSupported){
+   g_network.poll();
+   reportNetworkState();
+   syncPlayers();
+  }
   WAIT(0);
  }
 }
