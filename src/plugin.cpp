@@ -31,7 +31,12 @@ float angleDelta(float from,float to){
 }
 void onKey(DWORD k,WORD,BYTE,BOOL,BOOL,BOOL wasDown,BOOL up){
  if(wasDown||up)return;
- if(k==VK_F6){g_open.store(!g_open.load());return;}
+ if(k==VK_F6 || k==VK_SCROLL){
+  const bool opening=!g_open.load();
+  g_open.store(opening);
+  logLine(opening ? "ViceMP-LAN: menu opened by hotkey." : "ViceMP-LAN: menu closed by hotkey.");
+  return;
+ }
  if(!g_open.load())return;
  if(k==VK_UP)g_selected.store((g_selected.load()+2)%3);
  else if(k==VK_DOWN)g_selected.store((g_selected.load()+1)%3);
@@ -45,7 +50,7 @@ void drawMenu(){
   drawText("ViceMP-LAN",.05f,.258f,.026f,0xFFFFFFFF,0);
   drawText("Menu is active; networking is disabled.",.05f,.325f,.016f,0xFFFFFFFF,0);
   drawText("Update ViceHook to 0.21.0+ for LAN features.",.05f,.355f,.014f,0xFFD080FF,0);
-  drawText("F6: close",.05f,.395f,.014f,0xC8D0DDFF,0);
+  drawText("F6 / Scroll Lock: close",.05f,.395f,.014f,0xC8D0DDFF,0);
   return;
  }
  const char* labels[]={"Find LAN game automatically","Start LAN host","Disconnect"};
@@ -58,7 +63,7 @@ void drawMenu(){
  const std::string pingText=ping>=0?"Ping: "+std::to_string(ping)+" ms":"Ping: --";
  drawText(pingText.c_str(),.05f,.493f,.014f,0xC8D0DDFF,0);
  drawText(g_remotePed.valid()?"Remote player: visible":"Remote player: waiting for state",.05f,.511f,.014f,0xC8D0DDFF,0);
- drawText("UP/DOWN: select   ENTER: choose   BACKSPACE: close",.045f,.531f,.012f,0xC8D0DDFF,0);
+ drawText("F6 / Scroll Lock: menu   UP/DOWN: select   ENTER: choose   BACKSPACE: close",.045f,.531f,.012f,0xC8D0DDFF,0);
 }
 void releaseRemotePed(){
  if(g_remotePed.valid())ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED(reinterpret_cast<Any>(&g_remotePed));
@@ -165,7 +170,7 @@ void reportNetworkState(){
  g_lastReportedState=current;
 }
 void scriptMain(){
- g_hookSupported=supportedViceHookVersion();
+ g_hookSupported=supportedViceHookVersion();\n logLine("ViceMP-LAN: menu hotkeys registered: F6 and Scroll Lock (backup).");\n showNotification("ViceMP-LAN loaded: press F6 or Scroll Lock");
  if(g_hookSupported){
   logLine("ViceMP-LAN: native save integration is not implemented; no save files were scanned or modified.");
   logLine("ViceMP-LAN: automatic UDP broadcast discovery enabled on port 27890.");
@@ -174,7 +179,7 @@ void scriptMain(){
   logLine("ViceMP-LAN: F6 diagnostics menu remains available; LAN actions are disabled until ViceHook 0.21.0+ is installed.");
  }
  for(;;){
-  if(g_open.load()){blockGameKey(VK_F6);blockGameKey(VK_UP);blockGameKey(VK_DOWN);blockGameKey(VK_RETURN);blockGameKey(VK_BACK);blockGameKey(VK_ESCAPE);drawMenu();}
+  if(g_open.load()){blockGameKey(VK_F6);blockGameKey(VK_SCROLL);blockGameKey(VK_UP);blockGameKey(VK_DOWN);blockGameKey(VK_RETURN);blockGameKey(VK_BACK);blockGameKey(VK_ESCAPE);drawMenu();}
   const int a=g_action.exchange(-1);
   if(a>=0){
    if(g_hookSupported)runAction(a);
