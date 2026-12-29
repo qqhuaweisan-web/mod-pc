@@ -33,7 +33,7 @@ jobs:
       - name: Test safe refusal when ViceHook version cannot be verified
         shell: pwsh
         run: |
-          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --without getHookVersion --expect 'log: ViceMP-LAN: cannot verify ViceHook version' --expect 'toast: ViceMP-LAN: update ViceHook to 0.21.0 or newer'
+          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --without getHookVersion --key F6 --expect 'text: ViceMP-LAN' --expect 'text: Menu is active; networking is disabled.' --expect 'text: Update ViceHook to 0.21.0+ for LAN features.' --expect 'log: ViceMP-LAN: cannot verify ViceHook version' --expect 'toast: ViceMP-LAN: update ViceHook to 0.21.0 or newer'
       - name: Upload ASI artifact
         uses: actions/upload-artifact@v7
         with:
