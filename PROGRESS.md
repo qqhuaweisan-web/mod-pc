@@ -8,7 +8,7 @@ Continue the authorized World Real Cars Overhaul work for GTA 6 VODKA Continued 
 ## Repository
 - Repository: `qqhuaweisan-web/mod-pc`
 - Branch: `feature/world-real-cars-overhaul`
-- Latest verified change in this session: `ca61e7240852579de37ef3e40d2aed83f1e8d706` — correct Windows path separator check in the vehicle-pack validator.
+- Latest verified change in this session: `8866c7d7271aba6c2714a6ec6925c9b8dfbe31ac` — add bounded CI runtime and per-ref concurrency (includes validator path hardening in prior commit).
 - Manifest version: `0.1.3`
 
 ## Current status
@@ -25,7 +25,7 @@ Active, but unattended AI execution is blocked: the repository contains a build/
 ## Verification evidence
 - Read back the current manifest and workflow from the feature branch.
 - Manifest reports version 0.1.3 and ViceHook 0.37.0 requirement.
-- Workflow defines Lua syntax check, Lua smoke test, Python validator, Python unit tests, and ZIP artifact packaging.
+- Workflow defines Lua syntax check, Lua smoke test, Python validator, Python unit tests, and ZIP artifact packaging; it now has a 20-minute job timeout and per-ref concurrency guard.
 - No GitHub Actions run was returned for the latest verified change SHA; therefore the 0.1.3 CI result and artifact are **not verified**.
 - No GTA 6 VODKA 1.1.3 in-game runtime test has been performed.
 - No real vehicle model assets are included.
