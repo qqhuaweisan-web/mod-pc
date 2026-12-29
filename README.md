@@ -9,9 +9,9 @@ Experimental two-player LAN synchronization prototype for the offline ViceHook e
 - Automatic IPv4 LAN discovery on UDP port 27890, broadcasting to active network-interface subnets plus the limited broadcast address.
 - Host/client HELLO/WELCOME handshake, symmetric heartbeat pings, round-trip latency on both clients, handshake timeout and stale-peer cleanup.
 - The host explicitly rejects a second client while its one-player slot is occupied.
-- Each connected client sends its local player position and heading at approximately 20 updates per second.
+- Each connected client sends its local player position, heading, health, and running/sprinting/jumping flags at approximately 20 updates per second.
 - The other client receives validated, sequenced player-state packets.
-- A remote ped is spawned and its position/heading are smoothed toward the latest received state.
+- A remote ped is spawned and its position/heading are smoothed toward the latest received state; remote health is applied and jump-start events are replayed.
 - One host and one client are supported.
 
 ## LAN setup
@@ -28,7 +28,7 @@ The discovery uses IPv4 broadcast. Some routers or managed networks block broadc
 ## Important limitations
 
 - The remote character is currently a visual ped proxy driven by position and heading packets. It is not a fully network-owned player entity.
-- Player animation, actions, combat state, health, inventory, weapons, vehicle occupancy, vehicle physics, world entities, mission logic, and shared mission progression are not synchronized.
+- Full animation blending, combat/shooting, inventory, weapons, vehicle occupancy and physics, world entities, mission logic, and shared mission progression are not synchronized. Only health plus running/sprinting/jumping state flags are currently carried; jump-start events are replayed, but this is not full action replication.
 - No save files are scanned or modified. Native save parsing, server synchronization, and restoring saves through the game's own save/load flow are not implemented. ViceHook 0.32+ exposes local `savesBackup` / `savesRestore` APIs, but those do not transfer backups between PCs; restore is queued for the next game start. Its `save_done` event covers autosaves only, not a save made from the pause-menu save screen. A safe native-save sync trigger and LAN backup-transfer/restore flow still need implementation.
 - The CI simulator verifies ASI loading, the F6 overlay, and safe refusal when the ViceHook version cannot be verified. A separate unit test checks rejection below 0.21.0 and acceptance of 0.21.0 and newer versions. A separate loopback integration test verifies subnet broadcast discovery, UDP handshake, bidirectional XYZ/heading packets, unpaired-endpoint spoof rejection, second-client rejection, disconnect cleanup, reconnect with resumed player-state packets, and handshake timeout. Neither test substitutes for a real two-PC GTA session. Actual in-game LAN testing is still required.
 - ViceHook's documented support is offline story mode only. This project does not bypass anti-cheat, connect to protected online services, or modify official multiplayer.
