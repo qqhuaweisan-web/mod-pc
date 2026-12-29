@@ -22,9 +22,10 @@ std::atomic_int g_selected{0}, g_action{-1};
 const char* g_status = "Ready";
 void onKey(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL held, BOOL up) {
     if (held || up) return;
-    if (key == VK_F7) { g_open.store(!g_open.load()); return; }
-    if (key == VK_F8) { g_startRequested.store(true); return; }
-    if (key == VK_F9) { g_stopRequested.store(true); return; }
+    if (key == '0' || key == VK_NUMPAD0) { g_open.store(!g_open.load()); return; }
+    if (key == '1' || key == VK_NUMPAD1) { g_startRequested.store(true); return; }
+    if (key == '2' || key == VK_NUMPAD2) { g_stopRequested.store(true); return; }
+    if (key == '3' || key == VK_NUMPAD3) { g_open.store(false); return; }
     if (!g_open.load()) return;
     if (key == VK_UP) g_selected.store((g_selected.load() + 2) % 3);
     else if (key == VK_DOWN) g_selected.store((g_selected.load() + 1) % 3);
@@ -42,7 +43,7 @@ void drawMenu() {
         drawText(labels[i], .06f, y, .021f, 0xFFFFFFFF, 0);
     }
     drawText(g_status, .05f, .475f, .015f, 0xC8D0DDFF, 0);
-    drawText("F7: menu  F8: start  F9: stop  ENTER: select", .045f, .495f, .012f, 0xC8D0DDFF, 0);
+    drawText("0: menu  1: start  2: stop  3: close  4-9: reserved", .045f, .495f, .012f, 0xC8D0DDFF, 0);
 }
 bool loadDanceDictionary() {
     const int dict = static_cast<int>(kDanceDict);
@@ -95,11 +96,11 @@ void stopDance() {
     showNotification("Lucia Nightlife: performance stopped");
 }
 void scriptMain() {
-    logLine("Lucia Nightlife: loaded. F7 menu, F8 start dance, F9 stop. Single-player only.");
+    logLine("Lucia Nightlife: loaded. 0 menu, 1 start dance, 2 stop, 3 close. Single-player only.");
     logLine("Lucia Nightlife: stock female bar-front dance clip; no game files or saves are modified.");
     for (;;) {
         if (g_open.load()) {
-            blockGameKey(VK_F7); blockGameKey(VK_UP); blockGameKey(VK_DOWN);
+            blockGameKey('0'); blockGameKey(VK_NUMPAD0); blockGameKey(VK_UP); blockGameKey(VK_DOWN);
             blockGameKey(VK_RETURN); blockGameKey(VK_BACK); blockGameKey(VK_ESCAPE);
             drawMenu();
         }
