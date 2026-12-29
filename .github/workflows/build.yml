@@ -1,5 +1,4 @@
 name: Build World Real Cars Overhaul
-
 on:
   push:
     branches:
@@ -7,37 +6,34 @@ on:
       - main
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   package:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
       - name: Install Lua and ZIP tools
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.4 zip
-
       - name: Check Lua syntax
         run: luac5.4 -p scripts/world-real-cars-overhaul/main.lua tests/smoke.lua
-
-      - name: Run offline smoke test
+      - name: Run Lua smoke test
         run: lua5.4 tests/smoke.lua
-
+      - name: Validate vehicle-pack manifests
+        run: |
+          python3 tools/validate_vehicle_packs.py
+          python3 -m unittest discover -s tests -p 'test_*.py' -v
       - name: Create mod package
         run: |
           mkdir -p dist
-          zip -r dist/world-real-cars-overhaul-0.1.1.zip \
-            vicemod.json scripts/world-real-cars-overhaul README.md
-
+          zip -r dist/world-real-cars-overhaul-0.1.3.zip \
+            vicemod.json scripts/world-real-cars-overhaul vehicle-packs README.md
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
           name: world-real-cars-overhaul
-          path: dist/world-real-cars-overhaul-0.1.1.zip
+          path: dist/world-real-cars-overhaul-0.1.3.zip
           if-no-files-found: error
