@@ -21,6 +21,14 @@ struct PlayerPacket { char magic[4]; std::uint32_t sequence; float x, y, z, head
 #pragma pack(pop)
 constexpr char kPlayerPacketMagic[4] = {'V', 'M', 'P', '1'};
 }
+bool isValidLanPlayerState(const LanPlayerState& state) noexcept {
+    return std::isfinite(state.x) && std::isfinite(state.y) &&
+        std::isfinite(state.z) && std::isfinite(state.heading) &&
+        std::fabs(state.x) < 100000.0f && std::fabs(state.y) < 100000.0f &&
+        std::fabs(state.z) < 100000.0f && std::fabs(state.heading) <= 360.0f &&
+        state.health <= 1000u &&
+        (state.actionFlags & static_cast<std::uint8_t>(~0x07u)) == 0;
+}
 bool LanNetwork::openSocket() {
     WSADATA data{};
     if (WSAStartup(MAKEWORD(2, 2), &data) != 0) return false;
@@ -96,7 +104,7 @@ void LanNetwork::sendTo(const char* message, const sockaddr_in& destination) {
     if (socket_ != INVALID_SOCKET) (void)sendto(socket_, message, static_cast<int>(std::strlen(message)), 0, reinterpret_cast<const sockaddr*>(&destination), static_cast<int>(sizeof(destination)));
 }
 void LanNetwork::sendPlayerState(const LanPlayerState& state) {
-    if (socket_ == INVALID_SOCKET || state_ != State::Connected || !hasPeer_ || !state.valid) return;
+    if (socket_ == INVALID_SOCKET || state_ != State::Connected || !hasPeer_ || !state.valid || !isValidLanPlayerState(state)) return;
     PlayerPacket packet{}; std::memcpy(packet.magic, kPlayerPacketMagic, sizeof(packet.magic));
     packet.sequence = nextSequence_++; packet.x = state.x; packet.y = state.y; packet.z = state.z; packet.heading = state.heading;
     packet.health = state.health; packet.actionFlags = state.actionFlags;
@@ -118,15 +126,15 @@ void LanNetwork::poll() {
         if (received <= 0) continue;
         if (received == static_cast<int>(sizeof(PlayerPacket))) {
             PlayerPacket packet{}; std::memcpy(&packet, buffer, sizeof(packet));
+            LanPlayerState decoded{};
+            decoded.x = packet.x; decoded.y = packet.y; decoded.z = packet.z; decoded.heading = packet.heading;
+            decoded.health = packet.health; decoded.actionFlags = packet.actionFlags;
             const bool correctPeer = hasPeer_ && samePeer(peer_, from);
-            const bool validPacket = std::memcmp(packet.magic, kPlayerPacketMagic, sizeof(packet.magic)) == 0
-                && std::isfinite(packet.x) && std::isfinite(packet.y) && std::isfinite(packet.z) && std::isfinite(packet.heading)
-                && std::fabs(packet.x) < 100000.0f && std::fabs(packet.y) < 100000.0f && std::fabs(packet.z) < 100000.0f
-                && std::fabs(packet.heading) <= 360.0f && packet.health <= 1000u
-                && (packet.actionFlags & static_cast<std::uint8_t>(~0x07u)) == 0;
+            const bool validPacket = std::memcmp(packet.magic, kPlayerPacketMagic, sizeof(packet.magic)) == 0 &&
+                isValidLanPlayerState(decoded);
             if (correctPeer && validPacket && packet.sequence > remotePlayer_.sequence) {
-                remotePlayer_.x = packet.x; remotePlayer_.y = packet.y; remotePlayer_.z = packet.z; remotePlayer_.heading = packet.heading;
-                remotePlayer_.health = packet.health; remotePlayer_.actionFlags = packet.actionFlags;
+                remotePlayer_.x = decoded.x; remotePlayer_.y = decoded.y; remotePlayer_.z = decoded.z; remotePlayer_.heading = decoded.heading;
+                remotePlayer_.health = decoded.health; remotePlayer_.actionFlags = decoded.actionFlags;
                 remotePlayer_.sequence = packet.sequence; remotePlayer_.valid = true; lastRemoteStateMs_ = now; lastPeerMs_ = now;
             }
             fromLength = static_cast<int>(sizeof(from)); continue;
