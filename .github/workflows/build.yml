@@ -51,7 +51,7 @@ jobs:
           body: |
             Experimental LAN player position, health and jump-state replication prototype.
 
-            Included: F8 menu with round-trip ping and connection notifications, subnet-aware automatic LAN discovery, symmetric UDP heartbeat, handshake/disconnect timeouts, single-peer admission with busy rejection, sequenced player position/heading/health/action-flag packets, remote health application, jump-start replay, smoothed remote ped proxy, and a ViceHook 0.21.0+ runtime version guard. The release includes the matching minimum-version manifest.
+            Included: F8-only menu with round-trip ping and connection notifications, subnet-aware automatic LAN discovery, symmetric UDP heartbeat, handshake/disconnect timeouts, single-peer admission with busy rejection, sequenced player position/heading/health/action-flag packets, remote health application, jump-start replay, smoothed remote ped proxy, and a ViceHook 0.21.0+ runtime version guard. The release includes the matching minimum-version manifest.
 
             Not included: full animation/combat/action replication, vehicle synchronization, shared missions, or native save synchronization. CI verifies the ASI build, repeated LAN discovery/state/heartbeat/spoof-rejection/busy/disconnect/reconnect/timeout integration tests, F8 menu, missing-version safe refusal, and a dedicated minimum-version/forward-compatibility unit test; two-PC in-game testing is still required.
 
