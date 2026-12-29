@@ -26,6 +26,11 @@ jobs:
         run: luac5.4 -p scripts/world-real-cars-overhaul/main.lua tests/smoke.lua
       - name: Run Lua smoke test
         run: lua5.4 tests/smoke.lua
+      - name: Validate manifest JSON syntax
+        run: |
+          python3 -m json.tool vehicle-packs/manifest.schema.json > /dev/null
+          python3 -m json.tool vehicle-packs/manifest.example.json > /dev/null
+          python3 -m json.tool vicemod.json > /dev/null
       - name: Validate vehicle-pack manifests
         run: |
           python3 tools/validate_vehicle_packs.py
