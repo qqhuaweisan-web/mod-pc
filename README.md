@@ -5,7 +5,7 @@ Experimental two-player LAN synchronization prototype for the offline ViceHook e
 ## Current implementation
 
 - x64 ASI built against the official ViceHook plugin SDK.
-- F6 overlay menu with connection state, round-trip ping and remote-player status; use Up/Down, Enter and Backspace/Esc.
+- F6 overlay menu with Scroll Lock as a fallback hotkey (VODKA may reserve F6); connection state, round-trip ping and remote-player status; use Up/Down, Enter and Backspace/Esc.
 - Automatic IPv4 LAN discovery on UDP port 27890, broadcasting to active network-interface subnets plus the limited broadcast address.
 - Host/client HELLO/WELCOME handshake, symmetric heartbeat pings, round-trip latency on both clients, handshake timeout and stale-peer cleanup.
 - The host explicitly rejects a second client while its one-player slot is occupied.
@@ -22,7 +22,7 @@ The F6 diagnostics overlay is intentionally available even when ViceHook is too 
 
 1. Install the official ViceHook 0.37.0 build on both computers (minimum supported: 0.21.0). Use the same ViceHook version and the same ViceMP-LAN release on both PCs; avoid leaving two competing `ViceHook.dll` copies. ViceHook 0.10.1 is rejected by the plugin. Run in offline story mode only.
 2. Install the mod through the launcher's **Mods** menu / configured mods directory. For VODKA, use its `mods` directory (normally `mods` beside `vodka.exe` or `%LOCALAPPDATA%\\VODKA\\mods`, depending on the launcher setup). Do not assume the mod belongs beside `ViceHook.dll`; follow the launcher's configured mod path. Keep only one copy of the plugin and check `ViceHook.log` to confirm it loaded.
-3. On the host, open F6 and choose **Start LAN host**.
+3. Open the menu with **F6**. If VODKA or another mod captures F6, use **Scroll Lock** instead. On the host, choose **Start LAN host**.
 4. On the joining computer, open F6 and choose **Find LAN game automatically**.
 5. Allow the game/mod through Windows Defender Firewall on the **Private** network. The host must receive UDP port 27890.
 6. Both computers must be on the same LAN/subnet. Router features such as AP/client isolation must be disabled.
