@@ -207,7 +207,8 @@ void autoConnectFromLauncherConfig(){
    ipv4.push_back(static_cast<char>(*character));
   }
   if(g_network.joinHost(ipv4,static_cast<unsigned short>(portValue))){
-   logLine("ViceMP-LAN: launcher config requested connection to "+ipv4+".");
+   const std::string connectionLog="ViceMP-LAN: launcher config requested connection to "+ipv4+".";
+   logLine(connectionLog.c_str());
    showNotification("ViceMP-LAN: connecting to launcher-selected host");
   }else{
    logLine("ViceMP-LAN: could not start connection from launcher config.");
