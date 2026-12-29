@@ -1,6 +1,6 @@
 -- World Real Cars Overhaul
--- Discovers and spawns real-brand vehicle add-ons already installed in the game.
--- Does not substitute unrelated vanilla models when an add-on is missing.
+-- Finds and spawns real-brand add-on vehicles already installed in the game.
+-- It never relabels a stock fictional vehicle as a real manufacturer.
 
 local OWNER = "World Real Cars Overhaul"
 
@@ -9,9 +9,8 @@ local regions = {
     name = "China",
     brands = {
       "byd", "denza", "yangwang", "zeekr", "xiaomi", "nio",
-      "hongqi", "aito", "xpeng", "avatr", "lixiang", "li_auto", "li auto", "li-auto",
-      "geely", "chery", "omoda", "jaecoo", "tank", "wey",
-      "leapmotor"
+      "hongqi", "aito", "xpeng", "avatr", "lixiang", "li auto", "lixang",
+      "geely", "chery", "omoda", "jaecoo", "tank", "wey", "leapmotor"
     }
   },
   {
@@ -28,25 +27,25 @@ local regions = {
   {
     name = "United States",
     brands = {
-      "ford", "chevrolet", "cadillac", "dodge", "jeep", "tesla",
+      "ford", "chevrolet", "chevy", "cadillac", "dodge", "jeep", "tesla",
       "gmc", "lincoln", "hummer", "rivian", "lucid"
     }
   },
   {
     name = "United Kingdom",
     brands = {
-      "rolls", "bentley", "aston", "mclaren", "jaguar", "land_rover", "landrover",
-      "land rover", "lotus", "mini"
+      "rolls royce", "rollsroyce", "bentley", "aston martin", "astonmartin",
+      "mclaren", "jaguar", "land rover", "landrover", "lotus", "mini"
     }
   },
   {
     name = "Europe",
     brands = {
       "volvo", "polestar", "koenigsegg", "bugatti", "peugeot",
-      "renault", "citroen", "citroën", "alpine", "cupra", "seat",
-      "skoda", "škoda", "audi", "bmw", "mercedes", "mercedes_benz", "mercedes-benz", "porsche",
-      "ferrari", "lamborghini", "maserati", "alfa_romeo", "alfa-romeo",
-      "alfa romeo", "fiat", "opel", "volkswagen", "vw"
+      "renault", "citroen", "alpine", "cupra", "seat", "skoda",
+      "audi", "bmw", "mercedes", "mercedes benz", "mercedesbenz",
+      "porsche", "ferrari", "lamborghini", "maserati", "alfa romeo",
+      "alfaromeo", "fiat", "opel", "volkswagen", "vw"
     }
   }
 }
@@ -59,15 +58,20 @@ for _, region in ipairs(regions) do
   root:link(region.name, pages[region.name])
 end
 
-local function lower(value)
+local function normalize(value)
   if type(value) ~= "string" then return "" end
-  return string.lower(value)
+  value = string.lower(value)
+  value = value:gsub("ë", "e"):gsub("ö", "o"):gsub("ü", "u")
+  value = value:gsub("š", "s"):gsub("č", "c"):gsub("ž", "z")
+  value = value:gsub("[^%w]+", " ")
+  return " " .. value:gsub("%s+", " ") .. " "
 end
 
 local function matches_region(vehicle, region)
-  local haystack = lower(vehicle.name) .. " " .. lower(vehicle.shown)
+  local haystack = normalize(vehicle.name) .. normalize(vehicle.shown)
   for _, brand in ipairs(region.brands) do
-    if string.find(haystack, lower(brand), 1, true) then
+    local needle = normalize(brand)
+    if string.find(haystack, needle, 1, true) then
       return true
     end
   end
@@ -87,13 +91,11 @@ local function spawn_vehicle(vehicle)
   )
   local heading_degrees = vh.native("ENTITY::GET_ENTITY_HEADING", ped)
 
-  if not position or not heading_degrees then
+  if not position or heading_degrees == nil then
     return vh.notify("Could not read the player's position")
   end
 
-  -- GET_ENTITY_HEADING returns degrees; vh.spawn_vehicle expects radians.
-  local heading_radians = math.rad(heading_degrees)
-  local entity = vh.spawn_vehicle(vehicle.key, position, heading_radians)
+  local entity = vh.spawn_vehicle(vehicle.key, position, math.rad(heading_degrees))
   if not entity then
     return vh.notify("The game refused model: " .. tostring(vehicle.name))
   end
@@ -110,6 +112,9 @@ local function refresh()
 
   local ok, vehicles = pcall(vh.vehicles)
   if not ok or type(vehicles) ~= "table" then
+    root:clear()
+    root:info("Could not read the installed vehicle list")
+    root:action("Refresh installed cars", refresh)
     vh.notify("Could not read the installed vehicle list")
     return
   end
@@ -118,8 +123,7 @@ local function refresh()
   for _, region in ipairs(regions) do counts[region.name] = 0 end
 
   for _, vehicle in ipairs(vehicles) do
-    -- Only add-on models are eligible. This avoids relabelling stock game cars.
-    if vehicle.addon and vehicle.key then
+    if vehicle.addon == true and vehicle.key ~= nil then
       for _, region in ipairs(regions) do
         if matches_region(vehicle, region) then
           local entry = {
@@ -142,11 +146,10 @@ local function refresh()
   for _, region in ipairs(regions) do
     local count = counts[region.name]
     total = total + count
-    if count == 0 then
-      pages[region.name]:info("No matching add-on vehicles installed")
-    else
-      pages[region.name]:info(tostring(count) .. " installed model(s)")
-    end
+    pages[region.name]:info(
+      count == 0 and "No matching add-on vehicles installed"
+        or (tostring(count) .. " installed model(s)")
+    )
   end
 
   root:clear()
@@ -164,5 +167,5 @@ local function refresh()
 end
 
 root:action("Refresh installed cars", refresh)
-root:info("Scans installed add-on vehicle models. No fictional car substitutions.")
+root:info("Scans installed add-on models. Stock fictional vehicles are never substituted.")
 refresh()
