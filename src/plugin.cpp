@@ -6,6 +6,8 @@
 #include <chrono>
 #include <cmath>
 #include <string>
+#include <iterator>
+#include <cwchar>
 
 namespace {
 LanNetwork g_network;
@@ -176,7 +178,7 @@ void autoConnectFromLauncherConfig(){
  const DWORD length=GetModuleFileNameW(pluginModule,modulePath,static_cast<DWORD>(std::size(modulePath)));
  if(length==0||length>=std::size(modulePath))return;
  std::wstring iniPath(modulePath,length);
- const auto separator=iniPath.find_last_of(L"\\\\/");
+ const auto separator=iniPath.find_last_of(L"\\/");
  if(separator==std::wstring::npos)return;
  iniPath.resize(separator+1);
  iniPath+=L"ViceMP-LAN.ini";
@@ -191,12 +193,19 @@ void autoConnectFromLauncherConfig(){
   wchar_t address[64]{};
   GetPrivateProfileStringW(L"Connection",L"Address",L"",address,static_cast<DWORD>(std::size(address)),iniPath.c_str());
   const unsigned portValue=GetPrivateProfileIntW(L"Connection",L"Port",27890,iniPath.c_str());
-  if(address[0]==L'\\0'||portValue==0||portValue>65535){
+  if(address[0]==L'\0'||portValue==0||portValue>65535){
    logLine("ViceMP-LAN: launcher config has an invalid server address or port.");
    showNotification("ViceMP-LAN: invalid server address in launcher config");
    return;
   }
-  const std::string ipv4(address,address+wcslen(address));
+  std::string ipv4;
+  for(const wchar_t* character=address;*character;++character){
+   if(*character>0x7F){
+    logLine("ViceMP-LAN: launcher config address contains non-ASCII characters.");
+    return;
+   }
+   ipv4.push_back(static_cast<char>(*character));
+  }
   if(g_network.joinHost(ipv4,static_cast<unsigned short>(portValue))){
    logLine("ViceMP-LAN: launcher config requested connection to "+ipv4+".");
    showNotification("ViceMP-LAN: connecting to launcher-selected host");
