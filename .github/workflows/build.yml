@@ -4,7 +4,11 @@ on:
     branches:
       - feature/world-real-cars-overhaul
       - main
+    paths-ignore:
+      - PROGRESS.md
   pull_request:
+    paths-ignore:
+      - PROGRESS.md
   workflow_dispatch:
 permissions:
   contents: read
