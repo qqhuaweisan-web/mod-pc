@@ -8,7 +8,7 @@ Continue the authorized World Real Cars Overhaul work for GTA 6 VODKA Continued 
 ## Repository
 - Repository: `qqhuaweisan-web/mod-pc`
 - Branch: `feature/world-real-cars-overhaul`
-- Latest verified change in this session: `8866c7d7271aba6c2714a6ec6925c9b8dfbe31ac` — add bounded CI runtime and per-ref concurrency (includes validator path hardening in prior commit).
+- Latest verified change in this session: `35bd0fd2c3e305cb8216bae278b352731ffb4cbf` — fix asset validator to inspect actual manifest paths (not literal field names).
 - Manifest version: `0.1.3`
 
 ## Current status
@@ -25,8 +25,8 @@ Active, but unattended AI execution is blocked: the repository contains a build/
 ## Verification evidence
 - Read back the current manifest and workflow from the feature branch.
 - Manifest reports version 0.1.3 and ViceHook 0.37.0 requirement.
-- Workflow defines Lua syntax check, Lua smoke test, Python validator, Python unit tests, and ZIP artifact packaging; it now has a 20-minute job timeout and per-ref concurrency guard.
-- No GitHub Actions run was returned for the latest verified change SHA; therefore the 0.1.3 CI result and artifact are **not verified**.
+- Workflow defines Lua syntax check, Lua smoke test, Python validator, Python unit tests, and ZIP artifact packaging; it has a 20-minute job timeout and per-ref concurrency guard. In run #343 the first five setup/Lua steps passed, but Python tests exposed the validator defect described above.
+- GitHub Actions run #343 (`52606180471`) tested the CI workflow commit: Lua syntax and Lua smoke test passed; Python validation failed because the validator mistakenly checked literal field names instead of manifest path values. This defect was fixed in `35bd0fd2c3e305cb8216bae278b352731ffb4cbf`; a CI run for that fix has not yet been returned, so 0.1.3 packaging remains unverified.
 - No GTA 6 VODKA 1.1.3 in-game runtime test has been performed.
 - No real vehicle model assets are included.
 
