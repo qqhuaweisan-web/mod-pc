@@ -6,7 +6,7 @@ A ViceHook Lua mod for GTA 6 VODKA Continued. It discovers installed add-on vehi
 
 This release is an **installed add-on catalogue and spawn menu**, not a pack of newly authored 3D cars. It does not contain vehicle meshes, textures, badges, sounds, or handling data. A real BMW, Toyota, BYD, Ferrari, and so on appears only if a compatible add-on with that actual vehicle is already installed. The mod does not disguise a fictional stock GTA vehicle as a real brand.
 
-Brand detection uses whole-word matching against model and displayed names. It is a name-based catalogue, not independent verification of a model's manufacturer; third-party add-on names can be inaccurate.
+Brand detection uses whole-word matching against model and displayed names. It is a name-based catalogue, not independent verification of a model's manufacturer; third-party add-on names can be inaccurate. ViceHook's `addon` flag also depends on whether it recognizes the current game build: after a game update, new stock models can temporarily be marked as add-ons until ViceHook learns that build. On an unrecognized GTA 6 VODKA build, this can cause stock models to appear in the menu.
 
 ## Compatibility
 
