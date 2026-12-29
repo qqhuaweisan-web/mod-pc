@@ -49,7 +49,7 @@ def validate_pack(pack_dir):
             if not isinstance(field,str) or not field.strip():
                 errors.append(f"{label}: file paths must be non-empty strings"); continue
             # Keep manifests portable and prevent path traversal (including Windows separators).
-            if "\\\\" in field:
+            if "\\" in field:
                 errors.append(f"{label}: unsafe asset path '{field}'"); continue
             relative=Path(field)
             if relative.is_absolute() or ".." in relative.parts:
