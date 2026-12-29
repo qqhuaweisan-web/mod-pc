@@ -6,7 +6,7 @@ A ViceHook Lua mod for GTA 6 VODKA Continued. It discovers installed add-on vehi
 
 This release is an **installed add-on catalogue and spawn menu**, not a pack of newly authored 3D cars. It does not contain vehicle meshes, textures, badges, sounds, or handling data. A real BMW, Toyota, BYD, Ferrari, and so on appears only if a compatible add-on with that actual vehicle is already installed. The mod does not disguise a fictional stock GTA vehicle as a real brand.
 
-Brand detection uses whole-word matching against model and displayed names. It is a name-based catalogue, not independent verification of a model's manufacturer; third-party add-on names can be inaccurate. ViceHook's `addon` flag also depends on whether it recognizes the current game build: after a game update, new stock models can temporarily be marked as add-ons until ViceHook learns that build. On an unrecognized GTA 6 VODKA build, this can cause stock models to appear in the menu.
+Brand detection uses whole-word matching against model and displayed names. It is a name-based catalogue, not independent verification of a model's manufacturer; third-party add-on names can be inaccurate. Uppercase accented forms used by supported aliases (such as ŠKODA and CITROËN) are normalized. ViceHook's `addon` flag also depends on whether it recognizes the current game build: after a game update, new stock models can temporarily be marked as add-ons until ViceHook learns that build. On an unrecognized GTA 6 VODKA build, this can cause stock models to appear in the menu.
 
 ## Compatibility
 
@@ -22,10 +22,11 @@ Brand detection uses whole-word matching against model and displayed names. It i
 4. If using ViceMenu, open it with F4 and choose **Main → Lua mods → Reload Lua mods**.
 5. Open **World Real Cars**. Choose **Refresh installed cars** after changing your add-on vehicle collection.
 
-## Current functionality (0.1.4)
+## Current functionality (0.1.5)
 
 - Reads installed vehicles through `vh.vehicles()`; includes only add-ons with model keys.
 - Groups supported manufacturers by region, then lists installed models under each manufacturer.
+- Normalizes uppercase accented characters used by the Skoda and Citroën aliases.
 - Spawns through `vh.spawn_vehicle()` and tags spawned entities as owned by this mod.
 - Never substitutes a stock fictional vehicle for a real-brand car.
 
