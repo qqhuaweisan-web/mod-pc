@@ -1,0 +1,30 @@
+name: Build ViceMP Launcher
+on:
+  push:
+    branches: [ feature/visemp-launcher ]
+    paths:
+      - 'launcher/**'
+      - '.github/workflows/launcher.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-launcher:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build and publish single-file launcher
+        run: dotnet publish launcher/ViceMPLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+      - name: Upload launcher executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ViceMP-Launcher-Windows-x64
+          path: launcher/bin/Release/net8.0-windows/win-x64/publish/ViceMP Launcher.exe
+          if-no-files-found: error
