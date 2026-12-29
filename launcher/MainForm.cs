@@ -217,28 +217,29 @@ internal sealed class MainForm : Form
         finally { connectButton.Enabled = checksPassed; }
     }
 
-    private static async Task<string> DiscoverHostAsync()
+    private static Task<string> DiscoverHostAsync()
     {
-        using var udp = new UdpClient(AddressFamily.InterNetwork);
-        udp.EnableBroadcast = true;
-        udp.Client.ReceiveTimeout = 350;
-        var payload = Encoding.ASCII.GetBytes("VICEMP_DISCOVER_V1");
-        var destinations = new[] { IPAddress.Broadcast };
-        foreach (var destination in destinations)
-            await udp.SendAsync(payload, new IPEndPoint(destination, 27890));
-        var stopAt = DateTime.UtcNow.AddSeconds(4);
-        while (DateTime.UtcNow < stopAt)
+        return Task.Run(() =>
         {
-            try
+            using var udp = new UdpClient(AddressFamily.InterNetwork);
+            udp.EnableBroadcast = true;
+            udp.Client.ReceiveTimeout = 400;
+            var payload = Encoding.ASCII.GetBytes("VICEMP_DISCOVER_V1");
+            udp.Send(payload, payload.Length, new IPEndPoint(IPAddress.Broadcast, 27890));
+            var stopAt = DateTime.UtcNow.AddSeconds(4);
+            while (DateTime.UtcNow < stopAt)
             {
-                var packet = await udp.ReceiveAsync().WaitAsync(TimeSpan.FromMilliseconds(400));
-                if (Encoding.ASCII.GetString(packet.Buffer) == "VICEMP_HOST_V1")
-                    return packet.RemoteEndPoint.Address.ToString();
+                try
+                {
+                    IPEndPoint remote = new(IPAddress.Any, 0);
+                    var response = udp.Receive(ref remote);
+                    if (Encoding.ASCII.GetString(response) == "VICEMP_HOST_V1")
+                        return remote.Address.ToString();
+                }
+                catch (SocketException ex) when (ex.SocketErrorCode == SocketError.TimedOut || ex.SocketErrorCode == SocketError.WouldBlock) { }
             }
-            catch (TimeoutException) { }
-            catch (SocketException) { }
-        }
-        return "";
+            return "";
+        });
     }
 
     private void LaunchAsHost()
