@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "pack_id": "example-toyota-pack",
+  "display_name": "Example Toyota Vehicle Pack",
+  "author": "Replace with asset creator",
+  "license": "Replace with exact license and permission terms",
+  "source_url": "https://example.com/replace-with-original-asset-page",
+  "vehicles": [
+    {
+      "manufacturer": "Toyota",
+      "model": "Supra",
+      "model_key": "replace_with_actual_game_model_key",
+      "model_file": "vehicles/example_model_file",
+      "texture_files": [
+        "textures/example_texture_file"
+      ],
+      "handling_file": "handling/example_handling_file",
+      "badge_file": "textures/example_badge_file"
+    }
+  ]
+}
