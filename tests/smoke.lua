@@ -4,6 +4,13 @@
 local pages = {}
 local spawned, owned = nil, nil
 local notices = {}
+local opened_page
+local hotkeys = {}
+local frame_callback
+local fake_ticks = 0
+local current_vehicle = 700
+local vehicle_parts = { 0x8BC8BE8D, 0x12345678 }
+local vehicle_parts_full = true
 
 local function make_page(name)
   local page = { name = name, actions = {}, links = {}, infos = {} }
@@ -21,6 +28,10 @@ local function make_page(name)
   end
   function page:clear()
     self.actions, self.links, self.infos = {}, {}, {}
+    return self
+  end
+  function page:open()
+    opened_page = self
     return self
   end
   pages[name] = page
@@ -43,6 +54,8 @@ vh = {
   end,
   native = function(name)
     if name == "PLAYER::PLAYER_PED_ID" then return 1 end
+    if name == "PED::GET_VEHICLE_PED_IS_USING" then return current_vehicle end
+    if name == "ENTITY::DOES_ENTITY_EXIST" then return true end
     if name == "ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS" then
       return { x = 1, y = 2, z = 3 }
     end
@@ -55,6 +68,22 @@ vh = {
   entity_owner = function(entity, owner)
     owned = { entity = entity, owner = owner }
   end,
+  vehicle_parts = function()
+    return vehicle_parts, vehicle_parts_full
+  end,
+  remove_part = function(_, id)
+    for i, part in ipairs(vehicle_parts) do
+      if part == id then
+        table.remove(vehicle_parts, i)
+        return true
+      end
+    end
+    return false
+  end,
+  ticks = function() return fake_ticks end,
+  log = function() end,
+  hotkey = function(key, callback) hotkeys[key] = callback end,
+  on_frame = function(callback) frame_callback = callback end,
   notify = function(message) notices[#notices + 1] = message end
 }
 
@@ -77,4 +106,36 @@ assert(math.abs(spawned.heading - math.pi / 2) < 0.000001, "heading degrees must
 assert(owned and owned.entity == 500, "spawned entity should be tagged")
 assert(owned.owner == "World Real Cars Overhaul", "entity owner tag should be stable")
 
-print("PASS: manufacturer catalogue, Unicode name normalization, whole-word matching, add-on filtering and vehicle spawning")
+assert(hotkeys.F8, "F8 should be registered as the menu hotkey")
+hotkeys.F8()
+assert(opened_page == pages["World Real Cars"], "F8 should open the main mod page")
+assert(pages["World Real Cars"].links["Vehicle Tracker"] == pages["Vehicle Tracker"],
+  "main page should link to vehicle tracker controls")
+
+local tracker = pages["Vehicle Tracker"]
+notices = {}
+tracker.actions["Check tracker on current car"]()
+assert(notices[#notices]:find("HAS") or notices[#notices]:find("known tracker"),
+  "tracker check should detect a known tracker")
+
+notices = {}
+tracker.actions["Remove tracker from current car"]()
+assert(#vehicle_parts == 1, "remove action should remove only the known tracker part")
+assert(notices[#notices]:find("checking"), "removal should start verification")
+
+fake_ticks = 2000
+frame_callback()
+assert(notices[#notices]:find("removed"), "verification should confirm tracker removal")
+
+notices = {}
+vehicle_parts_full = false
+tracker.actions["Check tracker on current car"]()
+assert(notices[#notices]:find("incomplete"), "partial part lists must not claim no tracker")
+
+notices = {}
+vehicle_parts_full = true
+current_vehicle = nil
+tracker.actions["Remove tracker from current car"]()
+assert(notices[#notices]:find("get in a car"), "tracker removal should require a current vehicle")
+
+print("PASS: vehicle catalogue, Unicode matching, spawn, F8 menu, tracker check/removal and partial-read handling")
