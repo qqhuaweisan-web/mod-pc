@@ -43,6 +43,7 @@ jobs:
             ViceMP-LAN.manifest.ini
           if-no-files-found: error
       - name: Publish GitHub Release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v0.1.${{ github.run_number }}
