@@ -2,11 +2,39 @@
 #include <chrono>
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <thread>
 
 static bool floatClose(float a, float b) { return std::fabs(a-b) < 0.01f; }
 
 int main() {
+    LanPlayerState validState{};
+    if (!isValidLanPlayerState(validState)) {
+        std::cerr << "FAIL: default player state should be valid\n";
+        return 20;
+    }
+    LanPlayerState invalidState = validState;
+    invalidState.x = std::numeric_limits<float>::quiet_NaN();
+    if (isValidLanPlayerState(invalidState)) {
+        std::cerr << "FAIL: non-finite position was accepted\n";
+        return 21;
+    }
+    invalidState = validState; invalidState.heading = 361.0f;
+    if (isValidLanPlayerState(invalidState)) {
+        std::cerr << "FAIL: out-of-range heading was accepted\n";
+        return 22;
+    }
+    invalidState = validState; invalidState.health = 1001;
+    if (isValidLanPlayerState(invalidState)) {
+        std::cerr << "FAIL: out-of-range health was accepted\n";
+        return 23;
+    }
+    invalidState = validState; invalidState.actionFlags = 0x80u;
+    if (isValidLanPlayerState(invalidState)) {
+        std::cerr << "FAIL: unknown action flag was accepted\n";
+        return 24;
+    }
+
     LanNetwork host;
     LanNetwork client;
     if (!host.startHost()) {
@@ -38,10 +66,10 @@ int main() {
 
     LanPlayerState clientState{};
     clientState.x=12.5f; clientState.y=-7.25f; clientState.z=3.0f;
-    clientState.heading=91.0f; clientState.valid=true;
+    clientState.heading=91.0f; clientState.health=137; clientState.actionFlags=0x05u; clientState.valid=true;
     LanPlayerState hostState{};
     hostState.x=-22.0f; hostState.y=18.0f; hostState.z=4.5f;
-    hostState.heading=270.0f; hostState.valid=true;
+    hostState.heading=270.0f; hostState.health=84; hostState.actionFlags=0x02u; hostState.valid=true;
 
     bool clientToHost=false, hostToClient=false;
     for (int i=0; i<100; ++i) {
@@ -51,9 +79,9 @@ int main() {
         client.poll();
         LanPlayerState got{};
         if (host.getRemotePlayerState(got))
-            clientToHost=got.valid && got.sequence>0 && floatClose(got.x,clientState.x)&&floatClose(got.y,clientState.y)&&floatClose(got.z,clientState.z)&&floatClose(got.heading,clientState.heading);
+            clientToHost=got.valid && got.sequence>0 && floatClose(got.x,clientState.x)&&floatClose(got.y,clientState.y)&&floatClose(got.z,clientState.z)&&floatClose(got.heading,clientState.heading)&&got.health==clientState.health&&got.actionFlags==clientState.actionFlags;
         if (client.getRemotePlayerState(got))
-            hostToClient=got.valid && got.sequence>0 && floatClose(got.x,hostState.x)&&floatClose(got.y,hostState.y)&&floatClose(got.z,hostState.z)&&floatClose(got.heading,hostState.heading);
+            hostToClient=got.valid && got.sequence>0 && floatClose(got.x,hostState.x)&&floatClose(got.y,hostState.y)&&floatClose(got.z,hostState.z)&&floatClose(got.heading,hostState.heading)&&got.health==hostState.health&&got.actionFlags==hostState.actionFlags;
         if (clientToHost && hostToClient) break;
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
@@ -64,9 +92,8 @@ int main() {
         return 4;
     }
 
-    // A packet with a valid shape but from an unrelated UDP endpoint must not replace the peer state.
 #pragma pack(push, 1)
-    struct SpoofPacket { char magic[4]; std::uint32_t sequence; float x,y,z,heading; };
+    struct SpoofPacket { char magic[4]; std::uint32_t sequence; float x,y,z,heading; std::uint16_t health; std::uint8_t actionFlags; };
 #pragma pack(pop)
     SOCKET rogue=::socket(AF_INET,SOCK_DGRAM,IPPROTO_UDP);
     if(rogue==INVALID_SOCKET){
@@ -78,7 +105,7 @@ int main() {
     hostAddress.sin_family=AF_INET;
     hostAddress.sin_port=htons(27890);
     hostAddress.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
-    SpoofPacket spoof{{'V','M','P','1'},0xFFFFFFFEu,999.0f,999.0f,999.0f,180.0f};
+    SpoofPacket spoof{{'V','M','P','1'},0xFFFFFFFEu,999.0f,999.0f,999.0f,180.0f,200u,0u};
     const int spoofSent=sendto(rogue,reinterpret_cast<const char*>(&spoof),sizeof(spoof),0,
         reinterpret_cast<const sockaddr*>(&hostAddress),sizeof(hostAddress));
     closesocket(rogue);
@@ -183,14 +210,14 @@ int main() {
     }
     LanPlayerState reconnectState{};
     reconnectState.x=4.0f; reconnectState.y=5.0f; reconnectState.z=6.0f;
-    reconnectState.heading=45.0f; reconnectState.valid=true;
+    reconnectState.heading=45.0f; reconnectState.health=111; reconnectState.actionFlags=0x03u; reconnectState.valid=true;
     reconnectClient.sendPlayerState(reconnectState);
     bool reconnectStateReceived=false;
     for(int i=0;i<50;++i){
         host.poll();
         LanPlayerState got{};
         if(host.getRemotePlayerState(got) && floatClose(got.x,reconnectState.x) &&
-           floatClose(got.y,reconnectState.y) && floatClose(got.z,reconnectState.z)){
+           floatClose(got.y,reconnectState.y) && floatClose(got.z,reconnectState.z) && got.health==reconnectState.health && got.actionFlags==reconnectState.actionFlags){
             reconnectStateReceived=true;
             break;
         }
@@ -221,6 +248,6 @@ int main() {
         std::cerr << "FAIL: unanswered HELLO handshake did not time out\n";
         return 19;
     }
-    std::cout << "PASS: LAN discovery, handshake, bidirectional state, spoof rejection, busy-host rejection, disconnect cleanup, reconnect recovery and handshake timeout\n";
+    std::cout << "PASS: LAN discovery, handshake, validated bidirectional player-state packets, malformed-state rejection, spoof rejection, busy-host rejection, disconnect cleanup, reconnect recovery and handshake timeout\n";
     return 0;
 }

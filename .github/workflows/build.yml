@@ -2,6 +2,7 @@ name: Build ViceMP-LAN
 on:
   push:
     branches: [ main ]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -25,14 +26,14 @@ jobs:
         run: cmake --build build --config Release
       - name: Test LAN UDP handshake and bidirectional player-state packets
         run: ctest --test-dir build -C Release --output-on-failure --repeat until-fail:2
-      - name: Test F6 overlay menu in simulator
+      - name: Test F8 overlay menu in simulator
         shell: pwsh
         run: |
-          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --key F6 --expect 'text: ViceMP-LAN' --expect 'text: Start LAN host' --expect 'text: Ping: --' --expect 'text: Remote player: waiting for state' --expect 'text: UP/DOWN: select' --expect 'log: ViceMP-LAN: ViceHook version check passed' --expect 'log: ViceMP-LAN: native save integration is not implemented'
+          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --key F8 --expect 'text: ViceMP-LAN' --expect 'text: Start LAN host' --expect 'text: Ping: --' --expect 'text: Remote player: waiting for state' --expect 'text: F8: menu' --expect 'log: ViceMP-LAN: ViceHook version check passed' --expect 'log: ViceMP-LAN: native save integration is not implemented'
       - name: Test safe refusal when ViceHook version cannot be verified
         shell: pwsh
         run: |
-          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --without getHookVersion --expect 'log: ViceMP-LAN: cannot verify ViceHook version' --expect 'toast: ViceMP-LAN: update ViceHook to 0.21.0 or newer'
+          & "build/vhsim/vhsim.exe" "build/Release/ViceMP-LAN.asi" --without getHookVersion --key F8 --expect 'text: ViceMP-LAN' --expect 'text: Menu is active; networking is disabled.' --expect 'text: Update ViceHook to 0.21.0+ for LAN features.' --expect 'log: ViceMP-LAN: cannot verify ViceHook version' --expect 'toast: ViceMP-LAN: update ViceHook to 0.21.0 or newer'
       - name: Upload ASI artifact
         uses: actions/upload-artifact@v7
         with:
@@ -42,16 +43,17 @@ jobs:
             ViceMP-LAN.manifest.ini
           if-no-files-found: error
       - name: Publish GitHub Release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v0.1.${{ github.run_number }}
           name: ViceMP-LAN v0.1.${{ github.run_number }}
           body: |
-            Experimental LAN player position replication prototype.
+            Experimental LAN player position, health and jump-state replication prototype.
 
-            Included: F6 menu with round-trip ping and connection notifications, subnet-aware automatic LAN discovery, symmetric UDP heartbeat, handshake/disconnect timeouts, single-peer admission with busy rejection, sequenced player position/heading packets, smoothed remote ped proxy, and a ViceHook 0.21.0+ runtime version guard. The release includes the matching minimum-version manifest.
+            Included: F8-only menu with round-trip ping and connection notifications, subnet-aware automatic LAN discovery, symmetric UDP heartbeat, handshake/disconnect timeouts, single-peer admission with busy rejection, sequenced player position/heading/health/action-flag packets, remote health application, jump-start replay, smoothed remote ped proxy, and a ViceHook 0.21.0+ runtime version guard. The release includes the matching minimum-version manifest.
 
-            Not included: player animation/action replication, vehicle synchronization, shared missions, or native save synchronization. CI verifies the ASI build, repeated LAN discovery/state/heartbeat/spoof-rejection/busy/disconnect/reconnect/timeout integration tests, F6 menu, missing-version safe refusal, and a dedicated minimum-version/forward-compatibility unit test; two-PC in-game testing is still required.
+            Not included: full animation/combat/action replication, vehicle synchronization, shared missions, or native save synchronization. CI verifies the ASI build, repeated LAN discovery/state/heartbeat/spoof-rejection/busy/disconnect/reconnect/timeout integration tests, F8 menu, missing-version safe refusal, and a dedicated minimum-version/forward-compatibility unit test; two-PC in-game testing is still required.
 
             ViceHook is for offline story mode only. No anti-cheat bypass or protected online use.
           files: |

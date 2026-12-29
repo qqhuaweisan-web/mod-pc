@@ -5,9 +5,12 @@
 #include <vector>
 struct LanPlayerState {
     float x = 0.0f, y = 0.0f, z = 0.0f, heading = 0.0f;
+    std::uint16_t health = 200;
+    std::uint8_t actionFlags = 0; // bit 0 running, bit 1 sprinting, bit 2 jumping
     std::uint32_t sequence = 0;
     bool valid = false;
 };
+bool isValidLanPlayerState(const LanPlayerState& state) noexcept;
 class LanNetwork {
 public:
     enum class State : int { Offline = 0, Hosting = 1, Searching = 2, Waiting = 3, Connected = 4, Error = 5 };
