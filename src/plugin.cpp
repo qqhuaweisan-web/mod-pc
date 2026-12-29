@@ -18,6 +18,7 @@ unsigned long long g_lastSpawnAttemptMs=0;
 Vector3 g_remoteDrawPosition{};
 float g_remoteDrawHeading=0.0f;
 bool g_remotePositionInitialized=false;
+std::uint8_t g_remoteActionFlags=0;
 
 unsigned long long nowMs(){
  return static_cast<unsigned long long>(std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -53,6 +54,7 @@ void releaseRemotePed(){
  if(g_remotePed.valid())ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED(reinterpret_cast<Any>(&g_remotePed));
  g_remotePed=Ped{};
  g_remotePositionInitialized=false;
+ g_remoteActionFlags=0;
 }
 void runAction(int a){
  if(a==0){if(g_network.discoverHost())showNotification("ViceMP-LAN: searching local network...");else showNotification("ViceMP-LAN: LAN search could not start");}
@@ -67,7 +69,13 @@ void syncPlayers(){
    const Vector3 position=ENTITY::GET_ENTITY_COORDS(localPed,TRUE);
    LanPlayerState state{};
    state.x=position.x; state.y=position.y; state.z=position.z;
-   state.heading=ENTITY::GET_ENTITY_HEADING(localPed); state.valid=true;
+   state.heading=ENTITY::GET_ENTITY_HEADING(localPed);
+   const int health=ENTITY::GET_ENTITY_HEALTH(localPed);
+   state.health=static_cast<std::uint16_t>(health<0?0:(health>1000?1000:health));
+   if(PED::IS_PED_RUNNING(localPed)) state.actionFlags|=0x01u;
+   if(PED::IS_PED_SPRINTING(localPed)) state.actionFlags|=0x02u;
+   if(PED::IS_PED_JUMPING(localPed)) state.actionFlags|=0x04u;
+   state.valid=true;
    g_network.sendPlayerState(state);
    g_lastStateSendMs=now;
   }
@@ -90,6 +98,7 @@ void syncPlayers(){
    g_remoteDrawPosition=target;
    g_remoteDrawHeading=remote.heading;
    g_remotePositionInitialized=true;
+   g_remoteActionFlags=remote.actionFlags;
    showNotification("ViceMP-LAN: remote player spawned");
   }else{
    logLine("ViceMP-LAN: remote ped spawn failed; will retry in 2 seconds.");
@@ -111,6 +120,12 @@ void syncPlayers(){
  }
  ENTITY::SET_ENTITY_COORDS_NO_OFFSET(g_remotePed,g_remoteDrawPosition,FALSE,FALSE,FALSE,0.0f);
  ENTITY::SET_ENTITY_HEADING(g_remotePed,g_remoteDrawHeading);
+ const int currentHealth=ENTITY::GET_ENTITY_HEALTH(g_remotePed);
+ if(std::abs(currentHealth-static_cast<int>(remote.health))>2)
+  ENTITY::SET_ENTITY_HEALTH(g_remotePed,static_cast<int>(remote.health),Entity{},FALSE,FALSE);
+ if((remote.actionFlags&0x04u)!=0 && (g_remoteActionFlags&0x04u)==0)
+  TASK::TASK_JUMP(g_remotePed,FALSE);
+ g_remoteActionFlags=remote.actionFlags;
 }
 bool supportedViceHookVersion(){
  HMODULE hookModule=GetModuleHandleW(L"ViceHook.dll");
