@@ -10,6 +10,7 @@ namespace {
 HMODULE g_module = nullptr;
 int g_page = 0;
 int g_catalogPage = 0;
+volatile LONG g_openMenuRequested = 0;
 constexpr std::array<uint32_t, 4> kTrackerParts{0x8BC8BE8D, 0xBCD8A25F, 0x3A402C7E, 0x6CFDDD3E};
 struct CarEntry { uint64_t key{}; std::string name; };
 std::vector<CarEntry> g_cars;
@@ -121,6 +122,9 @@ void hotkeyHandler(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDownBefore, BOOL i
     if (key == VK_F12 && !wasDownBefore && !isUpNow && g_page > 0) {
         menuPageOpen(g_page);
     }
+}
+void onKeyboard(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDownBefore, BOOL isUpNow) {
+    if (key == 0x7B && !wasDownBefore && !isUpNow) InterlockedExchange(&g_openMenuRequested, 1); // VK_F12
 }
 void addInfoItem(int page, const char* label) {
     VhMenuItem item{sizeof(VhMenuItem)};
