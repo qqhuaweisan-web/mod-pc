@@ -15,10 +15,10 @@ minecraft {
     runs {
         configureEach {
             workingDir = file('run')
-            property 'forge.logging.console.level', 'info'
+            systemProperty 'forge.logging.console.level', 'info'
         }
         client {
-            property 'forge.enabledGameTestNamespaces', mod_id
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
         }
     }
 }
