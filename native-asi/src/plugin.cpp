@@ -117,6 +117,11 @@ void loadAddonCars(int, int, int, void*) {
     std::snprintf(message, sizeof(message), "World Real Cars: found %zu add-on vehicles.", g_cars.size());
     showNotification(message);
 }
+void hotkeyHandler(DWORD key, WORD, BYTE, BOOL, BOOL, BOOL wasDownBefore, BOOL isUpNow) {
+    if (key == VK_F12 && !wasDownBefore && !isUpNow && g_page > 0) {
+        menuPageOpen(g_page);
+    }
+}
 void addInfoItem(int page, const char* label) {
     VhMenuItem item{sizeof(VhMenuItem)};
     item.kind = VH_ITEM_INFO;
@@ -137,14 +142,14 @@ static void scriptMain() {
     VhMenuItem catalogue{sizeof(VhMenuItem)};
     catalogue.kind = VH_ITEM_ACTION; catalogue.label = "Load installed real-brand/add-on cars"; catalogue.callback = loadAddonCars;
     menuItemAdd(g_page, &catalogue);
-    addInfoItem(g_page, "Open: ViceMenu (F4) > Plugins > World Real Cars");
+    addInfoItem(g_page, "Press F12 to open this menu.");
     addInfoItem(g_page, "Catalogue lists add-on vehicle models registered by the game.");
     addInfoItem(g_page, "Tracker scan/removal covers four known part IDs.");
-    showNotification("World Real Cars ASI loaded. Open ViceMenu > Plugins.");
+    keyboardHandlerRegister(hotkeyHandler);\n    showNotification("World Real Cars ASI loaded. Press F12 to open.");
     for (;;) WAIT(0);
 }
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) { g_module = module; DisableThreadLibraryCalls(module); scriptRegister(module, scriptMain); }
-    else if (reason == DLL_PROCESS_DETACH) scriptUnregister(module);
+    else if (reason == DLL_PROCESS_DETACH) { keyboardHandlerUnregister(hotkeyHandler); scriptUnregister(module); }
     return TRUE;
 }
