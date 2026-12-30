@@ -78,6 +78,7 @@ void spawnCar(int, int, int, void* context) {
     } else showNotification("World Real Cars: spawn failed; check the vehicle model and ViceHook.log.");
 }
 void loadAddonCars(int, int, int, void*) {
+    if (g_catalogPage > 0) { menuPageOpen(g_catalogPage); return; }
     char buffer[1024 * 1024]{};
     const int length = catalogGet("addon-vehicle", buffer, static_cast<int>(sizeof(buffer)));
     if (length <= 0 || length >= static_cast<int>(sizeof(buffer))) {
