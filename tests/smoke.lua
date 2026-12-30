@@ -142,6 +142,12 @@ current_vehicle = nil
 tracker.actions["Remove tracker from current car"]()
 assert(notices[#notices]:find("get in a car"), "tracker removal should require a current vehicle")
 
+-- GTA natives commonly use handle 0 as the no-vehicle sentinel.
+current_vehicle = 0
+notices = {}
+tracker.actions["Check tracker on current car"]()
+assert(notices[#notices]:find("get in a car"), "zero vehicle handle must be treated as no current vehicle")
+
 -- A complete inspection with no recognized part must report a clean result.
 current_vehicle = 701
 vehicle_parts = { 0x12345678 }
