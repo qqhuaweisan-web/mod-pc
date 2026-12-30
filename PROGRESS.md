@@ -12,7 +12,7 @@ Continue the authorized World Real Cars Overhaul work for GTA 6 VODKA Continued 
 - Manifest version: `0.1.6`
 
 ## Current status
-Version 0.1.6's prior package builds successfully. The latest changes expand offline tracker tests and handle a zero vehicle handle. The latest commit's CI run is queued; actual behavior in GTA 6 VODKA Continued 1.1.3 has not yet been tested in-game.
+Version 0.1.6's prior package builds successfully. The latest changes expand offline tracker tests and handle a zero vehicle handle. The latest commit passed CI run #372; actual behavior in GTA 6 VODKA Continued 1.1.3 has not yet been tested in-game.
 
 ## Completed
 - Lua add-on vehicle catalogue and regional/manufacturer spawn menu remain in place.
@@ -41,7 +41,10 @@ Version 0.1.6's prior package builds successfully. The latest changes expand off
 - ViceHook docs confirm `vh.hotkey`, `page:open()`, `vh.vehicle_parts`, `vh.remove_part`, and the `full` flag semantics. The implementation uses these APIs.
 - ViceHook's documented key list says F8 may already be used by VIctory and by larp/VODKA. This mod registers F8 as requested, but another installed mod may also respond to the same press. The mod remains accessible from ViceMenu → Lua mods.
 - Run #370 (`52689655702`) passed all CI steps, including the expanded tracker retry/lifecycle smoke tests.
-- Run #372 (`52689694773`) for the latest zero-handle fix and test is queued; do not mark it passed until its result is confirmed.
+- Run #372 (`52689694773`) for the latest zero-handle fix and test completed successfully; all steps passed, including Lua syntax, expanded smoke tests, JSON checks, 14 Python validator tests, ZIP packaging, and artifact upload.
+- Latest artifact #18215940968: `world-real-cars-overhaul`; SHA-256 `c3a1c5dfc397e95525ca92fa26eef1d19c13124680444d0cb09eaf0130eb28ad`.
+- Latest run: https://github.com/qqhuaweisan-web/mod-pc/actions/runs/52689694773
+- Latest artifact: https://github.com/qqhuaweisan-web/mod-pc/actions/runs/52689694773/artifacts/18215940968
 - No GTA 6 VODKA Continued 1.1.3 in-game test has been performed. The four known tracker IDs may not cover every vehicle/tracker variant.
 
 ## Background runner
@@ -49,8 +52,7 @@ Version 0.1.6's prior package builds successfully. The latest changes expand off
 - Existing automation `PC Builder — работа и отчёты` is paused/disabled and targets another project; it was not changed or reused.
 
 ## Next actions
-1. Confirm CI run #372 for the latest code commit.
-2. Test F8 in the actual game and check whether it conflicts with the active VODKA/larp key binding.
-3. Enter a vehicle, use Vehicle Tracker → Check tracker, then Remove tracker; verify the result with the in-game WAiNK scanner.
-4. If a tracker is present but not recognized, gather the vehicle model name and a safe diagnostic of the visible tracker state; do not guess new part IDs.
-5. Keep all work on the feature branch and update this checkpoint after each verified milestone.
+1. Test F8 in the actual game and check whether it conflicts with the active VODKA/larp key binding.
+2. Enter a vehicle, use Vehicle Tracker → Check tracker, then Remove tracker; verify the result with the in-game WAiNK scanner.
+3. If a tracker is present but not recognized, gather the vehicle model name and a safe diagnostic of the visible tracker state; do not guess new part IDs.
+4. Keep all work on the feature branch and update this checkpoint after each verified milestone.
