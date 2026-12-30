@@ -145,7 +145,8 @@ static void scriptMain() {
     addInfoItem(g_page, "Press F12 to open this menu.");
     addInfoItem(g_page, "Catalogue lists add-on vehicle models registered by the game.");
     addInfoItem(g_page, "Tracker scan/removal covers four known part IDs.");
-    keyboardHandlerRegister(hotkeyHandler);\n    showNotification("World Real Cars ASI loaded. Press F12 to open.");
+    keyboardHandlerRegister(hotkeyHandler);
+    showNotification("World Real Cars ASI loaded. Press F12 to open.");
     for (;;) WAIT(0);
 }
 BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
