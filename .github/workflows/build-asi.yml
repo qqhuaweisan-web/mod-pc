@@ -1,0 +1,39 @@
+name: Build native World Real Cars ASI
+on:
+  push:
+    branches: [feature/world-real-cars-overhaul]
+  pull_request:
+    branches: [feature/world-real-cars-overhaul]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fetch pinned ViceHook SDK
+        shell: pwsh
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/0x000NULL/vicehook-plugin-template.git sdk-source
+          git -C sdk-source checkout d4ada107e3040cf244f5d6ed51e8d57c6b0091f0
+          Copy-Item -Recurse sdk-source/SDK ./native-asi/SDK
+      - name: Configure x64
+        run: cmake -S native-asi -B native-asi/build -G "Visual Studio 17 2022" -A x64
+      - name: Build ASI
+        run: cmake --build native-asi/build --config Release
+      - name: Verify output
+        shell: pwsh
+        run: |
+          $asi = "native-asi/build/Release/WorldRealCars.asi"
+          if (!(Test-Path $asi)) { throw "ASI output not found: $asi" }
+          if ((Get-Item $asi).Length -lt 4096) { throw "ASI output is unexpectedly small" }
+          Get-FileHash $asi -Algorithm SHA256
+      - name: Upload ASI artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: WorldRealCars-ASI-Windows-x64
+          path: native-asi/build/Release/WorldRealCars.asi
+          if-no-files-found: error
+          retention-days: 30
