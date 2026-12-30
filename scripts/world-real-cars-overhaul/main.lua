@@ -129,7 +129,9 @@ local TRACKER_MAX_TRIES = 3
 local function current_vehicle()
   local ped = vh.native("PLAYER::PLAYER_PED_ID")
   if not ped or ped == 0 then return nil end
-  return vh.native("PED::GET_VEHICLE_PED_IS_USING", ped, false)
+  local vehicle = vh.native("PED::GET_VEHICLE_PED_IS_USING", ped, false)
+  if not vehicle or vehicle == 0 then return nil end
+  return vehicle
 end
 
 local function find_trackers(vehicle)
