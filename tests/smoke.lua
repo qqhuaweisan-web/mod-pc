@@ -11,6 +11,8 @@ local fake_ticks = 0
 local current_vehicle = 700
 local vehicle_parts = { 0x8BC8BE8D, 0x12345678 }
 local vehicle_parts_full = true
+local vehicle_exists = true
+local remove_part_mode = "success"
 
 local function make_page(name)
   local page = { name = name, actions = {}, links = {}, infos = {} }
@@ -55,7 +57,7 @@ vh = {
   native = function(name)
     if name == "PLAYER::PLAYER_PED_ID" then return 1 end
     if name == "PED::GET_VEHICLE_PED_IS_USING" then return current_vehicle end
-    if name == "ENTITY::DOES_ENTITY_EXIST" then return true end
+    if name == "ENTITY::DOES_ENTITY_EXIST" then return vehicle_exists end
     if name == "ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS" then
       return { x = 1, y = 2, z = 3 }
     end
@@ -72,6 +74,8 @@ vh = {
     return vehicle_parts, vehicle_parts_full
   end,
   remove_part = function(_, id)
+    if remove_part_mode == "refuse" then return false end
+    if remove_part_mode == "keep" then return true end
     for i, part in ipairs(vehicle_parts) do
       if part == id then
         table.remove(vehicle_parts, i)
@@ -138,4 +142,49 @@ current_vehicle = nil
 tracker.actions["Remove tracker from current car"]()
 assert(notices[#notices]:find("get in a car"), "tracker removal should require a current vehicle")
 
-print("PASS: vehicle catalogue, Unicode matching, spawn, F8 menu, tracker check/removal and partial-read handling")
+-- A complete inspection with no recognized part must report a clean result.
+current_vehicle = 701
+vehicle_parts = { 0x12345678 }
+vehicle_parts_full = true
+notices = {}
+tracker.actions["Check tracker on current car"]()
+assert(notices[#notices]:find("no known tracker"), "complete clean inspection should report no known tracker")
+
+-- If the game keeps the part, removal is retried a bounded number of times.
+vehicle_parts = { 0xBCD8A25F }
+remove_part_mode = "keep"
+notices = {}
+tracker.actions["Remove tracker from current car"]()
+assert(notices[#notices]:find("checking"), "refused removal should still schedule verification")
+fake_ticks = 4000
+frame_callback()
+fake_ticks = 6000
+frame_callback()
+fake_ticks = 8000
+frame_callback()
+assert(notices[#notices]:find("kept the tracker"), "failed removal should stop after the retry limit")
+assert(#vehicle_parts == 1, "failed removal must not silently alter the test vehicle")
+remove_part_mode = "success"
+
+-- If the vehicle despawns during verification, the job must stop safely.
+vehicle_parts = { 0x3A402C7E }
+notices = {}
+tracker.actions["Remove tracker from current car"]()
+vehicle_exists = false
+fake_ticks = 10000
+frame_callback()
+assert(notices[#notices]:find("no longer available"), "verification should stop if the vehicle disappears")
+vehicle_exists = true
+
+-- A second click while verification is pending must not start another job.
+vehicle_parts = { 0x6CFDDD3E }
+remove_part_mode = "keep"
+notices = {}
+tracker.actions["Remove tracker from current car"]()
+tracker.actions["Remove tracker from current car"]()
+assert(notices[#notices]:find("already running"), "duplicate removal requests should be blocked")
+remove_part_mode = "success"
+fake_ticks = 12000
+frame_callback()
+
+print("PASS: catalogue, Unicode matching, spawn, F8, tracker detection/removal, retries, disappearing vehicle and duplicate-request handling")
