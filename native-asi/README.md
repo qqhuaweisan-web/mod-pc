@@ -3,7 +3,7 @@
 Native x64 ViceHook plugin, built as a real C++ .asi.
 
 ## First native build
-- ViceMenu page: Plugins > World Real Cars (open ViceMenu with F4).
+- Press F12 to open the World Real Cars menu directly.
 - Scan the current vehicle for four known tracker part IDs.
 - Request removal of those known part IDs from the current vehicle.
 - Read registered add-on vehicle models from ViceHook's addon-vehicle catalogue and offer spawn actions.
@@ -17,7 +17,7 @@ GitHub Actions workflow: .github/workflows/build-asi.yml. It checks out a pinned
 1. Confirm ViceHook is installed and ViceHook.dll is present.
 2. Copy WorldRealCars.asi directly into the same mods folder as ViceHook.dll.
 3. Start the game, or press Insert to reload plugins.
-4. Open ViceMenu with F4, then Plugins > World Real Cars.
+4. Press F12 to open the World Real Cars menu.
 
 Do not put the .asi in the Lua scripts directory.
 
